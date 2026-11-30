@@ -7,7 +7,7 @@
 | 需求 | 入口 |
 |---|---|
 | 全局规范与项目地图 | [AGENTS.md](AGENTS.md) |
-| 整体框架与六个探索方向 | [总体框架提案](.agents/notes/proposed/2026-12-01-project-framework.md) |
+| 整体框架与六个探索方向 | [整体框架与六个探索方向](.agents/notes/implemented/2026-12-01-project-framework.md) |
 | 当前活跃任务与推进脉络 | [.agents/tasks/](.agents/tasks/README.md) |
 | 设计提案、落地规格与实验档案 | [.agents/notes/](.agents/notes/README.md) |
 | 文档标准模板 | [.agents/notes/templates/](.agents/notes/templates/) |

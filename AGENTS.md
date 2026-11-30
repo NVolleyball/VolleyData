@@ -2,13 +2,16 @@
 
 ## 项目是什么
 
-**VolleyData**：围绕排球视频与相关数据开展技术探索，为比赛复盘与个人技术练习形成可复用的处理能力和经过验证的数据产物；当前已确定整体框架与六个探索方向的职责，具体路线待各方向调查后制定。
+**VolleyData**：围绕排球视频与相关数据开展技术探索，为比赛复盘与个人技术练习形成可复用的处理能力和经过验证的数据产物。整体框架与方向职责见[整体框架与六个探索方向](.agents/notes/implemented/2026-12-01-project-framework.md)。
 
-整体框架与方向职责见[总体框架提案](.agents/notes/proposed/2026-12-01-project-framework.md)。六个探索方向是工作组织单位，不等同于已建成的代码模块。
+当前模块（每个模块维护独立的 `<module>/AGENTS.md` 现态快照）：
 
-当前模块（随开发逐步登记，每个代码模块维护独立的 `<module>/AGENTS.md` 现态快照）：
-
-- （暂无已登记代码模块；新增模块时同步更新本列表，并按 `.agents/notes/templates/module-agents.md` 创建对应模块的 `AGENTS.md`。）
+- `data_prep`：数据获取、整理与预处理（比赛/训练视频、已有记录与外部数据集关联清洗）
+- `temporal_events`：比赛时间结构与事件定位（有效片段、回合区间与关键事件时间定位）
+- `game_state`：比赛状态重建（GSR：球场与相机几何、球员位置轨迹与身份关联）
+- `ball_interaction`：球轨迹重建与人球交互（球检测追踪、2D/3D 轨迹与触球归属）
+- `pose_motion`：人体姿态与运动恢复（关键点、姿态、身体模型与连续运动表示）
+- `action_analysis`：技术动作对齐与比较（动作阶段、时间对齐与可解释差异分析）
 
 ## 目录地图
 
@@ -80,14 +83,18 @@
 
 ### 核心架构与协议（`tier: major`）
 
-- [整体框架与六个探索方向](.agents/notes/proposed/2026-12-01-project-framework.md)：职责划分已确认，技术实现待探索（`proposed`）。
+- [整体框架与六个探索方向](.agents/notes/implemented/2026-12-01-project-framework.md)：项目功能主线、六方向职责边界与模块划分（`implemented`）。
 
 ### 模块入口
 
-- （暂无；新增代码模块后，在此列出 `[<module>/AGENTS.md](<module>/AGENTS.md)`。）
+- [data_prep/AGENTS.md](data_prep/AGENTS.md)：数据获取、整理与预处理
+- [temporal_events/AGENTS.md](temporal_events/AGENTS.md)：比赛时间结构与事件定位
+- [game_state/AGENTS.md](game_state/AGENTS.md)：比赛状态重建（GSR）
+- [ball_interaction/AGENTS.md](ball_interaction/AGENTS.md)：球轨迹重建与人球交互
+- [pose_motion/AGENTS.md](pose_motion/AGENTS.md)：人体姿态与运动恢复
+- [action_analysis/AGENTS.md](action_analysis/AGENTS.md)：技术动作对齐与比较
 
 ## 当前明确的非目标
 
-- 当前仅确定整体目标、方向职责与交叉边界；不提前确定各方向的技术路线、样本规模、里程碑和验收指标。
-- 暂不统一各原型的数据格式、模型接口、运行框架或固定代码目录；待数据预处理逐步完善、各方向需求与能力明确后，再考虑完整整合。
-- 当前不展开完整赛事网站建设、自动技术评分、训练建议或完整战术评价；相关能力是否纳入后续探索，待调查后另行确定。
+- 暂不提前统一各模块内部的数据格式、模型接口或运行框架；待各方向探索成熟、需求清晰后再考虑跨模块整合。
+- 当前不展开完整赛事网站建设、自动技术评分、训练建议或完整战术评价；相关能力是否纳入后续探索，视调研结果另行决定。
