@@ -1,0 +1,70 @@
+# Keep source code, tests, docs, and .agents/ tracked.
+# Exclude local running experiments, external datasets, logs, binaries, and credentials.
+
+# Local workspace data & experiments
+/experiments/
+/external-data/
+/data/
+/outputs/
+/runs/
+/logs/
+/backups/
+
+# Claude Code personal overrides
+/.claude/settings.local.json
+
+# Credentials & secrets
+.env
+.env.*
+**/.credentials*
+**/credentials.*
+**/*.pem
+**/*.key
+
+# Python & tool caches
+**/__pycache__/
+*.py[cod]
+**/.venv/
+**/node_modules/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/*.egg-info/
+**/build/
+**/dist/
+.DS_Store
+
+# Runtime logs, locks, databases
+*.log
+*.jsonl
+*.lock
+*.sqlite*
+
+# Heavy binary / model / dataset / media artifacts
+*.npz
+*.npy
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.h5
+*.hdf5
+*.parquet
+*.pkl
+*.pickle
+*.blend
+*.blend[0-9]*
+*.ply
+*.obj
+*.glb
+*.gltf
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.tar
+*.tar.*
+*.zip
+*.7z
+*.gz

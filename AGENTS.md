@@ -1,0 +1,74 @@
+# AGENTS.md
+
+## 项目是什么
+
+**VolleyData**：（待补充：一句话说明项目目标、核心产出与当前范围。）
+
+当前模块（随开发逐步登记，每个代码模块维护独立的 `<module>/AGENTS.md` 现态快照）：
+
+- （暂无已登记代码模块；新增模块时同步更新本列表，并按 `.agents/notes/templates/module-agents.md` 创建对应模块的 `AGENTS.md`。）
+
+## 目录地图
+
+| 路径 | 内容 | Git |
+|---|---|---|
+| `AGENTS.md` | 全局宪法：项目地图、核心原则、硬性工作规范与关键文档入口 | 跟踪 |
+| `<module>/AGENTS.md` | 各模块**现态快照**（≤80 行）：职责、唯一当前入口、用法与边界 | 跟踪 |
+| `.agents/tasks/` | **任务脉络层**：根目录仅放当前活跃任务（目录本身即看板），结项移入 `_archived/` | 跟踪 |
+| `.agents/notes/` | **原子知识与证据层**：`proposed/`、`implemented/`、`rejected/`、`experiments/` 与模板 | 跟踪 |
+| `.claude/` | Claude Code 项目配置（`settings.local.json` 为个人配置，不跟踪） | 跟踪（除 `settings.local.json`） |
+| `experiments/` | **进行中**的实验数据与运行态产物，写完记录即归档清理 | 不跟踪 |
+| `external-data/` | 外部数据集、第三方代码与只读研究资料 | 不跟踪 |
+| `/share/XiaoYiFei/volley_data/Archived/eval/` | 冷数据归档：已完成并写入结构化记录的历史实验 | 不跟踪 |
+| `/share/XiaoYiFei/volley_data/shared_assets/` | 共享高成本资产与复用台账（如数据集、预处理产物、外部模型等） | 不跟踪 |
+| `/data1/XiaoYiFei/RemoteObsidianBase` | Obsidian 图文文档库，存放需要大量配图（`attachments/`）的 markdown 文档 | 不跟踪 |
+| `/data1/XiaoYiFei/myTmp` | 实验相关临时文件专用目录（不污染 `/tmp`） | 不跟踪 |
+
+## 核心管控原则（SSOT）
+
+每类信息**有且只有一个权威来源**，其他位置只放链接、不复制正文，避免多处失步：
+
+1. **规则与边界** → 根 `AGENTS.md`
+2. **某模块现在怎么用、入口在哪** → `<module>/AGENTS.md`（仅留现态，直接覆盖更新，**严禁按日堆流水账**）
+3. **当前在推哪些线、在跑什么实验、待人类拍什么板、各 Idea 成败脉络** → `.agents/tasks/*.md`
+4. **具体方案的设计、落地规格、放弃原因、权威协议** → `.agents/notes/{proposed,implemented,rejected}/`
+5. **某次正式实验的完整配置、结果、失败边界与数据路径** → `.agents/notes/experiments/`
+
+## 工作规范
+
+1. **目录不混用**：代码改动只在对应代码模块目录内进行；实验产物只写 `experiments/` 下自己的实验目录；`.agents/notes/` 只放纯文本 markdown（不放图片与大文件）。
+2. **模块 `AGENTS.md` 现态快照纪律**：改动模块结构、脚本入口或核心契约时，在同一提交内**覆盖更新**对应模块的 `AGENTS.md`（严格控制在 80 行以内），只保留当前生效事实，历史演进留在 `.agents/notes/`。
+3. **任务驱动脉络（`.agents/tasks/`）**：跨多轮、多 Idea 或多实验的工作必须建立任务文件，详见 [.agents/tasks/README.md](.agents/tasks/README.md)。每次实质性任务收尾时，同步刷新对应任务的顶部“当前状态”与下方“推进脉络”（附 `notes/` 链接）；需人类验收或拍板时将 `status` 标为 `needs_human`；结项后标为 `done` 或 `dropped` 并移入 `.agents/tasks/_archived/`。
+4. **notes 流转与降噪（`.agents/notes/`）**：详见 [.agents/notes/README.md](.agents/notes/README.md)。核心要点：
+   - `proposed → implemented / rejected` 必须一对一迁移（同时移动目录并更新 `status`），保留原提案完整内容；已实施内容退休时移入 `rejected/` 并在顶部追加退休说明。
+   - frontmatter 用 `tier: major | minor` 区分权重（重大方向、架构决策、唯一评测协议标 `major` 并挂到本文件下方“关键文档入口”）。
+   - 收紧 `experiments/` 建档门槛：仅能回答明确问题或产出阶段性结论的正式实验单开文档；零碎排查、小修补丁直接追加到相关原记录或留在运行目录 `README.md`。
+5. **实验命名与生命周期**：
+   - 命名：`<YYYYMMDD>_<模块>_<主题>`。
+   - 流程：`plan`（冻结配置、输入与源码来源）→ `prepare` → `run`（可中断/续跑）→ `report`（产出汇总及面向人类的离线审阅视图 `review/`）→ **写结构化实验记录（完成标志）** → 归档到 `/share/XiaoYiFei/volley_data/Archived/eval/` 并清理本地目录。
+6. **诚实披露与审阅桥**：
+   - 严格区分**“运行/交付完成”**与**“质量验收通过”**，不得以退出码 0 宣称效果合格。
+   - 失败现场与坏样本原样保留，禁止静默删除、挑好结果或用中间检查点冒充完整交付。
+   - 凡需人类主观/视觉评估的批次，主动生成离线可交互 `index.html` 或分页对照 PDF（置于 `experiments/<id>/review/`），并将人类审阅决定落盘为 `approval.json` 等结构化文件。
+   - 人类中途改变范围或纠偏时，在对应文档**顶部追加**最新决议与日期（声明优先于下文原设计），不静默改写历史推理。
+7. **统一评测单一入口（SSOT）**：所有正式对比与消融数值必须遵循统一评测协议（机器可读参数 JSON + 唯一权威结果页）。同一协议、同一测试集下同一方法只允许有一组权威分数；禁止混拼历史版本口径；修改评测参数必须升级协议版本号并重评。
+8. **共享高成本资产复用**：高成本数据集、标注、预处理或外部 API 产物统一存放在 `/share/XiaoYiFei/volley_data/shared_assets/`，并在其 `README.md` 登记资产与来源的对应关系，强制复用、避免重复计算或重复付费。
+9. **长时间实验观察**：长任务运行期间每 5–10 分钟低频采样一次 GPU/CPU 与任务进度（写入实验目录 `resources.jsonl` 等），不过度轮询。
+10. **临时文件位置**：实验相关临时文件统一存放在 `/data1/XiaoYiFei/myTmp`，不使用 `/tmp`。
+11. **避免过度防御**：工作区为单用户自主管理，不需要做逐文件 SHA256 校验等无意义的过度防御逻辑。
+12. **Git 规范**：代码、测试、规范、`.agents/` 入库；实验数据、大二进制、日志、缓存、凭据、备份不入库。
+13. **语言使用**：一切文档以及对用户的回复统一使用中文（无论提问使用何种语言）。
+
+## 关键文档与模块入口
+
+### 核心架构与协议（`tier: major`）
+
+- （暂无；确立总体架构、数据规范或唯一评测协议后，在此登记链接。）
+
+### 模块入口
+
+- （暂无；新增代码模块后，在此列出 `[<module>/AGENTS.md](<module>/AGENTS.md)`。）
+
+## 当前明确的非目标
+
+- （暂无；明确放弃或暂缓的方向记录在此，防止后续会话跑偏。）
