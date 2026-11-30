@@ -59,6 +59,21 @@
 12. **Git 规范**：代码、测试、规范、`.agents/` 入库；实验数据、大二进制、日志、缓存、凭据、备份不入库。
 13. **语言使用**：一切文档以及对用户的回复统一使用中文（无论提问使用何种语言）。
 
+## Session 协作与状态清理
+
+基本人机交互单元为独立、短寿命且可能并行的 Session（Antigravity / Codex / Claude Code）。**聊天窗口视为易失上下文，仓库内的 `.agents/` 与代码提交才是唯一持久化记忆。**
+
+1. **Session 开场**：新会话承接开发、讨论或实验任务前，先读取对应 `.agents/tasks/<name>.md` 与相关 `<module>/AGENTS.md`；若用户要求对齐进度或未指定具体任务，先扫描 `.agents/tasks/` 根目录，按 `needs_human / active / blocked` 汇总当前状态。
+2. **Session 收尾与中断交接**：无论是一轮讨论结束、代码/实验完成，还是会话中途被打断或上下文接近上限，必须在结束前落盘交接，不把关键结论仅留在聊天记录中：
+   - **纯讨论结论**：待验证方案落入 `.agents/notes/proposed/` 并挂回 `tasks/*.md`；讨论阶段即否决的想法直接在 `tasks/*.md` 脉络记一行原因，不必单开 `rejected/` 文档。
+   - **开发 / 实验进展**：更新对应 `tasks/*.md` 顶部“当前状态”与“下一步”（半成品在 `notes/` 标 `status: partial` 写清余项；需人类验收/拍板标 `status: needs_human`），涉及入口改动时同步覆盖 `<module>/AGENTS.md`，尽量以干净的 `git commit` 结束。
+3. **多 Session 并发隔离**：同时开启多个会话时，每个会话尽量认领独立的任务或代码模块，避免并发覆写同一个 `tasks/*.md` 或根/模块 `AGENTS.md`。
+4. **定期状态清理**：当用户发起“状态清理 / 项目盘点”时，按固定清单巡检并汇报待确认项：
+   - 核查 `experiments/`：列出已结束或废弃但未写 `notes/experiments/` 或未归档至 `/share/XiaoYiFei/volley_data/Archived/eval/` 的目录；
+   - 核查 `.agents/tasks/`：提示将已结项或长期搁置的任务移入 `_archived/`，清理滞留的 `needs_human`；
+   - 体检 `<module>/AGENTS.md`：收敛超 80 行或混入历史流水账的模块文件，恢复为纯粹现态快照；
+   - 体检根 `AGENTS.md` 与 Git 状态：核对模块与 `tier: major` 关键文档登记完整，排查跨会话遗留的未提交改动。
+
 ## 关键文档与模块入口
 
 ### 核心架构与协议（`tier: major`）
