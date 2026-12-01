@@ -1,9 +1,13 @@
 ---
-status: needs_human
+status: active
 updated: 2026-12-01
 ---
 
 # 两场录像的官方数据获取与对齐先导
+
+## 2026-12-01 人类验收通过与归档决议（最新，优先于下文）
+
+用户审阅两场对齐与可视化结果后确认**验收通过**：认为质量很高且无明显错漏，至少可作为后续其他更廉价/纯程序化方案的 GT 参考（`review/approval.json` 已标记 `approved`）。本地实验目录已归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_data_prep_vis_mapping/`，HTTP 审阅入口已同步指向归档路径。鉴于当前高精度结果依赖高成本强模型 Agent 视觉细查，下一步将重点讨论**纯程序化对齐方案**的设计与推广。
 
 ## 2026-12-01 路线收束与可视化审阅交付（优先于此前执行中状态）
 
@@ -19,13 +23,15 @@ updated: 2026-12-01
 
 ## 当前状态
 
-- **目标**：从已有五场录像选两场下载官方数据，实查字段、内容一致性、三时间轴对齐方法并交付可交互可视化审阅。
-- **当前阶段**：两场完整对齐、双时钟诊断、发球与局部多触球核验及 SSH 审阅页已完成服务端验证，待人类验收 → [对齐实验记录](../notes/experiments/data_prep/2026-12-01-vis-mapping-alignment.md)（先导记录见 [先导记录](../notes/experiments/data_prep/2026-12-01-official-match-alignment.md)）。
-- **运行中实验**：`experiments/20261201_data_prep_vis_mapping/`（已注册到 `experiments/20261201_review_tools_ssh/reports.json` 的 `vis-mapping-alignment`）。
-- **待人类决策**：通过 SSH 转发打开 `http://127.0.0.1:18765/r/vis-mapping-alignment/review/index.html`，实看两场视频联动跳转、残差图、21 个发球锚点、5 个多触球诊断回合及 18949 #35 阵容告警/#73 改判证据，并在页面保存 `review/approval.json`（当前 `pending`）；确认后再归档清理本地实验目录。
-- **下一步**：依据人类审阅反馈决定是否固化该对齐管线并推广到其余三场录像，或继续细化触球级局部精修。
+- **目标**：完成两场官方数据对齐的验收归档，并基于已验证结果推进低成本、纯程序化的官方数据对齐方案。
+- **当前阶段**：两场完整对齐、双时钟诊断、发球与局部多触球核验及 SSH 审阅页已通过人类验收并归档 → [对齐实验记录](../notes/experiments/data_prep/2026-12-01-vis-mapping-alignment.md)（先导记录见 [先导记录](../notes/experiments/data_prep/2026-12-01-official-match-alignment.md)）。
+- **运行中实验**：无；已归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_data_prep_vis_mapping/`（`reports.json` 中 `vis-mapping-alignment` 已同步指向归档路径，仍可经 `http://127.0.0.1:18765/r/vis-mapping-alignment/review/index.html` 访问）。
+- **待人类决策**：无阻塞项。
+- **下一步**：讨论并设计**纯程序化对齐方案**（去除高成本强模型 Agent 逐帧细查），以本次已验收的两场结果作为 GT 参考进行验证并推广到其余比赛录像。
 
 ## 推进脉络
+
+- [x] **2026-12-01：人类验收通过并归档**：确认两场对齐与可视化质量高、无明显错漏，可作后续低成本方案的 GT；`approval.json` 已标记 `approved`，实验目录已归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_data_prep_vis_mapping/`。
 
 - [x] **2026-12-01：选场与来源确认**：读取前序调研会话及五场录像台账；官方比赛页确认两场 VIS ID，保留男女排与不同年份差异。
 - [x] **2026-12-01：获取与先导核验**：全选项取得两场 XML，核验计数与 21 回合、5 局间，全部候选帧/异常保留 → [先导记录](../notes/experiments/data_prep/2026-12-01-official-match-alignment.md)。

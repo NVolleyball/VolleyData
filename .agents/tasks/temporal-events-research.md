@@ -1,9 +1,16 @@
 ---
-status: needs_human
+status: active
 updated: 2026-12-01
 ---
 
 # 比赛时间结构与事件定位：候选项目调研
+
+## 2026-12-01 人类验收与路线收束决议（最新，优先于下文）
+
+用户完成审阅并拍板：
+- **`volleyball_analytics` 正式放弃**：确认在更一般的变动视角比赛转播录像上存在严重缺陷（OOD），不再投入（对应 `author-examples/review/approval.json` 已标记 `rejected`）。
+- **`Volleylitics` 验收通过，继续推进**：作者示例基础试跑无问题（`volleylitics/review/approval.json` 已标记 `approved`），下一步可推进到一般转播录像上的验证与评测。
+- **`VNL-STES` 维持搁置**：无公开任务权重与 TeX 源码，暂不推进。
 
 ## 2026-12-01 Volleylitics 试跑决定（当前新增工作）
 
@@ -23,13 +30,15 @@ updated: 2026-12-01
 
 ## 当前状态
 
-- **目标**：研究 VNL-STES、volleyball_analytics 与 Volleylitics 对事件定位、有效片段与回合切分的可复用能力。
-- **当前阶段**：Volleylitics 基础试跑完成，作者三分钟示例检测与切片已跑通，质量待人工核阅 → [试跑记录](../notes/experiments/temporal_events/2026-12-01-volleylitics-smoke.md)。此前 analytics 已确认固定视角与转播域差异并停止投入；STES 仍无任务权重，TeX 未取得。
-- **运行中实验**：无；已完成现场归档于 `/share/XiaoYiFei/volley_data/Archived/eval/`，详见各实验记录。
-- **待人类决策**：核阅 [Volleylitics 作者示例](http://127.0.0.1:18765/r/volleylitics/review/index.html) 的回合、11 个不确定区间和带通鞋声反例；此前 [analytics 作者示例对照](http://127.0.0.1:18765/r/author-examples/review/index.html) 仍可查看。各 `approval.json` 为 pending，助手初筛不代替人类验收。
-- **下一步**：本轮要求的 Volleylitics 基础试跑已完成；是否投入新视频或正式评测待用户决定。analytics 现成模型不再作为目标转播路线推进，STES 追索仍按此前决定收束。
+- **目标**：研究候选项目对比赛事件定位、有效片段与回合切分的可复用能力；当前聚焦 `Volleylitics`。
+- **当前阶段**：`Volleylitics` 作者三分钟示例已通过人类验收 → [试跑记录](../notes/experiments/temporal_events/2026-12-01-volleylitics-smoke.md)。`volleyball_analytics` 已正式放弃；`VNL-STES` 因无公开权重维持搁置。
+- **运行中实验**：无；已完成现场均归档于 `/share/XiaoYiFei/volley_data/Archived/eval/`，详见各实验记录。
+- **待人类决策**：无阻塞项。
+- **下一步**：推进 `Volleylitics` 在一般比赛转播录像上的测试与评估（可复用 `data_prep` 已验收的两场 VNL 官方数据对齐结果作为参照/GT 基准）。
 
 ## 推进脉络
+
+- [x] **2026-12-01：人类验收与路线收束**：确认放弃 `volleyball_analytics`；验收通过 `Volleylitics` 作者示例并决定继续推进。
 
 - [x] **2026-12-01：Volleylitics 基础试跑**：浅克隆与隔离环境、作者 HF 三份权重、3 项自带测试、四段音频、作者 match27 三分钟回合检测和 7 个切片完成；旧 FFmpeg 切片失败现场保留，隔离新版环境恢复成功。11 个不确定区间与带通鞋声误判保留，待人类核阅 → [完整记录](../notes/experiments/temporal_events/2026-12-01-volleylitics-smoke.md)。
 

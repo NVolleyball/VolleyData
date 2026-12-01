@@ -7,6 +7,10 @@ task: official-match-alignment.md
 
 # 两场 VNL 官方数据与本地录像的比分对应、三时间轴映射与可视化审阅
 
+## 2026-12-01 人类验收与归档说明（最新，优先于下文）
+
+本实验已通过人类视觉验收（`review/approval.json` 标记 `approved`）：质量高、无明显错漏，可作为后续更廉价/纯程序化对齐方案的 GT 参考。原 `experiments/20261201_data_prep_vis_mapping/` 已归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_data_prep_vis_mapping/`，且 `experiments/20261201_review_tools_ssh/reports.json` 中 `vis-mapping-alignment` 已同步指向归档目录。
+
 ## 2026-12-01 路线收束说明
 
 用户查看 `temporal_events` 中 `volleyball_analytics` 在两场完整转播录像上的输出后确认效果不合格，决定不再继续以开源时间事件模型辅助本次对齐，改为直接完成本模块基于独立比分牌读取、视觉发球锚点与局部多触球核验的官方数据映射，并接入 `review_tools/` SSH 多媒体审阅流程供人工检视。

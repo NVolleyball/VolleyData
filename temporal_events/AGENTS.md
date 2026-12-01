@@ -27,10 +27,9 @@
 ## 当前已知限制与约束
 
 - 区间切分与瞬间事件定位作为模块内部不同子问题保留，具体技术路线待调研后确定。
-- STES 已通过随机网络 CPU/GPU 前向与反向检查，尚无任务 checkpoint。
-- Volleylitics 已用三份作者真实权重跑通作者 match27 的三分钟回合检测与 7 个切片；保留 11 个不确定区间及音频反例，未做正式质量评测。旧系统 FFmpeg 的 NVENC 参数不兼容，隔离环境 FFmpeg 7.0.2 自动使用 libx264 完成切片；详见[试跑记录](../.agents/notes/experiments/temporal_events/2026-12-01-volleylitics-smoke.md)。
-- analytics 在作者固定视角示例上基本正常，在两场 VNL 转播上明显失败；新旧预处理均复现差异，支持适用域不匹配。**停止将当前现成模型用于一般转播**；大参数不再作为权重损坏证据。详见[作者示例对照](../.agents/notes/experiments/temporal_events/2026-12-01-author-examples.md)。
-- 目前只有原始状态时间线与助手盲审初筛，待人类审阅；未完成可靠回合边界生成、完整 GUI/训练系统复现。
+- STES 已通过随机网络 CPU/GPU 前向与反向检查，尚无公开任务 checkpoint，当前搁置。
+- Volleylitics 已用三份作者真实权重跑通作者 match27 的三分钟回合检测与 7 个切片，**已通过人类基础试跑验收**，可继续推进至一般转播录像验证；保留 11 个不确定区间及音频反例，尚未做正式质量评测。详见[试跑记录](../.agents/notes/experiments/temporal_events/2026-12-01-volleylitics-smoke.md)。
+- analytics 在作者固定视角示例上基本正常，但在一般变动视角 VNL 转播上严重失败（适用域不匹配），**已由人类确认正式放弃**，不再投入。详见[作者示例对照](../.agents/notes/experiments/temporal_events/2026-12-01-author-examples.md)。
 
 ## 关联权威文档
 
