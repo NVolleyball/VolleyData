@@ -18,7 +18,7 @@
 - `runtime/test_fetch_volley3d.py`：本机 Range 服务验证连续/稀疏断点恢复、拒绝错误响应。
 - `runtime/fetch_bilibili.py`：免登录直连下载指定分 P，固定普通 1080p H.264+AAC；断点续传、媒体参数与头中尾解码检查，生成状态、来源和本地浏览页。
 - B 站入口依赖已准备的 `yt-dlp 2026.11.23` 与系统 `ffmpeg/ffprobe`；既有完整 MP4 会复用并重新核验。
-- `runtime/byebyeace_batch_20261201.json`：五场约两小时比赛的冻结清单；共享资产与验证状态见[录像记录](../.agents/notes/implemented/temporal_events/2026-12-01-runtime-bootstrap.md)。
+- `runtime/byebyeace_batch_20261201.json`：五场约两小时比赛的冻结清单；第 0 阶段来源调查、共享素材与验证状态见[录像记录](../.agents/notes/implemented/data_prep/2026-12-01-match-video-collection.md)。
 - 共享高成本外部资产统一登记于 `/share/XiaoYiFei/volley_data/shared_assets/`。
 
 ## 当前已知限制与约束
@@ -31,3 +31,4 @@
 ## 关联权威文档
 
 - 整体框架与方向职责：[2026-12-01-project-framework.md](../.agents/notes/implemented/2026-12-01-project-framework.md)
+- 比赛录像首批采集已结项：[任务归档](../.agents/tasks/_archived/match-video-collection.md)；素材复用入口见上方录像记录。

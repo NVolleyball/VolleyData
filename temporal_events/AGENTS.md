@@ -18,6 +18,7 @@
 - 隔离环境：`external-data/temporal_events/envs/{spot,analytics}/`，只读继承本机 `hair-gs` 的基础 Python/PyTorch 库。
 - 第三方代码与论文资料：`external-data/temporal_events/`（不入库；来源、版本与获取状态见下方调研记录）。
 - 作者状态模型：`/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleyball_analytics/game_state/`，优先复用共享台账。
+- 比赛输入复用[第 0 阶段共享录像](../.agents/notes/implemented/data_prep/2026-12-01-match-video-collection.md)；来源采集、整理及既有标注对齐由 `data_prep` 管理。
 
 ## 当前已知限制与约束
 
