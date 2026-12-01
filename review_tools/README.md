@@ -87,4 +87,4 @@ python3 review_tools/test_serve.py
 
 `test_browser.cjs` 可复用已有 Playwright 与支持 H.264 的 Chrome，对**隔离报告副本**检查两场视频播放与跳转、所有样本图片、保存后刷新恢复。参数依次为 Playwright 模块路径、Chrome 路径、测试报告 URL、输出目录；不为生产报告写测试审批。
 
-`test_video_review.cjs` 对包含 `deep-eiou-smoke/wasb-smoke` 的隔离注册表检查双视频播放、逐帧定位、审批保存重读与版本冲突保留输入；参数依次为 Playwright 模块路径、Chrome 路径、隔离服务 URL、证据目录。Chrome 临时文件用 `/data1/XiaoYiFei/myTmp/` 下短路径，避免 Unix socket 路径超长。
+`test_video_review.cjs` 对包含 `deep-eiou-smoke/wasb-smoke` 的隔离注册表检查双视频播放、逐帧定位、审批保存重读与版本冲突保留输入；参数依次为 Playwright 模块路径、Chrome 路径、隔离服务 URL、证据目录。Chrome 临时文件用 `${VOLLEY_TMP_ROOT}/` 下短路径，避免 Unix socket 路径超长。

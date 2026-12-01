@@ -9,12 +9,12 @@ export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 export WANDB_MODE=disabled
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
-export TMPDIR=/data1/XiaoYiFei/myTmp/volley-runtime
+export TMPDIR="${VOLLEY_TMP_ROOT:?请先加载 paths.local.sh}/volley-runtime"
 export YOLO_CONFIG_DIR="$repo_root/external-data/temporal_events/cache/ultralytics"
 export MPLCONFIGDIR="$repo_root/external-data/temporal_events/cache/matplotlib"
 mkdir -p "$YOLO_CONFIG_DIR" "$MPLCONFIGDIR"
 if [[ "$project" == volleylitics* ]]; then
-    export TMPDIR=/data1/XiaoYiFei/myTmp/volleylitics
+    export TMPDIR="${VOLLEY_TMP_ROOT:?请先加载 paths.local.sh}/volleylitics"
     export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
     export MKL_NUM_THREADS="${MKL_NUM_THREADS:-4}"
     mkdir -p "$TMPDIR"
@@ -26,7 +26,9 @@ if [[ "$project" == volleylitics* ]]; then
     if [[ "$project" == volleylitics-smoke ]]; then
         exec "$python_bin" "$runtime_dir/volleylitics_smoke.py" "$@"
     fi
-    model_dir=/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleylitics/models
+    if [[ -z "${VOLLEYLITICS_WHISTLE_MODEL:-}" || -z "${VOLLEYLITICS_RALLY_MODEL:-}" || -z "${VOLLEYLITICS_BALL_MODEL:-}" ]]; then
+        model_dir="${VOLLEY_DATA_ROOT:?请先加载 paths.local.sh}/shared_assets/temporal_events/volleylitics/models"
+    fi
     export VOLLEYLITICS_WHISTLE_MODEL="${VOLLEYLITICS_WHISTLE_MODEL:-$model_dir/best_resnet_whistle_mix.pth}"
     export VOLLEYLITICS_RALLY_MODEL="${VOLLEYLITICS_RALLY_MODEL:-$model_dir/rally_model_best.pth}"
     export VOLLEYLITICS_BALL_MODEL="${VOLLEYLITICS_BALL_MODEL:-$model_dir/temp_best_ball.pt}"

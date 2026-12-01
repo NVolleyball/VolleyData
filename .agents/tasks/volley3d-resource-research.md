@@ -9,7 +9,7 @@ updated: 2026-12-01 23:55
 
 - **目标**：围绕 Volley3D 论文路线，完成 `game_state`、`ball_interaction`、`pose_motion` 可复用代码/数据/权重资产准备及核心基线验证。
 - **当前阶段**：论文、4 个核心权重、SMPL 三种性别模型（neutral/male/female）及工程运行环境均已齐备；Deep-EIoU / WASB 冒烟、VNL 八回合双模型与 3D 球路物理 Oracle 均已**通过人类审阅并归档**；两个大数据集持续后台下载中（23:09 采样：VolliQ 48.29%、Volleyball 27.71%）。
-- **运行中实验**：无模型实验；后台大包下载见 `/share/XiaoYiFei/volley_data/shared_assets/volley3d/datasets/{volliq,volleyball_}.zip.status.json`（进度以 `.status.json` 和 `.ranges.json` 为准，不看稀疏 `.part` 大小）；全部已完成实验已归档至 `/share/XiaoYiFei/volley_data/Archived/eval/`。
+- **运行中实验**：无模型实验；后台大包下载见 `${VOLLEY_DATA_ROOT}/shared_assets/volley3d/datasets/{volliq,volleyball_}.zip.status.json`（进度以 `.status.json` 和 `.ranges.json` 为准，不看稀疏 `.part` 大小）；全部已完成实验已归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/`。
 - **待人类决策**：无（已按用户反馈收尾：3D 球路物理可继续推进至 VNL 真实片段；基于球员名单的实名身份关联已备好底座，待用户后续自行调研启动）。
 - **下一步**：1）在 VNL 片段上继续推进 3D 球路验证（优先逐帧核对触球边界与 WASB 在关键折返点附近的可见球覆盖）；2）跟踪两个大包下载终态并核对数据结构；3）关联子任务见 [VNL 场地与跳跃诊断](vnl-court-jump-validation.md) 与 [WHAM 视频恢复](wham-video-runtime.md)。
 
@@ -21,7 +21,7 @@ updated: 2026-12-01 23:55
 - [x] **2026-12-01 22:52 | 三维球路物理 Oracle 与敏感性实验**：复现 Volley3D §5.3 重力+二次阻力求解器并测 11 合成场景 × 2 帧率（1,484 组条件）；证实理想输入亚毫米收敛，但单端 1 帧偏移 P90 误差达 36–39 cm、漏一次中间触球误差达 1.67–2.79 m → [物理 Oracle 实验记录](../notes/experiments/ball_interaction/2026-12-01-physics-oracle.md)。
 - [x] **2026-12-01 21:46 | VNL 八回合双模型诊断**：复用官方对齐选出男女各 4 回合（4,170 帧）跑通 Deep-EIoU 与 WASB；用户确认效果不错（WASB 定位准确值得配合物理方法继续，Deep-EIoU 可用并引出实名名单关联需求），据此启动场地跳跃与三维球路两路独立验证 → [VNL 双模型记录](../notes/experiments/2026-12-01-vnl-dual-baseline.md)。
 - [x] **2026-12-01 21:28 | 冒烟结果接入 SSH 多媒体审阅**：将 Deep-EIoU 与 WASB 120 帧冒烟结果接入共用 `18765` 服务并验证播放与远程保存 → [运行记录](../notes/implemented/2026-12-01-volley3d-runtime.md)。
-- [x] **2026-12-01 21:01 | SMPL male/female 模型补齐**：经 STAF Colab 渠道获取内容互异的 male/female 原版，无损转换并通过三种性别 SMPL/WHAM 前向验证，统一目录 `/share/XiaoYiFei/volley_data/shared_assets/volley3d/body_models/smpl/` → [SMPL 资产记录](../notes/implemented/pose_motion/2026-12-01-smpl-assets.md)。
+- [x] **2026-12-01 21:01 | SMPL male/female 模型补齐**：经 STAF Colab 渠道获取内容互异的 male/female 原版，无损转换并通过三种性别 SMPL/WHAM 前向验证，统一目录 `${VOLLEY_DATA_ROOT}/shared_assets/volley3d/body_models/smpl/` → [SMPL 资产记录](../notes/implemented/pose_motion/2026-12-01-smpl-assets.md)。
 - [x] **2026-12-01 14:04 | SMPL neutral 与 WHAM 辅助包补齐**：获取 HMR2 neutral 模型与 WHAM 官方辅助包并验证 7 类参数一致；识别并拦截同内容 gender 别名文件 → [SMPL 资产记录](../notes/implemented/pose_motion/2026-12-01-smpl-assets.md)。
 - [x] **2026-12-01 12:42 | 核心环境搭建、首批推理与大包续传**：完成 4 个核心权重下载、固定覆盖环境、Deep-EIoU（120 帧 / 1,427 轨迹）与 WASB（120 帧 / 3 帧候选）冒烟运行，启动 VolliQ（12 线程）与 Volleyball（8 线程）并发续传 → [运行记录](../notes/implemented/2026-12-01-volley3d-runtime.md)。
 - [x] **2026-12-01 11:40 | 论文 TeX 获取与资产谱系盘点**：解包 Volley3D arXiv v1 TeX，厘清公开组件与作者未公开项（核心代码、PoseConvSpot、球场/折返标注未公开；SportsJumpMotion/SportsMOT 需申请），下载公开 Perez 球标注与球员追踪扩展标注 → [资源记录](../notes/implemented/2026-12-01-volley3d-resources.md)。

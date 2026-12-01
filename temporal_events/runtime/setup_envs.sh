@@ -2,8 +2,8 @@
 set -euo pipefail
 runtime_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$runtime_dir/../.." && pwd)"
-base_python="${VOLLEY_BASE_PYTHON:-/data1/XiaoYiFei/miniconda3/envs/hair-gs/bin/python}"
-export TMPDIR=/data1/XiaoYiFei/myTmp/volley-runtime
+base_python="${VOLLEY_BASE_PYTHON:?请先加载 paths.local.sh}"
+export TMPDIR="${VOLLEY_TMP_ROOT:?请先加载 paths.local.sh}/volley-runtime"
 export PIP_CONFIG_FILE=/dev/null
 export PIP_INDEX_URL=https://pypi.org/simple
 export PIP_EXTRA_INDEX_URL=''

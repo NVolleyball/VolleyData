@@ -13,7 +13,7 @@ task: match-video-collection.md
 用户确认：**比赛录像收集属于第 0 阶段 `data_prep`**（覆盖此前附在 `temporal_events` 下的安排）。本文件记录录像来源调查、容量与帧率核验及首批下载结果；相关历史段落从 `temporal_events/2026-12-01-runtime-bootstrap.md` 迁入，按时间倒序保留决策脉络。
 
 - **已完成**：国内来源调查、UP 主目录整理、帧率核验，以及首批五场主视频下载、参数记录与共享登记。任务脉络见[已归档任务](../../../tasks/_archived/match-video-collection.md)。
-- **复用入口**：[共享资产台账](/share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201/README.md)、[本地播放页](/share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201/index.html)。逐文件精确参数以共享目录的 `manifest.json / source.json / ffprobe.json` 为准。
+- **复用入口**：共享资产台账（`${VOLLEY_DATA_ROOT}/shared_assets/match_videos/byebyeace_20261201/README.md`）、本地播放页（`${VOLLEY_DATA_ROOT}/shared_assets/match_videos/byebyeace_20261201/index.html`）。逐文件精确参数以共享目录的 `manifest.json / source.json / ffprobe.json` 为准。
 - **阶段边界**：采集、源版本识别、无关前缀清理、分 P 整理与既有标注时间轴对齐属于 `data_prep`；自动回合切分、有效片段及事件定位属于 `temporal_events`。模型资料、权重与最小运行准备见[模型运行准备](../temporal_events/2026-12-01-runtime-bootstrap.md)。
 - **后续可选**：日本—泰国与日本—巴西完整录像获取、中国—波兰长前缀裁剪、与论文标注对齐。
 - **运行状态**：下载日志已归档，无遗留进程或临时运行目录。
@@ -24,9 +24,9 @@ task: match-video-collection.md
 
 选片清单：[byebyeace_batch_20261201.json](../../../../data_prep/runtime/byebyeace_batch_20261201.json)。共五场、3 男 2 女，均为 P1：美国—日本（2023 女排 VNL，2:15:47）、日本—加拿大（2024 男排 VNL，1:55:06）、中国—比利时（2024 男排挑战者杯，2:22:37）、意大利—古巴（2023 男排 VNL，1:58:16）、克罗地亚—美国（2023 女排 VNL，2:05:35）。日本—巴西（2:45:42）本批未纳入。
 
-下载入口：[fetch_bilibili.py](../../../../data_prep/runtime/fetch_bilibili.py)，使用 `external-data/data_prep/video-tools/bin/python` 执行，参数 `--manifest data_prep/runtime/byebyeace_batch_20261201.json --directory /share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201 --workers 3`。下载普通 1080p H.264 + AAC，免登录直连、断点续传、仅指定分 P、无转码，完成后通过 `ffprobe` 记录媒体参数。
+下载入口：[fetch_bilibili.py](../../../../data_prep/runtime/fetch_bilibili.py)，使用 `external-data/data_prep/video-tools/bin/python` 执行，参数 `--manifest data_prep/runtime/byebyeace_batch_20261201.json --directory ${VOLLEY_DATA_ROOT}/shared_assets/match_videos/byebyeace_20261201 --workers 3`。下载普通 1080p H.264 + AAC，免登录直连、断点续传、仅指定分 P、无转码，完成后通过 `ffprobe` 记录媒体参数。
 
-当前状态：**五场全部下载完成**。共享目录为 `/share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201/`，总计 **10,085,510,570 字节（10.086 GB）**、约 10 小时 37 分钟。已生成批次 `manifest.json`、逐场 `source.json / ffprobe.json / status.json` 和本地浏览 `index.html`，共享根 `README.md` 已登记。
+当前状态：**五场全部下载完成**。共享目录为 `${VOLLEY_DATA_ROOT}/shared_assets/match_videos/byebyeace_20261201/`，总计 **10,085,510,570 字节（10.086 GB）**、约 10 小时 37 分钟。已生成批次 `manifest.json`、逐场 `source.json / ffprobe.json / status.json` 和本地浏览 `index.html`，共享根 `README.md` 已登记。
 
 | 比赛 | 实测时长（秒） | 平均编码 fps（约） | 最终字节数 |
 |---|---|---|---|
@@ -36,7 +36,7 @@ task: match-video-collection.md
 | 意大利—古巴，2023 男排 VNL | 7095.694 | 25.000 | 2,313,938,043 |
 | 克罗地亚—美国，2023 女排 VNL | 7533.994 | 25.000 | 2,123,194,617 |
 
-五场均为 1920×1080 H.264 + AAC，精确帧率有理数保留在逐场 `ffprobe.json`。下载日志、资源采样与完成时台账快照归档于 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_data_prep_byebyeace_batch5/`，对应 `experiments/` 运行目录已清理。
+五场均为 1920×1080 H.264 + AAC，精确帧率有理数保留在逐场 `ffprobe.json`。下载日志、资源采样与完成时台账快照归档于 `${VOLLEY_DATA_ROOT}/Archived/eval/20261201_data_prep_byebyeace_batch5/`，对应 `experiments/` 运行目录已清理。
 
 筛选时另排除了两个初选：日本—伊朗 `BV1vh4y1G7UN` 为约 6 分钟一段的多 P 录像；泰国—巴西 `BV1hX4y1v7ex` 的 P1 仅 1:35:35（合集总时长含附片）。
 
@@ -54,7 +54,7 @@ task: match-video-collection.md
 | HEVC / 30077 | 30.303 | 30000/1001 ≈ 29.97 | 322 |
 | AV1 / 100026 | 30.019 | 30000/1001 ≈ 29.97 | 364 |
 
-因此不要把 `yt-dlp` 列表中截断显示的“29”或接口的 29.412 当作实际编码帧率（此处基于约 8–12 秒前缀探测，反映编码帧率而非摄像机原生帧率）。证据：`external-data/data_prep/video-probes/BV1Lg4y1N7wR_fps.json`；前缀位于 `/data1/XiaoYiFei/myTmp/bilibili-frame-probe/`。
+因此不要把 `yt-dlp` 列表中截断显示的“29”或接口的 29.412 当作实际编码帧率（此处基于约 8–12 秒前缀探测，反映编码帧率而非摄像机原生帧率）。证据：`external-data/data_prep/video-probes/BV1Lg4y1N7wR_fps.json`；前缀位于 `${VOLLEY_TMP_ROOT}/bilibili-frame-probe/`。
 
 ### UP 主其他比赛来源
 

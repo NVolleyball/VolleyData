@@ -25,7 +25,8 @@ def main():
     video, output = args.video.resolve(), args.output.resolve()
     calibration = args.calib.resolve() if args.calib else None
     output.mkdir(parents=True, exist_ok=True)
-    os.environ.setdefault('TMPDIR', '/data1/XiaoYiFei/myTmp/wham-runtime')
+    if 'TMPDIR' not in os.environ:
+        os.environ['TMPDIR'] = str(Path(os.environ['VOLLEY_TMP_ROOT']) / 'wham-runtime')
     os.environ.setdefault('MPLCONFIGDIR', str(output / 'mpl-cache'))
     os.environ.setdefault('YOLO_CONFIG_DIR', str(output / 'yolo-settings'))
     # 仅本进程中的已固定官方 checkpoint 使用旧版 pickle 加载协议。

@@ -97,8 +97,8 @@ task: official-match-alignment.md
 
 ## 交付、审阅与归档
 
-- 共享数据：`/share/XiaoYiFei/volley_data/shared_assets/official_vis/two_matches_20261201/`，含 `raw/<id>/`、`derived/<id>/` 与 `manifest.json`；原始响应为来源依据。
-- 实验归档：`/share/XiaoYiFei/volley_data/Archived/eval/20261201_data_prep_official_alignment/`，含 plan、源码、全部抽帧清单/候选帧、视觉观察区间、异常与核验结果；raw/derived 链接复用共享资产。
+- 共享数据：`${VOLLEY_DATA_ROOT}/shared_assets/official_vis/two_matches_20261201/`，含 `raw/<id>/`、`derived/<id>/` 与 `manifest.json`；原始响应为来源依据。
+- 实验归档：`${VOLLEY_DATA_ROOT}/Archived/eval/20261201_data_prep_official_alignment/`，含 plan、源码、全部抽帧清单/候选帧、视觉观察区间、异常与核验结果；raw/derived 链接复用共享资产。
 - 审阅入口：上述归档的 `review/index.html`；支持按球员/技术/评价筛选、回合跳转、调整候选偏移、记录人工锚点并导出 approval.json。视频复用共享文件；服务器路径不可访问时可选择同一 BVID 的本地文件。
 - `review/approval.json` 为 pending，未代替用户验收；页面导出文件须放回审阅目录才是持久化决定。
 - 程序验证：真实数据核验、Python 编译、嵌入 JS 语法、页面数据替换和视频链接存在性通过；未执行真实浏览器交互验收。

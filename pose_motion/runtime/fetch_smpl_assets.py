@@ -6,13 +6,13 @@ import subprocess
 import sys
 import tarfile
 import time
+import os
 from pathlib import Path
 
 REVISION = '84ab028353ca7ab4c38a834657d4d7bd3fc81d65'
 BASE = f'https://huggingface.co/spaces/brjathu/HMR2.0/resolve/{REVISION}/data/smpl'
 GENDER_REVISION = '122b56115d88ee4185c2cb53c3df17511eeb73f9'
 GENDER_BASE = f'https://huggingface.co/camenduru/STAF/resolve/{GENDER_REVISION}'
-DEFAULT = Path('/share/XiaoYiFei/volley_data/shared_assets/volley3d/body_models')
 GENDER_ASSETS = [
     ('original/staf/SMPL_MALE.pkl', f'{GENDER_BASE}/SMPL_MALE.pkl', 39056404),
     ('original/staf/SMPL_FEMALE.pkl', f'{GENDER_BASE}/SMPL_FEMALE.pkl', 39056454),
@@ -76,9 +76,13 @@ def fetch(root, asset):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--directory', type=Path, default=DEFAULT)
+    ap.add_argument('--directory', type=Path)
     ap.add_argument('--only-gender', action='store_true', help='仅补充 STAF 渠道 male/female 原始文件')
     args = ap.parse_args()
+    if args.directory is None:
+        if not os.environ.get('VOLLEY_DATA_ROOT'):
+            ap.error('请先加载 paths.local.sh，或指定 --directory')
+        args.directory = Path(os.environ['VOLLEY_DATA_ROOT']) / 'shared_assets/volley3d/body_models'
     args.directory.mkdir(parents=True, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(lambda asset: fetch(args.directory, asset), GENDER_ASSETS if args.only_gender else ASSETS))

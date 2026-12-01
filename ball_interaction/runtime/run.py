@@ -4,11 +4,11 @@ import csv
 import json
 import sys
 import time
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'external-data/volley3d/repos/WASB-SBDT/src'
-WEIGHT = Path('/share/XiaoYiFei/volley_data/shared_assets/volley3d/models/wasb_volleyball_best.pth.tar')
 
 
 def main():
@@ -17,8 +17,12 @@ def main():
     ap.add_argument('--output', type=Path, required=True)
     ap.add_argument('--frames', type=int, default=120)
     ap.add_argument('--device', default='cuda')
-    ap.add_argument('--checkpoint', type=Path, default=WEIGHT)
+    ap.add_argument('--checkpoint', type=Path)
     args = ap.parse_args()
+    if args.checkpoint is None:
+        if not os.environ.get('VOLLEY_DATA_ROOT'):
+            ap.error('请先加载 paths.local.sh，或指定 --checkpoint')
+        args.checkpoint = Path(os.environ['VOLLEY_DATA_ROOT']) / 'shared_assets/volley3d/models/wasb_volleyball_best.pth.tar'
     args.output = args.output.resolve()
     args.output.relative_to(ROOT / 'experiments')
     args.output.mkdir(parents=True, exist_ok=True)

@@ -9,7 +9,7 @@ updated: 2026-12-01 23:55
 
 - **目标**：调研并验证可用于排球比赛有效片段、回合区间切分与关键事件定位的开源方案。
 - **当前阶段**：首轮三路候选全部完成阶段性结论——`volleyball_analytics` 已正式放弃，`VNL-STES` 维持搁置，`Volleylitics` 两场 VNL 整场验证已获人类审阅反馈：**整体不稳定，不足以单独作为决策依据**（哨声检测未来或可作对齐/标定工作流的辅助信号）。
-- **运行中实验**：无；全部实验已归档至 `/share/XiaoYiFei/volley_data/Archived/eval/`（VNL 对照入口 `http://127.0.0.1:18765/r/volleylitics-vnl/review/index.html`，`approval.json` 已记 `rejected`）。
+- **运行中实验**：无；全部实验已归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/`（VNL 对照入口 `http://127.0.0.1:18765/r/volleylitics-vnl/review/index.html`，`approval.json` 已记 `rejected`）。
 - **待人类决策**：无（首轮候选均已收尾记录，待用户后续自行发起新一轮调研或讨论）。
 - **下一步**：保留 `Volleylitics` 哨声检测能力作为跨模块弱辅助备选；待用户决定下一批时间结构/事件定位候选方向。
 

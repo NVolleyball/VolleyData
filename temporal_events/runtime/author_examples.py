@@ -73,7 +73,7 @@ def prepare(exp):
     review.mkdir(exist_ok=True)
     upstream = ROOT / 'external-data/temporal_events/repos/volleyball_analytics'
     sources = [dict(id='poland_iran', title='作者原视频：波兰—伊朗',
-                    path='/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleyball_analytics/author_examples/tokyo2020-poland-vs-iran.mp4',
+                    path=str(Path(os.environ['VOLLEY_DATA_ROOT']) / 'shared_assets/temporal_events/volleyball_analytics/author_examples/tokyo2020-poland-vs-iran.mp4'),
                     overlays=False)]
     for sid, name, title in [('france_poland', '11_f1.gif', '法国—波兰'),
                              ('usa_canada', '20_2_demo.gif', '美国—加拿大'),
@@ -239,7 +239,7 @@ def controls(exp):
     from ml_manager.models.GameStatusClassifierModule import GameStatusClassifierModule
     torch.set_num_threads(4)
     cv2.setNumThreads(1)
-    archive=Path('/share/XiaoYiFei/volley_data/Archived/eval/20261201_temporal_events_broadcast_status')
+    archive=Path(os.environ['VOLLEY_DATA_ROOT']) / 'Archived/eval/20261201_temporal_events_broadcast_status'
     original=json.loads((archive/'plan.json').read_text())
     samples=json.loads((archive/'samples.json').read_text())
     selected={'women-00','women-04','women-07','men-00','men-05','men-08'}

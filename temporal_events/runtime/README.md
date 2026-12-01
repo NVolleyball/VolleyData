@@ -1,5 +1,7 @@
 # 候选项目最小运行入口
 
+涉及外部路径的命令先在仓库根执行 `source ./paths.local.sh`，配置说明见根 [README.md](../../README.md#本机路径配置)。
+
 本目录为 `temporal_events` 提供 VNL-STES 与 volleyball_analytics 的模型运行准备。原始克隆仓库不修改；运行副本来自固定 Git 版本，并应用本目录内可审阅补丁。运行检查与效果验收分开记录。
 
 ## 整场转播状态入口
@@ -9,7 +11,7 @@
 ```bash
 bash temporal_events/runtime/run.sh analytics-stream \
   --video /绝对路径/match.mp4 \
-  --model-dir /share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleyball_analytics/game_state \
+  --model-dir "${VOLLEY_DATA_ROOT}/shared_assets/temporal_events/volleyball_analytics/game_state" \
   --batch-size 8 --window-frames 30 --verify-upstream \
   --output-dir experiments/自己的实验目录/比赛名
 ```
@@ -30,9 +32,9 @@ bash temporal_events/runtime/run.sh analytics-stream \
 
 ### Volleylitics 基础试跑
 
-`bash temporal_events/runtime/setup_volleylitics.sh` 准备独立 `envs/volleylitics` 环境及固定源码 `9d19566408a477fe7f9e372ceae35c301aceade9`，只读继承本机 hair-gs 的 Python/PyTorch。新增依赖固定于 `volleylitics-overlay.freeze.txt`。需要联网时可设置 `PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple`；本机直连该域名明显快于代理下载。
+`bash temporal_events/runtime/setup_volleylitics.sh` 准备独立 `envs/volleylitics` 环境及固定源码 `9d19566408a477fe7f9e372ceae35c301aceade9`，只读继承`${VOLLEY_BASE_PYTHON}` 所属基础环境的 Python/PyTorch。新增依赖固定于 `volleylitics-overlay.freeze.txt`。需要联网时可设置 `PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple`；本机直连该域名明显快于代理下载。
 
-模型复用 `/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleylitics/models/`，来源为作者 [Hugging Face 模型库](https://huggingface.co/GYdevy/Volleylitics-models)，冻结版本 `fe472c30704e2b12494f466f92ecb395379f7eaa`，来源及文件大小见共享目录 `source.json`。GitHub 仓库本身没有权重；不以随机模型替代。
+模型复用 `${VOLLEY_DATA_ROOT}/shared_assets/temporal_events/volleylitics/models/`，来源为作者 [Hugging Face 模型库](https://huggingface.co/GYdevy/Volleylitics-models)，冻结版本 `fe472c30704e2b12494f466f92ecb395379f7eaa`，来源及文件大小见共享目录 `source.json`。GitHub 仓库本身没有权重；不以随机模型替代。
 
 ```bash
 # 四段作者公开音频的 DSP / 真实哨声 CNN 检查
@@ -78,10 +80,10 @@ external-data/temporal_events/envs/volleylitics/bin/python \
 ### 原有 spot / analytics 环境
 
 - 两个独立虚拟环境：`external-data/temporal_events/envs/spot`、`external-data/temporal_events/envs/analytics`。
-- 当前宿主机只读复用 `/data1/XiaoYiFei/miniconda3/envs/hair-gs` 的 Python 3.10.19、PyTorch 2.7.1+cu118、torchvision 0.22.1+cu118 和基础库；新增依赖写入各自虚拟环境。基础环境删除或升级会影响本入口。
+- 当前宿主机只读复用 `${VOLLEY_BASE_PYTHON}` 所属基础环境的 Python 3.10.19、PyTorch 2.7.1+cu118、torchvision 0.22.1+cu118 和基础库；新增依赖写入各自虚拟环境。基础环境删除或升级会影响本入口。
 - 本机环境重建：从仓库根执行 `bash temporal_events/runtime/setup_envs.sh`。需要联网及写入项目临时目录；不会升级基础环境。
 - 源码副本首次构建：`python3 temporal_events/runtime/prepare_sources.py`。固定版本见脚本。副本已存在时脚本主动停止，以免覆盖调研改动；先将需保留的改动导出成补丁，再移走副本并重建。
-- `_upstream/` 为忽略的运行副本；`patches/` 为入库适配。所有临时文件放 `/data1/XiaoYiFei/myTmp/volley-runtime`。
+- `_upstream/` 为忽略的运行副本；`patches/` 为入库适配。所有临时文件放 `${VOLLEY_TMP_ROOT}/volley-runtime`。
 - GPU 运行需要主机设备访问权限；当前 Codex 沙箱默认无法看到 NVIDIA 设备，须在允许访问主机 GPU 的执行环境运行。
 
 ## 使用
@@ -99,7 +101,7 @@ bash temporal_events/runtime/run.sh analytics --smoke \
 
 # 作者的状态分类模型：输入为本地视频；本入口默认只处理前 64 帧
 bash temporal_events/runtime/run.sh analytics \
-  --model-dir /share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleyball_analytics/game_state \
+  --model-dir "${VOLLEY_DATA_ROOT}/shared_assets/temporal_events/volleyball_analytics/game_state" \
   --video /绝对路径/视频.mp4 --max-frames 64 \
   --output experiments/20261201_temporal_events_runtime_smoke/analytics-video.json
 ```
@@ -123,7 +125,7 @@ bash temporal_events/runtime/run.sh spot \
 ```bash
 external-data/temporal_events/envs/analytics/bin/python \
   temporal_events/runtime/fetch_game_state.py --workers 8 \
-  --output /share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleyball_analytics/game_state
+  --output "${VOLLEY_DATA_ROOT}/shared_assets/temporal_events/volleyball_analytics/game_state"
 ```
 
 该脚本从作者 README 中的公开 Drive ZIP 通过 Range 获取模型及两个配置文件，跳过优化器等训练状态，输出 `source.json`。临时稀疏 ZIP 不可作为完整下载包使用；失败时留在专用临时目录，成功后删除。成功下载后，重复运行会通过 source.json 与必要文件的存在性检查复用资产；仍应优先查共享台账。

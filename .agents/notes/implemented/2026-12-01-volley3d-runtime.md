@@ -8,7 +8,7 @@ task: volley3d-resource-research.md
 
 # Volley3D 上游组件环境与首次运行
 
-> **2026-12-01 23:55 人类审阅与归档记录**：用户认可两批 120 帧冒烟初步效果（已据此推进至 VNL 长片段测试）。`deep-eiou-smoke` 与 `wasb-smoke` 的 `review/approval.json` 均已标记 `approved`，实验目录已归档至 `/share/XiaoYiFei/volley_data/Archived/eval/` 并同步 `reports.json`。
+> **2026-12-01 23:55 人类审阅与归档记录**：用户认可两批 120 帧冒烟初步效果（已据此推进至 VNL 长片段测试）。`deep-eiou-smoke` 与 `wasb-smoke` 的 `review/approval.json` 均已标记 `approved`，实验目录已归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/` 并同步 `reports.json`。
 
 ## 2026-12-01 WHAM 后续完成（优先于下文首次运行状态）
 
@@ -21,7 +21,7 @@ WHAM 官方视频前端、SMPL 网格与 DPVO 世界坐标链路现已实际跑�
 - 两页复制 `review-client.js` 与 `video-review.js`，支持原片/叠加视频同步播放、0–119 帧定位与前后逐帧、远程审批加载/保存、未保存提醒和失败时导出备份。审批保持各自原路径 `review/approval.json`，本轮结束均为 `pending`。
 - WASB 原页跨报告相对媒体路径已改为 `../input.mp4`，报告根目录显式链接同一份 game_state 输入。未重跑推理、改动预测或将质量状态标为通过。
 - 真实服务下，两页 HTML、两份脚本及审批读取通过，四个视频地址均通过 1024 字节 HTTP Range（206）。复用 Chrome 对隔离副本验证两路实际播放、定位第 80 帧及前后逐帧、审批保存后刷新恢复、旧页面保存冲突拒绝并保留输入；两页脚本错误均为 0。
-- 证据在 `experiments/20261201_review_tools_ssh/volley3d-smoke-validation/`（`browser-results.json`、两张截图、浏览器与服务日志）。初次 Chrome 因临时 socket 路径超长未启动，改用 `/data1/XiaoYiFei/myTmp/volley-smoke-review/` 后通过；该失败不涉及模型推理。
+- 证据在 `experiments/20261201_review_tools_ssh/volley3d-smoke-validation/`（`browser-results.json`、两张截图、浏览器与服务日志）。初次 Chrome 因临时 socket 路径超长未启动，改用 `${VOLLEY_TMP_ROOT}/volley-smoke-review/` 后通过；该失败不涉及模型推理。
 - **服务端与远程浏览器验证完成；用户本机 SSH 隧道和视觉质量仍待验收。** 直接点击远程 HTML 文件不再作为交付入口。
 
 ## 已实现的范围
@@ -43,9 +43,9 @@ WHAM 官方视频前端、SMPL 网格与 DPVO 世界坐标链路现已实际跑�
 ## 环境与源码适配
 
 - 环境入口：`game_state/runtime/setup_env.sh`；运行解释器 `external-data/volley3d/envs/core/bin/python`，供本轮两个模块共用。
-- 只读复用本机 `/data1/XiaoYiFei/miniconda3/envs/hair-gs/bin/python` 的 Python 3.10.19、PyTorch 2.7.1+cu118、torchvision 0.22.1+cu118；venv 使用 `--system-site-packages`，未卸载或修改基础环境。
+- 只读复用本机 `${VOLLEY_BASE_PYTHON}` 的 Python 3.10.19、PyTorch 2.7.1+cu118、torchvision 0.22.1+cu118；venv 使用 `--system-site-packages`，未卸载或修改基础环境。
 - 覆盖依赖固定在 `game_state/runtime/overlay-lock.txt`；直接依赖说明为 `requirements.txt`。NumPy 1.26.4、OpenCV 4.10.0.84、timm 0.6.13、Hydra 1.3.2。完整现场版本在 game_state 运行目录的 `environment-freeze.txt`。此环境依赖指定基础 Python，不能宣称任意机器上独立可复现。
-- 临时安装目录 `/data1/XiaoYiFei/myTmp/volley3d-runtime`；GPU 使用 A6000 设备 1、2。未启动训练任务。
+- 临时安装目录 `${VOLLEY_TMP_ROOT}/volley3d-runtime`；GPU 使用 A6000 设备 1、2。未启动训练任务。
 - `game_state/runtime/prepare_sources.py` 核对 Deep-EIoU 固定提交后生成 `_upstream/Deep-EIoU` 运行副本；原始下载仓库保持不变。可审阅差异在 `compatibility.patch`：NumPy 旧别名兼容、旧官方 checkpoint 的 PyTorch 加载参数适配。
 - 追踪入口仅将检测框坐标除以缩放倍率，保留类别/置信度；ReID 输入由 OpenCV BGR 转为 PIL 预期 RGB；无检测时仍推进追踪器时间。这些是显式工程适配，不伪称逐行执行原 demo。OSNet 身份分类头尺寸不匹配按官方加载器丢弃，特征提取主干已加载。
 - WASB 入口直接复用上游 HRNet 和后处理，RGB / ImageNet 归一化、官方仿射变换、512×288 输入、3 入 3 出、步长 3、0.5 热图阈值。每帧选区域热图和最高的候选，保留所有候选供审阅；尾帧复制补足输入但不增加输出条数。

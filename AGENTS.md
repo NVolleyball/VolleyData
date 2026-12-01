@@ -19,16 +19,17 @@
 |---|---|---|
 | `AGENTS.md` | 全局宪法：项目地图、核心原则、硬性工作规范与关键文档入口 | 跟踪 |
 | `<module>/AGENTS.md` | 各模块**现态快照**（≤80 行）：职责、唯一当前入口、用法与边界 | 跟踪 |
+| `paths.example.sh` / `paths.local.sh` | 机器路径配置模板 / 本机实际值 | 仅模板跟踪 |
 | `review_tools/` | 项目共用 HTML 审阅服务（SSH 访问、多媒体与远程保存），不属于六个研究方向 | 跟踪 |
 | `.agents/tasks/` | **任务脉络层**：根目录仅放当前活跃任务（目录本身即看板），结项移入 `_archived/` | 跟踪 |
 | `.agents/notes/` | **原子知识与证据层**：`proposed/`、`implemented/`、`rejected/`、`experiments/` 与模板 | 跟踪 |
 | `.claude/` | Claude Code 项目配置（`settings.local.json` 为个人配置，不跟踪） | 跟踪（除 `settings.local.json`） |
 | `experiments/` | **进行中**的实验数据与运行态产物，写完记录即归档清理 | 不跟踪 |
 | `external-data/` | 外部数据集、第三方代码与只读研究资料 | 不跟踪 |
-| `/share/XiaoYiFei/volley_data/Archived/eval/` | 冷数据归档：已完成并写入结构化记录的历史实验 | 不跟踪 |
-| `/share/XiaoYiFei/volley_data/shared_assets/` | 共享高成本资产与复用台账（如数据集、预处理产物、外部模型等） | 不跟踪 |
-| `/data1/XiaoYiFei/RemoteObsidianBase` | Obsidian 图文文档库，存放需要大量配图（`attachments/`）的 markdown 文档 | 不跟踪 |
-| `/data1/XiaoYiFei/myTmp` | 实验相关临时文件专用目录（不污染 `/tmp`） | 不跟踪 |
+| `${VOLLEY_DATA_ROOT}/Archived/eval/` | 冷数据归档：已完成并写入结构化记录的历史实验 | 不跟踪 |
+| `${VOLLEY_DATA_ROOT}/shared_assets/` | 共享高成本资产与复用台账（如数据集、预处理产物、外部模型等） | 不跟踪 |
+| `${VOLLEY_DOCS_ROOT}` | Obsidian 图文文档库，存放需要大量配图（`attachments/`）的 markdown 文档 | 不跟踪 |
+| `${VOLLEY_TMP_ROOT}` | 实验相关临时文件专用目录（不污染 `/tmp`） | 不跟踪 |
 
 ## 核心管控原则（SSOT）
 
@@ -51,7 +52,7 @@
    - 收紧 `experiments/` 建档门槛：仅能回答明确问题或产出阶段性结论的正式实验单开文档；零碎排查、小修补丁直接追加到相关原记录或留在运行目录 `README.md`。
 5. **实验命名与生命周期**：
    - 命名：`<YYYYMMDD>_<模块>_<主题>`。
-   - 流程：`plan`（冻结配置、输入与源码来源）→ `prepare` → `run`（可中断/续跑）→ `report`（产出汇总及面向人类的离线审阅视图 `review/`）→ **写结构化实验记录（完成标志）** → 归档到 `/share/XiaoYiFei/volley_data/Archived/eval/` 并清理本地目录。
+   - 流程：`plan`（冻结配置、输入与源码来源）→ `prepare` → `run`（可中断/续跑）→ `report`（产出汇总及面向人类的离线审阅视图 `review/`）→ **写结构化实验记录（完成标志）** → 归档到 `${VOLLEY_DATA_ROOT}/Archived/eval/` 并清理本地目录。
 6. **诚实披露与审阅桥**：
    - 严格区分**“运行/交付完成”**与**“质量验收通过”**，不得以退出码 0 宣称效果合格。
    - 失败现场与坏样本原样保留，禁止静默删除、挑好结果或用中间检查点冒充完整交付。
@@ -59,12 +60,20 @@
    - **HTML 交付必须适配本机 App 经 SSH 连接远程工作区的实际模式**：按 [review_tools/AGENTS.md](review_tools/AGENTS.md) 注册报告并交付 HTTP 入口；媒体用相对链接按需加载，人工决定保存回远程。单个远程 HTML 文件链接、浏览器本地文件选择或本地下载，不算完成远程审阅交付。须区分服务端已验证与用户本机已验收。
    - 人类中途改变范围或纠偏时：对已定稿的 `.agents/notes/` 文档，在正文顶部追加带 `YYYY-MM-DD HH:MM` 的纠偏说明，不静默改写历史推理；对 `.agents/tasks/*.md` 则直接覆盖更新“当前状态”并在“推进脉络”顶部追加带时间戳的记录（不另起 `## 最新决定` 小节）。
 7. **统一评测单一入口（SSOT）**：所有正式对比与消融数值必须遵循统一评测协议（机器可读参数 JSON + 唯一权威结果页）。同一协议、同一测试集下同一方法只允许有一组权威分数；禁止混拼历史版本口径；修改评测参数必须升级协议版本号并重评。
-8. **共享高成本资产复用**：高成本数据集、标注、预处理或外部 API 产物统一存放在 `/share/XiaoYiFei/volley_data/shared_assets/`，并在其 `README.md` 登记资产与来源的对应关系，强制复用、避免重复计算或重复付费。
+8. **共享高成本资产复用**：高成本数据集、标注、预处理或外部 API 产物统一存放在 `${VOLLEY_DATA_ROOT}/shared_assets/`，并在其 `README.md` 登记资产与来源的对应关系，强制复用、避免重复计算或重复付费。
 9. **长时间实验观察**：长任务运行期间每 5–10 分钟低频采样一次 GPU/CPU 与任务进度（写入实验目录 `resources.jsonl` 等），不过度轮询。
-10. **临时文件位置**：实验相关临时文件统一存放在 `/data1/XiaoYiFei/myTmp`，不使用 `/tmp`。
+10. **临时文件位置**：实验相关临时文件统一存放在 `${VOLLEY_TMP_ROOT}`，不使用 `/tmp`。
 11. **避免过度防御**：工作区为单用户自主管理，不需要做逐文件 SHA256 校验等无意义的过度防御逻辑。
 12. **Git 规范**：代码、测试、规范、`.agents/` 入库；实验数据、大二进制、日志、缓存、凭据、备份不入库。
 13. **语言使用**：一切文档以及对用户的回复统一使用中文（无论提问使用何种语言）。
+
+## 机器路径约定
+
+- 本机外部路径统一配置于不入库的 `paths.local.sh`，变量定义见 [paths.example.sh](paths.example.sh)，首次配置与用法见 [README.md](README.md#本机路径配置)。运行相关命令前，在同一次 Shell 调用中于仓库根执行 `source ./paths.local.sh`；子进程继承环境变量。
+- 入库代码不得硬编码含用户名或个人目录的绝对路径；仓库内路径使用相对路径或由脚本位置推导，仓库外路径通过配置变量获取。显式命令行路径优先，仅在需要默认路径时读取对应变量。
+- 入库文档使用 `${VOLLEY_DATA_ROOT}`、`${VOLLEY_TMP_ROOT}`、`${VOLLEY_DOCS_ROOT}`、`${VOLLEY_BASE_PYTHON}` 表示对应位置，保留具体资源的相对子路径。变量记法不作为 Markdown 文件链接，审阅页面继续交付 HTTP 入口。
+- 本地运行日志、实验产物和服务注册表可以保留解析后的真实路径；整理到入库文档时转换为变量形式。
+- 不将本地配置中的真实值复制到代码默认值、模板或文档；工具的机器目录授权保存在被忽略的本地配置中。
 
 ## Session 协作与状态清理
 
@@ -76,7 +85,7 @@
    - **开发 / 实验**：按清晰的阶段完成节点或会话中断/接近上下文上限时及时落盘交接——更新对应 `tasks/*.md` 顶部“当前状态”与“下一步”（半成品在 `notes/` 标 `status: partial` 写清余项；需人类验收/拍板标 `status: needs_human`），涉及入口改动时同步覆盖 `<module>/AGENTS.md`，尽量以干净的 `git commit` 结束。
 3. **多 Session 并发隔离**：同时开启多个会话时，每个会话尽量认领独立的任务或代码模块，避免并发覆写同一个 `tasks/*.md` 或根/模块 `AGENTS.md`。
 4. **定期状态清理**：当用户发起“状态清理 / 项目盘点”时，按固定清单巡检并汇报待确认项：
-   - 核查 `experiments/`：列出已结束或废弃但未写 `notes/experiments/` 或未归档至 `/share/XiaoYiFei/volley_data/Archived/eval/` 的目录；
+   - 核查 `experiments/`：列出已结束或废弃但未写 `notes/experiments/` 或未归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/` 的目录；
    - 核查 `.agents/tasks/`：提示将已结项或长期搁置的任务移入 `_archived/`，清理滞留的 `needs_human`；
    - 体检 `<module>/AGENTS.md`：收敛超 80 行或混入历史流水账的模块文件，恢复为纯粹现态快照；
    - 体检根 `AGENTS.md` 与 Git 状态：核对模块与 `tier: major` 关键文档登记完整，排查跨会话遗留的未提交改动。

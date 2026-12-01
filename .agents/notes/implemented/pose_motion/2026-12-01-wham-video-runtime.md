@@ -24,14 +24,14 @@ task: wham-video-runtime.md
 - `setup_wham.sh` 固定基础 Python 依赖；MMCV 1.3.9、timm 0.6.13、ultralytics 8.3.40、NumPy 1.26.4、OpenCV 4.10.0.84、smplx 0.1.28。仅使用 ViTPose 所需纯 Python MMCV 路径，不依赖 mmcv-full 的额外算子。
 - PyTorch3D 0.7.9 从官方 tag 的必要 Python/CUDA 源码重新编译，解决机器既有二进制与 PyTorch ABI 不一致；源码树清单在运行目录 `pytorch3d-tree.json`。实际 CUDA 渲染检查已通过。
 - torch-scatter 2.1.2 官方 wheel 不适配本机 glibc，已改为源码编译。原生扩展使用 CUDA 11.8、A6000 `TORCH_CUDA_ARCH_LIST=8.6`，DPVO 使用其固定子模块及 Eigen 3.4.0。
-- 安装临时文件与缓存放 `/data1/XiaoYiFei/myTmp/wham-runtime/`。完整安装/失败现场保存在本次实验目录。
+- 安装临时文件与缓存放 `${VOLLEY_TMP_ROOT}/wham-runtime/`。完整安装/失败现场保存在本次实验目录。
 
 ## 运行入口与缓存
 
 已有环境可直接运行。首次重建先执行 `bash pose_motion/runtime/setup_wham.sh`；该脚本只安装基础 Python 依赖，原生扩展按下述已验证配置编译：
 
 - 准备官方 [Eigen 3.4.0](https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz) 到 `external-data/volley3d/runtime/eigen-3.4.0/`，再执行 `prepare_wham.py`。不要以系统 Eigen 3.3.7 替代：其编译可成功，但本机实际 Lie 群 CUDA 运算会阻塞。
-- 编译环境使用 `CUDA_HOME=/usr/local/cuda-11.8`、`TORCH_CUDA_ARCH_LIST=8.6`、`MAX_JOBS=6`、`TMPDIR=/data1/XiaoYiFei/myTmp/wham-runtime`。以下 pip 均使用 `external-data/volley3d/envs/wham/bin/python -m pip`，避免写入基础环境。
+- 编译环境使用 `CUDA_HOME=/usr/local/cuda-11.8`、`TORCH_CUDA_ARCH_LIST=8.6`、`MAX_JOBS=6`、`TMPDIR=${VOLLEY_TMP_ROOT}/wham-runtime`。以下 pip 均使用 `external-data/volley3d/envs/wham/bin/python -m pip`，避免写入基础环境。
 - 源码安装 `pip install --no-deps --no-build-isolation --no-binary=torch-scatter torch-scatter==2.1.2`；随后 `pip install --no-deps --no-build-isolation external-data/volley3d/runtime/WHAM/third-party/DPVO`，使用运行副本中已适配的固定子模块。
 - 从 [PyTorch3D v0.7.9](https://github.com/facebookresearch/pytorch3d/tree/v0.7.9) 源码安装，额外设置 `FORCE_CUDA=1 CUB_HOME=/usr/local/cuda-11.8/include`。本次构建目录为 `external-data/volley3d/runtime/pytorch3d-build-source/`，保存全部 `pytorch3d/` 包源码和构建必需文件；可选 trainer 资料未完整获取，不将其视为完整上游仓库或验证范围。
 - 实测验证包括 PyTorch3D CUDA 渲染、DPVO Lie 群 exp/inv/act 和两段完整视频。基础覆盖依赖清单在实验目录 `environment-overlay.txt`；安装日志保留用于解释与基础环境的组合。
@@ -40,7 +40,7 @@ task: wham-video-runtime.md
 python3 pose_motion/runtime/fetch_wham_assets.py --mirror
 python3 pose_motion/runtime/prepare_wham.py
 CUDA_VISIBLE_DEVICES=4 external-data/volley3d/envs/wham/bin/python pose_motion/runtime/run_wham.py \
-  --video /share/XiaoYiFei/volley_data/shared_assets/volley3d/wham_video/examples/IMG_9732.mov \
+  --video "${VOLLEY_DATA_ROOT}/shared_assets/volley3d/wham_video/examples/IMG_9732.mov" \
   --output experiments/新的实验目录/img9732-local --mode local
 ```
 

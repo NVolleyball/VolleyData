@@ -9,6 +9,8 @@
 
 ## 当前唯一有效入口
 
+涉及共享资产或临时目录的命令先在仓库根加载 `source ./paths.local.sh`；变量约定见根 [AGENTS.md](../AGENTS.md#机器路径约定)。
+
 - 公开数据包：`runtime/fetch_volley3d.py`（支持 `--directory <共享目录> --workers 12`，非 ZIP 用 `--format raw`）。
 - B 站比赛录像：`external-data/data_prep/video-tools/bin/python data_prep/runtime/fetch_bilibili.py --manifest <清单JSON> --directory <共享目录> --workers 3`。
 - 官方 VIS 数据获取与解析：`runtime/fetch_vis.py --plan <配置JSON> --directory <原始目录>`；`runtime/inspect_vis.py --raw <原始目录> --output <派生目录>`。
@@ -23,7 +25,7 @@
 - `runtime/sample_alignment_windows.py`、`runtime/complete_vis_mapping.py`、`runtime/alignment_review.{html,css,js}`：局部视觉窗口抽帧、三时间轴（视频 PTS / Rally / Action）映射汇总与 SSH 交互式审阅页生成（复制 `review_tools/client.js` 为 `review-client.js`）。
 - `runtime/validate_vis_mapping.py`、`runtime/test_alignment_review.cjs`：映射完整性、正式 HTTP 媒体 Range 与隔离副本 Playwright 浏览器校验。
 - `runtime/sample_vis_video.py`、`runtime/build_vis_review.py`、`runtime/vis_review.html`：先导阶段抽帧与离线检索审阅入口。
-- 共享高成本外部资产统一登记于 `/share/XiaoYiFei/volley_data/shared_assets/`。
+- 共享高成本外部资产统一登记于 `${VOLLEY_DATA_ROOT}/shared_assets/`。
 
 ## 当前已知限制与约束
 

@@ -3,13 +3,13 @@ import argparse
 import json
 import pickle
 import warnings
+import os
 from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-ASSETS = Path('/share/XiaoYiFei/volley_data/shared_assets/volley3d/body_models')
 
 
 def array(value):
@@ -22,9 +22,13 @@ def array(value):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--assets', type=Path, default=ASSETS)
+    ap.add_argument('--assets', type=Path)
     ap.add_argument('--output', type=Path, required=True)
     args = ap.parse_args()
+    if args.assets is None:
+        if not os.environ.get('VOLLEY_DATA_ROOT'):
+            ap.error('请先加载 paths.local.sh，或指定 --assets')
+        args.assets = Path(os.environ['VOLLEY_DATA_ROOT']) / 'shared_assets/volley3d/body_models'
     args.output.resolve().relative_to(ROOT / 'experiments')
     args.output.mkdir(parents=True, exist_ok=True)
     # Chumpy 0.70 导入引用已移除的 NumPy 别名，仅在读取旧资产时局部兼容。

@@ -3,11 +3,11 @@ import argparse
 import json
 import sys
 import time
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).parent / '_upstream/Deep-EIoU'
-ASSETS = Path('/share/XiaoYiFei/volley_data/shared_assets/volley3d/models')
 
 
 def main():
@@ -16,9 +16,17 @@ def main():
     ap.add_argument('--output', type=Path, required=True)
     ap.add_argument('--frames', type=int, default=120)
     ap.add_argument('--device', default='cuda')
-    ap.add_argument('--detector', type=Path, default=ASSETS / 'deep_eiou_yolox_best_ckpt.pth.tar')
-    ap.add_argument('--reid', type=Path, default=ASSETS / 'deep_eiou_sports_osnet.pth.tar-60')
+    ap.add_argument('--detector', type=Path)
+    ap.add_argument('--reid', type=Path)
     args = ap.parse_args()
+    if args.detector is None or args.reid is None:
+        if not os.environ.get('VOLLEY_DATA_ROOT'):
+            ap.error('请先加载 paths.local.sh，或同时指定 --detector 和 --reid')
+        assets = Path(os.environ['VOLLEY_DATA_ROOT']) / 'shared_assets/volley3d/models'
+        if args.detector is None:
+            args.detector = assets / 'deep_eiou_yolox_best_ckpt.pth.tar'
+        if args.reid is None:
+            args.reid = assets / 'deep_eiou_sports_osnet.pth.tar-60'
     args.output = args.output.resolve()
     args.output.relative_to(ROOT / 'experiments')
     args.output.mkdir(parents=True, exist_ok=True)

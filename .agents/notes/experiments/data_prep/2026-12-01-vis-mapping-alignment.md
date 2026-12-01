@@ -9,7 +9,7 @@ task: official-match-alignment.md
 
 ## 2026-12-01 人类验收与归档说明（最新，优先于下文）
 
-本实验已通过人类视觉验收（`review/approval.json` 标记 `approved`）：质量高、无明显错漏，可作为后续更廉价/纯程序化对齐方案的 GT 参考。原 `experiments/20261201_data_prep_vis_mapping/` 已归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_data_prep_vis_mapping/`，且 `experiments/20261201_review_tools_ssh/reports.json` 中 `vis-mapping-alignment` 已同步指向归档目录。
+本实验已通过人类视觉验收（`review/approval.json` 标记 `approved`）：质量高、无明显错漏，可作为后续更廉价/纯程序化对齐方案的 GT 参考。原 `experiments/20261201_data_prep_vis_mapping/` 已归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261201_data_prep_vis_mapping/`，且 `experiments/20261201_review_tools_ssh/reports.json` 中 `vis-mapping-alignment` 已同步指向归档目录。
 
 ## 2026-12-01 路线收束说明
 
@@ -19,8 +19,8 @@ task: official-match-alignment.md
 
 本实验位于运行目录 `experiments/20261201_data_prep_vis_mapping/`（待人类审阅后再归档，不提前删除），复用共享原始官方 VIS 响应与本地两场完整比赛录像：
 
-- 共享官方数据：`/share/XiaoYiFei/volley_data/shared_assets/official_vis/two_matches_20261201/{raw,derived}`（16121 女排美国—日本 180 回合 / 1332 动作；18949 男排日本—加拿大 143 回合 / 773 动作）。
-- 共享原视频：通过实验目录内相对符号链接 `videos/16121.mp4`、`videos/18949.mp4` 复用 `/share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201/` 原文件，不转码、不裁剪。
+- 共享官方数据：`${VOLLEY_DATA_ROOT}/shared_assets/official_vis/two_matches_20261201/{raw,derived}`（16121 女排美国—日本 180 回合 / 1332 动作；18949 男排日本—加拿大 143 回合 / 773 动作）。
+- 共享原视频：通过实验目录内相对符号链接 `videos/16121.mp4`、`videos/18949.mp4` 复用 `${VOLLEY_DATA_ROOT}/shared_assets/match_videos/byebyeace_20261201/` 原文件，不转码、不裁剪。
 - 评测协议（禁止混拼口径）：
   - **冻结基线 `vis_mapping_v1`**（`protocol.json`、`mapping/results.json`）：关键帧独立读取队名/局数/比分，按单调比分序列关联官方回合；仅使用计分变化夹帧宽度 `<= 10.1` 秒的区间，按 `rally % 5 == 0` 留出测试，`last_action` 与 `rally_end` 两条时钟分别拟合 `constant / affine / per_set_constant`。
   - **审阅与锚点扩展 `vis_mapping_audit_v1`**（`protocol_extensions.json`）：在**不改写冻结 `vis_mapping_v1` 任何分数**的前提下，新增比分缺口与被拒帧核查、`serve_anchor_v1`（21 个代表回合发球 0.1s 细窗视觉锚点，每局首末拟合、中间留出，14 train / 7 test，仅当训练中点 MAE 改善 > 0.5 秒才选分局模型）、`local_contact_v1`（5 个代表性多触球回合的相对触球时间核验，纯诊断、不外推全场）以及全体有效计分区间的分局残差诊断。
@@ -106,5 +106,5 @@ task: official-match-alignment.md
   - 本机转发：`ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 127.0.0.1:18765:127.0.0.1:18765 a6000_8_v1_xyf`
   - 入口地址：`http://127.0.0.1:18765/r/vis-mapping-alignment/review/index.html`
 - **服务端已验证 vs 用户未验收**：
-  - 已通过 `data_prep/runtime/validate_vis_mapping.py` 自动化核验（结果见 `experiments/20261201_data_prep_vis_mapping/validation.json`）：两场 180/143 回合与 1332/773 动作字段完整一致，正式服务 HTTP 页面、60 + 174 张相对图片、两场视频头/中/尾 Range 请求均通过；在隔离临时目录 `/data1/XiaoYiFei/myTmp/20261201_vis_mapping_review_test` 启动独立端口服务并用真实 Chrome（Playwright）验证播放跳转、保存后刷新恢复（`savedAndReloaded: true`）、保存失败保留编辑（`failedSaveRetainsEdits: true`）与移动端无溢出（`mobileNoOverflow: true`、`errors: []`），且正式 `approval.json` 与基线文件字节未变。
-  - **尚未完成用户本机浏览器验收与人工对齐质量通过**；待用户审阅并在页面保存正式审批后，再决定归档至 `/share/XiaoYiFei/volley_data/Archived/eval/`。
+  - 已通过 `data_prep/runtime/validate_vis_mapping.py` 自动化核验（结果见 `experiments/20261201_data_prep_vis_mapping/validation.json`）：两场 180/143 回合与 1332/773 动作字段完整一致，正式服务 HTTP 页面、60 + 174 张相对图片、两场视频头/中/尾 Range 请求均通过；在隔离临时目录 `${VOLLEY_TMP_ROOT}/20261201_vis_mapping_review_test` 启动独立端口服务并用真实 Chrome（Playwright）验证播放跳转、保存后刷新恢复（`savedAndReloaded: true`）、保存失败保留编辑（`failedSaveRetainsEdits: true`）与移动端无溢出（`mobileNoOverflow: true`、`errors: []`），且正式 `approval.json` 与基线文件字节未变。
+  - **尚未完成用户本机浏览器验收与人工对齐质量通过**；待用户审阅并在页面保存正式审批后，再决定归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/`。

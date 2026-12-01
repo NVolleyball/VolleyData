@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
-export TMPDIR=/data1/XiaoYiFei/myTmp/wham-runtime
+export TMPDIR="${VOLLEY_TMP_ROOT:?请先加载 paths.local.sh}/wham-runtime"
 export PIP_CONFIG_FILE=/dev/null PIP_INDEX_URL=https://pypi.org/simple PIP_EXTRA_INDEX_URL=''
 export NO_PROXY="${NO_PROXY:+$NO_PROXY,}pypi.org,files.pythonhosted.org"
 mkdir -p "$TMPDIR"
-base=/data1/XiaoYiFei/miniconda3/envs/hair-gs/bin/python
+base="${VOLLEY_BASE_PYTHON:?请先加载 paths.local.sh}"
 envdir="$root/external-data/volley3d/envs/wham"
 "$base" -m venv --system-site-packages "$envdir"
 "$envdir/bin/python" -m pip install 'joblib==1.5.2' 'imageio-ffmpeg==0.6.0'

@@ -21,7 +21,7 @@ task: volley3d-resource-research.md
 
 两者来源内容标识不同，且不同于已有 neutral；STAF 的 neutral 内容标识则与已取得的原版 neutral 相同，因此不重复下载 neutral。另查到 `lithiumice/models_hub` 的 300 维 v1.1.0 型号，因当前优先匹配 WHAM 的 10 维配置，本轮不下载该更大版本。来源清单留在 `external-data/volley3d/smpl-sources/*-gender-files.json`。
 
-本轮原版存放 `body_models/original/staf/`；经 Chumpy → NumPy 转换、逐参数比较、SMPL / WHAM 身体模型运行检查后，才挂接至 `body_models/smpl/SMPL_MALE.pkl` 和 `SMPL_FEMALE.pkl`。不覆盖既有 neutral。**两个性别原版已完整下载、转换并验证，三种 SMPL 现已全部补齐。** 统一可复用目录为 `/share/XiaoYiFei/volley_data/shared_assets/volley3d/body_models/smpl/`：
+本轮原版存放 `body_models/original/staf/`；经 Chumpy → NumPy 转换、逐参数比较、SMPL / WHAM 身体模型运行检查后，才挂接至 `body_models/smpl/SMPL_MALE.pkl` 和 `SMPL_FEMALE.pkl`。不覆盖既有 neutral。**两个性别原版已完整下载、转换并验证，三种 SMPL 现已全部补齐。** 统一可复用目录为 `${VOLLEY_DATA_ROOT}/shared_assets/volley3d/body_models/smpl/`：
 
 - `SMPL_NEUTRAL.pkl`：保留前次已验证的 HMR2 NumPy 版。
 - `SMPL_MALE.pkl`、`SMPL_FEMALE.pkl`：链接到 `../converted/staf/` 的 NumPy 转换文件；原版在 `original/staf/`，转换来源说明在各 `.source.json`。
@@ -72,7 +72,7 @@ WHAM 源码 `lib/models/__init__.py::build_body_model` 默认 `gender='neutral'`
 
 ## 文件对应与本地目录
 
-唯一资产目录：`/share/XiaoYiFei/volley_data/shared_assets/volley3d/body_models/`。
+唯一资产目录：`${VOLLEY_DATA_ROOT}/shared_assets/volley3d/body_models/`。
 
 | 相对路径 | 精确来源 / 大小 | 对 WHAM 的作用 |
 |---|---|---|

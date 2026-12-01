@@ -9,6 +9,8 @@
 
 ## 当前唯一有效入口
 
+使用共享权重或准备环境前，在仓库根加载 `source ./paths.local.sh`；变量约定见根 [AGENTS.md](../AGENTS.md#机器路径约定)。
+
 二维检测入口为 `runtime/run.py`：使用 WASB 官方排球权重进行短片球检测。运行环境复用 `../game_state/runtime/setup_env.sh` 建立的 `external-data/volley3d/envs/core/bin/python`；参数为 `--video <视频> --output experiments/<运行目录>/wasb`。
 
 三维物理边界实验入口为 `runtime/physics_oracle.py --experiment experiments/<运行目录> run|report`，读取已冻结的 `plan.json`；复用上述 Python 环境。给定两个三维接触点与时间的求解函数为 `runtime/physics_solver.py::fit_flight`；不负责从视频估计这些输入。具体复现、缓存路径与协议见 [物理实验记录](../.agents/notes/experiments/ball_interaction/2026-12-01-physics-oracle.md)。

@@ -7,7 +7,7 @@ task: wham-video-runtime.md
 
 # WHAM 官方视频全流程验证
 
-> **2026-12-01 23:55 人类审阅与归档记录**：用户审阅反馈目前效果差强人意。4 份 `review/approval.json` 已标记 `needs_work`，实验目录已冷归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_pose_motion_wham_official/`（内部符号链接已同步更新），`reports.json` 已同步指向归档路径。
+> **2026-12-01 23:55 人类审阅与归档记录**：用户审阅反馈目前效果差强人意。4 份 `review/approval.json` 已标记 `needs_work`，实验目录已冷归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261201_pose_motion_wham_official/`（内部符号链接已同步更新），`reports.json` 已同步指向归档路径。
 
 ## 问题与结论
 
@@ -19,7 +19,7 @@ task: wham-video-runtime.md
 
 - 运行根目录：`experiments/20261201_pose_motion_wham_official/`；配置与输入见 `plan.json`、`inputs.json`，资源低频记录见 `resources.jsonl` 及各运行同名文件。
 - 固定代码、兼容补丁、依赖、资产来源与复现入口以[运行记录](../../implemented/pose_motion/2026-12-01-wham-video-runtime.md)为准。WHAM `2b54f7797391c94876848b905ed875b154c4a295`，主权重 `wham_vit_bedlam_w_3dpw.pth.tar`。
-- 官方视频来源为 `examples.tar.gz`，共享路径 `/share/XiaoYiFei/volley_data/shared_assets/volley3d/wham_video/examples/`。包内另有 IMG_9730/9731，本次按 README 明确命令选择 IMG_9732 与 drone，不按结果挑选。
+- 官方视频来源为 `examples.tar.gz`，共享路径 `${VOLLEY_DATA_ROOT}/shared_assets/volley3d/wham_video/examples/`。包内另有 IMG_9730/9731，本次按 README 明确命令选择 IMG_9732 与 drone，不按结果挑选。
 - 前端：YOLOv8x、ViTPose-H multi-coco、HMR2a；neutral SMPL；flip evaluation 开启，Temporal SMPLify 关闭。
 - `IMG_9732.mov`：660 帧，30 fps，22 秒；原 HEVC HDR 视频带 90° 旋转标记，OpenCV 解码尺寸 1080×1920。
 - `drone_video.mp4`：664 帧，30000/1001 fps，约 22.16 秒，1920×1080；DPVO 使用官方标定 `1321 1321 960 540`。人体投影仍沿用 WHAM 的 CLIFF 焦距估计。
@@ -57,4 +57,4 @@ global 的官方地面展示仅绘制最长轨迹，且展示相机随人物运�
 - 四份正式 `review/approval.json` 均为 `pending`，`quality_approved=false`。自动化测试仅操作 `review-test/` 隔离副本，未污染正式决定。
 - `http-check.json`：正式媒体共八个 Range 请求返回 206；正式页面和审批读取成功。`review-test/browser-results.json`：四份页面播放、定位、前后逐帧、审批保存后刷新恢复全部通过，无浏览器脚本错误；截图与首轮失败日志一并保留。
 - 固定采样预览：`img9732-global-contact-sheet.jpg`、`drone-global-contact-sheet.jpg`。**服务端及远程浏览器验证完成；用户本机访问和视觉质量尚待验收。**
-- 运行目录暂保留用于在线审阅及决定回写，待人工验收后连同失败现场冷归档到 `/share/XiaoYiFei/volley_data/Archived/eval/`；本记录不宣称已完成冷归档。
+- 运行目录暂保留用于在线审阅及决定回写，待人工验收后连同失败现场冷归档到 `${VOLLEY_DATA_ROOT}/Archived/eval/`；本记录不宣称已完成冷归档。

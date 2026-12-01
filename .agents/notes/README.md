@@ -2,6 +2,8 @@
 
 这里只放**组织好的纯文本 markdown 文档**，是项目的原子知识与证据仓库。实验数据、json、图片、视频、模型权重、日志等一律不放，统一用路径引用（目录大重构导致旧路径失效时，查或维护 `path-mapping.md`）。
 
+外部路径的变量记法遵循根 [AGENTS.md 的机器路径约定](../../AGENTS.md#机器路径约定)；执行文档中的命令前先在同一次 Shell 调用中加载 `paths.local.sh`。
+
 ## 目录
 
 | 目录 | 内容 |
@@ -45,5 +47,5 @@ task: <所属任务文件名，可选>
 
 ## 图片、数据与诚实披露
 
-- notes 中不放图片或大文件；需要大量配图的文档放在 `/data1/XiaoYiFei/RemoteObsidianBase`，或文字引用实验目录 / `/share/XiaoYiFei/volley_data/Archived/eval/` 下的路径。
+- notes 中不放图片或大文件；需要大量配图的文档放在 `${VOLLEY_DOCS_ROOT}`，或文字引用实验目录 / `${VOLLEY_DATA_ROOT}/Archived/eval/` 下的路径。
 - 严格区分“运行/交付完成”与“质量验收通过”；保留失败样本与异常记录，不隐瞒限制或静默替换坏结果。

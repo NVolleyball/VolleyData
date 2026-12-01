@@ -24,7 +24,7 @@ task: remote-html-review.md
 
 ## 已接入报告
 
-`/share/XiaoYiFei/volley_data/Archived/eval/20261201_temporal_events_broadcast_status/`
+`${VOLLEY_DATA_ROOT}/Archived/eval/20261201_temporal_events_broadcast_status/`
 
 - 更新 `review/index.html` 并加入 `review/review-client.js`，同样改动生成模板与生成器，后续报告可复用。
 - 保留原 DATA、模型输出、图片和共享原片链接；未重跑模型或修改实验协议。

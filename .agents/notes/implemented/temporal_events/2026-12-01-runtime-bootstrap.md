@@ -50,7 +50,7 @@ analytics 已完成两场整场转播推理，但当前公开权重分类头存�
 
 ## 环境与改动
 
-两个环境分别在 `external-data/temporal_events/envs/{spot,analytics}/`，只读继承 `/data1/XiaoYiFei/miniconda3/envs/hair-gs` 中的 Python 3.10.19、PyTorch 2.7.1+cu118 与 torchvision 0.22.1+cu118；新增依赖写入各自环境。本轮未修改基础环境。宿主机驱动为 550.67，使用一张 RTX A6000；沙箱看不到 GPU 不代表宿主机 GPU 故障。
+两个环境分别在 `external-data/temporal_events/envs/{spot,analytics}/`，只读继承 `${VOLLEY_BASE_PYTHON}` 所属基础环境中的 Python 3.10.19、PyTorch 2.7.1+cu118 与 torchvision 0.22.1+cu118；新增依赖写入各自环境。本轮未修改基础环境。宿主机驱动为 550.67，使用一张 RTX A6000；沙箱看不到 GPU 不代表宿主机 GPU 故障。
 
 运行副本在 `temporal_events/runtime/_upstream/`，仅补丁与适配脚本入库。具体版本沿用来源记录：spot `bbaa249c285c6bc133b091e50e6da2bf4ed42a39`，ML 子模块 `18f7bc9b0670cb0bf89484d2be351bd1a9c8538c`。
 
@@ -69,11 +69,11 @@ analytics 已完成两场整场转播推理，但当前公开权重分类头存�
 
 ## 资产与运行现场
 
-- 原始运行现场：`experiments/20261201_temporal_events_runtime_smoke/`；完成后归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_temporal_events_runtime_smoke/`，本地运行目录清理。输入为仓库演示 GIF 导出的 64 帧 MP4（25 FPS，720×480），带上游覆盖图层，仅用于检查运行。JSON 中保留最初调用路径，归档内的对应相对文件可直接查看。
-- [离线审阅页](/share/XiaoYiFei/volley_data/Archived/eval/20261201_temporal_events_runtime_smoke/review/index.html)包含输入视频、模式、设备与状态分类输出。没有人类质量批准，本次不请求效果验收，也不创建虚假的 approval。
+- 原始运行现场：`experiments/20261201_temporal_events_runtime_smoke/`；完成后归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261201_temporal_events_runtime_smoke/`，本地运行目录清理。输入为仓库演示 GIF 导出的 64 帧 MP4（25 FPS，720×480），带上游覆盖图层，仅用于检查运行。JSON 中保留最初调用路径，归档内的对应相对文件可直接查看。
+- 离线审阅页（`${VOLLEY_DATA_ROOT}/Archived/eval/20261201_temporal_events_runtime_smoke/review/index.html`）包含输入视频、模式、设备与状态分类输出。没有人类质量批准，本次不请求效果验收，也不创建虚假的 approval。
 - 作者状态模型来源：README 的公开 Drive 文件 `18vtJSLIpaRHOlvXNmwvSd9stYYAEsMcK`；ZIP 为 956,873,398 字节，其中优化器状态占大部分，推理文件压缩后约 320 MB。
-- 共享资产：`/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleyball_analytics/game_state/`，已包含模型、预处理配置、类别配置和来源 JSON；ZIP 解压的 CRC 检查通过。已登记共享根台账及 `temporal_events/README.md`，再次执行下载脚本会复用现有完整资产。
-- 最初完整下载的中断片段保留在 `/data1/XiaoYiFei/myTmp/volley-runtime/game-state-full-download.part`；它不是完整 ZIP。依赖安装尝试日志和 StrEnum/timm 首次失败日志随运行现场归档。
+- 共享资产：`${VOLLEY_DATA_ROOT}/shared_assets/temporal_events/volleyball_analytics/game_state/`，已包含模型、预处理配置、类别配置和来源 JSON；ZIP 解压的 CRC 检查通过。已登记共享根台账及 `temporal_events/README.md`，再次执行下载脚本会复用现有完整资产。
+- 最初完整下载的中断片段保留在 `${VOLLEY_TMP_ROOT}/volley-runtime/game-state-full-download.part`；它不是完整 ZIP。依赖安装尝试日志和 StrEnum/timm 首次失败日志随运行现场归档。
 
 ## 未完成与后续边界
 

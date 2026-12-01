@@ -9,6 +9,8 @@
 
 ## 当前唯一有效入口
 
+运行、资产维护与环境准备命令先在仓库根加载 `source ./paths.local.sh`；变量约定见根 [AGENTS.md](../AGENTS.md#机器路径约定)。
+
 视频恢复入口为 `runtime/run_wham.py --video <视频> --output experiments/<实验>/<运行> --mode local|global`，使用 `external-data/volley3d/envs/wham/bin/python`，运行时设置空闲 GPU 的 `CUDA_VISIBLE_DEVICES`。
 
 - `local`：官方 YOLOv8x → ViTPose-H → HMR2a → WHAM → SMPL 相机坐标恢复与叠加视频。

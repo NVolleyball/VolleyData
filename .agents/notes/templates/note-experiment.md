@@ -36,5 +36,5 @@ task: <task-name.md>
 
 ## 数据、审阅与归档路径
 
-- **归档路径**：`/share/XiaoYiFei/volley_data/Archived/eval/<YYYYMMDD>_<module>_<topic>/`
+- **归档路径**：`${VOLLEY_DATA_ROOT}/Archived/eval/<YYYYMMDD>_<module>_<topic>/`
 - **人类审阅入口**：`<归档路径>/review/index.html`（或对照 PDF / `approval.json`）

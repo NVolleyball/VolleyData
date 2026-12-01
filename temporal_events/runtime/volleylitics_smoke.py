@@ -12,7 +12,6 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 UPSTREAM = ROOT / "external-data/temporal_events/repos/Volleylitics"
-MODELS = Path("/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleylitics/models")
 REVISION = "9d19566408a477fe7f9e372ceae35c301aceade9"
 SAMPLES = {
     "match15_179.wav": "作者原始哨声",
@@ -26,8 +25,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--upstream", type=Path, default=UPSTREAM)
-    parser.add_argument("--models", type=Path, default=MODELS)
+    parser.add_argument("--models", type=Path)
     args = parser.parse_args()
+    if args.models is None:
+        if not os.environ.get('VOLLEY_DATA_ROOT'):
+            parser.error('请先加载 paths.local.sh，或指定 --models')
+        args.models = Path(os.environ['VOLLEY_DATA_ROOT']) / 'shared_assets/temporal_events/volleylitics/models'
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     upstream = args.upstream.resolve()

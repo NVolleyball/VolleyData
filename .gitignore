@@ -2,6 +2,7 @@
 # Exclude local running experiments, external datasets, logs, binaries, and credentials.
 
 # Local workspace data & experiments
+/paths.local.sh
 /experiments/
 /external-data/
 /review_tools/.runtime/

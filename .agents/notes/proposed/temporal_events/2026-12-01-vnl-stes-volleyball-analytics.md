@@ -45,7 +45,7 @@ task: temporal-events-research.md
 
 ## 本地资料与固定版本
 
-路径均相对 `/data1/XiaoYiFei/VolleyData/`，全部位于已被 Git 忽略的 `external-data/temporal_events/`。第三方仓库保留原始内容及 Git 历史，不作为本项目子模块入库。
+路径均相对 仓库根目录，全部位于已被 Git 忽略的 `external-data/temporal_events/`。第三方仓库保留原始内容及 Git 历史，不作为本项目子模块入库。
 
 | 资料 | 本地路径 | 下载版本／状态 |
 |---|---|---|

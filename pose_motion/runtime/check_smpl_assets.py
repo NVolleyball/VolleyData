@@ -3,19 +3,23 @@ import argparse
 import json
 import pickle
 import sys
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ASSETS = Path('/share/XiaoYiFei/volley_data/shared_assets/volley3d/body_models')
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--assets', type=Path, default=ASSETS)
+    ap.add_argument('--assets', type=Path)
     ap.add_argument('--output', type=Path, required=True)
     ap.add_argument('--model-file', type=Path, help='显式指定待验证模型；默认使用作者托管的 NumPy neutral')
     ap.add_argument('--gender', choices=['neutral', 'male', 'female'], default='neutral')
     args = ap.parse_args()
+    if args.assets is None:
+        if not os.environ.get('VOLLEY_DATA_ROOT'):
+            ap.error('请先加载 paths.local.sh，或指定 --assets')
+        args.assets = Path(os.environ['VOLLEY_DATA_ROOT']) / 'shared_assets/volley3d/body_models'
     args.output = args.output.resolve()
     args.output.relative_to(ROOT / 'experiments')
     args.output.mkdir(parents=True, exist_ok=True)

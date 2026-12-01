@@ -19,7 +19,7 @@ task: temporal-events-research.md
 - 入口：`bash temporal_events/runtime/run.sh volleylitics|volleylitics-smoke ...`；重建环境见模块 `runtime/README.md`。
 - 权重：作者另行公开于 [Hugging Face](https://huggingface.co/GYdevy/Volleylitics-models)，revision `fe472c30704e2b12494f466f92ecb395379f7eaa`。GitHub 中没有权重、没有 Release，不能据此认定作者没有公开模型。
 - 三份权重：`best_resnet_whistle_mix.pth`（44,828,427 字节）、`rally_model_best.pth`（44,790,603）、`temp_best_ball.pt`（18,432,897）。通过 hf-mirror.com 获取，文件大小与公开清单一致，三份均由原版定义在 RTX A6000 加载成功。
-- 权重与示例资产：`/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleylitics/`，来源登记于该目录 `README.md` 与 `models/source.json`；必须复用。
+- 权重与示例资产：`${VOLLEY_DATA_ROOT}/shared_assets/temporal_events/volleylitics/`，来源登记于该目录 `README.md` 与 `models/source.json`；必须复用。
 - 音频：仓库 `docs/data/blog/images/` 的四段 WAV，每段 1 秒、22050 Hz、单声道，原样使用。CPU 执行原版 DSP 与已训练哨声 CNN。
 - 视频：作者站点 `match27` 对应 [YouTube 原比赛](https://www.youtube.com/watch?v=-hMSylSN_X4)，获取 240–420 秒，格式 298+140（H.264 720p 与 AAC），保存为 `author_examples/match27_240-420.mp4`。
 - 球场标定：在原比赛 250 秒预览图上由助手读取网顶线，720p 坐标 `net_y_img=348`。四个地面角点粗略估计（部分延伸到画外），只满足原版 preflight，本次跳过热图，实际只有网高参与回合推理。不能将其视为经过验收的完整球场几何。
@@ -73,7 +73,7 @@ HTTP 审阅已完成服务端检查：视频 Range 返回 206；真实 Chrome �
 
 ## 数据、审阅与归档
 
-- 归档：`/share/XiaoYiFei/volley_data/Archived/eval/20261201_temporal_events_volleylitics_smoke/`；原 `experiments/20261201_temporal_events_volleylitics_smoke/` 已清理，日志中的原绝对路径属于历史现场。
+- 归档：`${VOLLEY_DATA_ROOT}/Archived/eval/20261201_temporal_events_volleylitics_smoke/`；原 `experiments/20261201_temporal_events_volleylitics_smoke/` 已清理，日志中的原绝对路径属于历史现场。
 - 可复用代码：`temporal_events/runtime/{setup_volleylitics.sh,volleylitics_smoke.py,volleylitics_report.py,test_volleylitics_review.cjs}` 与统一 `run.sh`。
 - 人类审阅：[Volleylitics 基础试跑](http://127.0.0.1:18765/r/volleylitics/review/index.html)，含原片、7 个实际切片、作者历史区间、4 段音频和远程意见保存；接入方式见 `review_tools/README.md`。
 - 已完成用户本轮基础试跑目标；是否扩展新视频与正式评测，由用户另行决定。不得将本轮记作质量验收通过。

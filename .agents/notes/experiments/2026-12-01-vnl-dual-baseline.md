@@ -8,7 +8,7 @@ task: volley3d-resource-research.md
 
 # VNL 真实回合：Deep-EIoU 与 WASB 双模型诊断
 
-> **2026-12-01 23:55 人类审阅与归档记录**：用户确认整体效果不错（WASB 定位到的基本都是真实球，结合 Volley3D 物理方法值得继续推进；Deep-EIoU 可用并引出给定名单的实名球员关联需求）。`review/approval.json` 已标记 `approved`，实验目录已冷归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_game_state_vnl_dual_baseline/`，`reports.json` 已同步指向归档路径。
+> **2026-12-01 23:55 人类审阅与归档记录**：用户确认整体效果不错（WASB 定位到的基本都是真实球，结合 Volley3D 物理方法值得继续推进；Deep-EIoU 可用并引出给定名单的实名球员关联需求）。`review/approval.json` 已标记 `approved`，实验目录已冷归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261201_game_state_vnl_dual_baseline/`，`reports.json` 已同步指向归档路径。
 
 ## 问题与范围
 
@@ -19,7 +19,7 @@ task: volley3d-resource-research.md
 ## 输入、选择依据与冻结设置
 
 - 复用已通过人类验收的[两场官方数据对齐](data_prep/2026-12-01-vis-mapping-alignment.md)，按发球视觉锚点与官方结束映射定位选窗。原映射只用于片段检索，不输入模型；官方结束时间不是逐帧死球真值。
-- 原视频在 `/share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201/`：女排 `BV1Z94y1q7ZQ_p1/match.mp4`（2023 美国—日本，16121）；男排 `BV1vZ421M7h9_p1/match.mp4`（2024 日本—加拿大，18949）。保留共享原文件，局部片段写入本次实验。
+- 原视频在 `${VOLLEY_DATA_ROOT}/shared_assets/match_videos/byebyeace_20261201/`：女排 `BV1Z94y1q7ZQ_p1/match.mp4`（2023 美国—日本，16121）；男排 `BV1vZ421M7h9_p1/match.mp4`（2024 日本—加拿大，18949）。保留共享原文件，局部片段写入本次实验。
 - 在看到预测前选定：女排全场回合 #1/#49/#116/#159，覆盖全部 4 局；男排 #1/#35/#72/#143，覆盖全部 3 局。既含短回合，也含多次攻防、网口交叠、倒地救球与回合后特写转场。不得因预测较差更换片段。
 - 保留 1920×1080，按源流标称帧率输出女排 `30000/1001`、男排 `25/1` CFR；女排原流平均帧率略有差异，**这是按标称帧率归一化的局部转码，并非逐 PTS 无损复制**。输入 H.264 CRF 18，无音频。
 - Deep-EIoU、YOLOX、OSNet 和 WASB 直接复用[已配置入口与权重](../implemented/2026-12-01-volley3d-runtime.md)。上游提交、代码快照与对齐片段证据见 `plan.json`、`source/`。不调阈值、不重训；WASB 0.5 热图阈值、3 入 3 出、步长 3；各段独立重置追踪器。

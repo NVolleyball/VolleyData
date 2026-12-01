@@ -3,11 +3,11 @@
 set -euo pipefail
 runtime_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$runtime_dir/../.." && pwd)"
-base_python="${VOLLEY_BASE_PYTHON:-/data1/XiaoYiFei/miniconda3/envs/hair-gs/bin/python}"
+base_python="${VOLLEY_BASE_PYTHON:?请先加载 paths.local.sh}"
 runtime_env="$repo_root/external-data/temporal_events/envs/volleylitics"
 source_dir="$repo_root/external-data/temporal_events/repos/Volleylitics"
 revision=9d19566408a477fe7f9e372ceae35c301aceade9
-export TMPDIR=/data1/XiaoYiFei/myTmp/volleylitics
+export TMPDIR="${VOLLEY_TMP_ROOT:?请先加载 paths.local.sh}/volleylitics"
 mkdir -p "$TMPDIR"
 "$base_python" - <<'PY'
 import sys, torch, torchvision

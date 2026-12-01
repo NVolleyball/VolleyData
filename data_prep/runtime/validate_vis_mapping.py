@@ -22,7 +22,8 @@ def main():
     args = parser.parse_args()
     p = args.experiment.resolve()
     run = args.temporary_root.resolve()
-    assert str(run).startswith('/data1/XiaoYiFei/myTmp/') and run != p
+    temporary_root = Path(os.environ['VOLLEY_TMP_ROOT']).resolve()
+    assert temporary_root in run.parents and run != p
     run.mkdir(parents=True, exist_ok=True)
     formal_approval = (p/'review/approval.json').read_bytes()
     original_protocol = (p/'protocol.json').read_bytes()

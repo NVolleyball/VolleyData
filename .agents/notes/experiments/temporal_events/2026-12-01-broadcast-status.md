@@ -78,6 +78,6 @@ task: temporal-events-research.md
 
 ## 数据与审阅路径
 
-- 归档：`/share/XiaoYiFei/volley_data/Archived/eval/20261201_temporal_events_broadcast_status/`。
+- 归档：`${VOLLEY_DATA_ROOT}/Archived/eval/20261201_temporal_events_broadcast_status/`。
 - 审阅：上述目录 `review/index.html`；`review/approval.json` 为 pending，未替用户验收。
 - 先导失败日志、两场全部输出、六窗排查、73 样本及不确定项均保留；实验数据/图片不入 Git，代码、任务和本记录入库。

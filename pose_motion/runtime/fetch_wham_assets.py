@@ -13,7 +13,6 @@ from html.parser import HTMLParser
 from urllib.parse import urlencode, urlparse
 from pathlib import Path
 
-ROOT = Path('/share/XiaoYiFei/volley_data/shared_assets/volley3d/wham_video')
 ASSETS = {
     'hmr2a.ckpt': '1J6l8teyZrL0zFzHhzkC7efRhU0ZJ5G9Y',
     'dpvo.pth': '1kXTV4EYb-BI3H7J-bkR3Bc4gT9zfnHGT',
@@ -133,6 +132,9 @@ if __name__ == '__main__':
     parser.add_argument('--mirror',action='store_true',help='核验后用固定 HF 镜像直连续传大权重')
     parser.add_argument('--only',choices=list(ASSETS),help='只准备单个资产')
     args = parser.parse_args()
+    if not os.environ.get('VOLLEY_DATA_ROOT'):
+        parser.error('请先加载 paths.local.sh')
+    ROOT = Path(os.environ['VOLLEY_DATA_ROOT']) / 'shared_assets/volley3d/wham_video'
     ROOT.mkdir(parents=True, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(lambda item:fetch(item,args.mirror), [(args.only,ASSETS[args.only])] if args.only else ASSETS.items()))

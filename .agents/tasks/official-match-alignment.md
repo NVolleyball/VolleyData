@@ -9,7 +9,7 @@ updated: 2026-12-01 23:55
 
 - **目标**：验证 VNL 官方 VIS 数据与比赛录像的对齐精度，并在此基础上推进低成本、纯程序化的官方数据自动对齐方案。
 - **当前阶段**：两场先导对齐（16121 女排、18949 男排）已通过人类验收并归档；纯程序化对齐思路已落盘为提案，暂缓动工，待后续结合其他模块进展统筹讨论 → [纯程序化对齐提案](../notes/proposed/data_prep/2026-12-01-programmatic-vis-alignment.md)。
-- **运行中实验**：无；已验收实验归档于 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_data_prep_vis_mapping/`（审阅入口 `http://127.0.0.1:18765/r/vis-mapping-alignment/review/index.html`）。
+- **运行中实验**：无；已验收实验归档于 `${VOLLEY_DATA_ROOT}/Archived/eval/20261201_data_prep_vis_mapping/`（审阅入口 `http://127.0.0.1:18765/r/vis-mapping-alignment/review/index.html`）。
 - **待人类决策**：无（已按用户指示先落 `proposed`，后续由用户主动发起讨论决定推进方式）。
 - **下一步**：待用户启动讨论，确定首版纯程序化比分牌对齐器及跨模块辅助信号（如哨声、镜头/球活动等）的集成方案。
 

@@ -7,7 +7,7 @@ task: volley3d-resource-research.md
 
 # 三维球路物理求解：Oracle 与接触边界敏感性
 
-> **2026-12-01 23:55 人类审阅与归档记录**：用户认可本批可量化指标与敏感性分析结果，支持继续在 VNL 真实片段上推进后续验证。`review/approval.json` 已标记 `approved`，实验目录已冷归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_ball_interaction_physics_oracle/`，`reports.json` 已同步指向归档路径。
+> **2026-12-01 23:55 人类审阅与归档记录**：用户认可本批可量化指标与敏感性分析结果，支持继续在 VNL 真实片段上推进后续验证。`review/approval.json` 已标记 `approved`，实验目录已冷归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261201_ball_interaction_physics_oracle/`，`reports.json` 已同步指向归档路径。
 
 ## 目的与交付状态
 
@@ -96,9 +96,9 @@ task: volley3d-resource-research.md
 ```bash
 external-data/volley3d/envs/core/bin/python -m unittest ball_interaction.runtime.test_physics_solver -v
 external-data/volley3d/envs/core/bin/python ball_interaction/runtime/physics_oracle.py --experiment experiments/20261201_ball_interaction_physics_oracle run
-MPLCONFIGDIR=/data1/XiaoYiFei/myTmp/20261201_physics_oracle/matplotlib external-data/volley3d/envs/core/bin/python ball_interaction/runtime/physics_oracle.py --experiment experiments/20261201_ball_interaction_physics_oracle report
+MPLCONFIGDIR="${VOLLEY_TMP_ROOT}/20261201_physics_oracle/matplotlib" external-data/volley3d/envs/core/bin/python ball_interaction/runtime/physics_oracle.py --experiment experiments/20261201_ball_interaction_physics_oracle report
 ```
 
 正式审阅：[三维球路 Oracle](http://127.0.0.1:18765/r/ball-physics-oracle/review/index.html)，由共用 18765 服务注册。用户本机沿用 SSH 隧道 `ssh -N -T -L 127.0.0.1:18765:127.0.0.1:18765 a6000_8_v1_xyf`。服务端交互与保存已验证，用户本机体验及人工质量决定尚未验收。
 
-尚在人工审阅阶段，运行目录暂留 `experiments/`。验收收尾后归档到 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_ball_interaction_physics_oracle/` 并更新报告注册位置；该归档当前未执行。
+尚在人工审阅阶段，运行目录暂留 `experiments/`。验收收尾后归档到 `${VOLLEY_DATA_ROOT}/Archived/eval/20261201_ball_interaction_physics_oracle/` 并更新报告注册位置；该归档当前未执行。

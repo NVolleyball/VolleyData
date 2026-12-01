@@ -4,14 +4,15 @@ import json
 import re
 import shutil
 import subprocess
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'external-data/volley3d/repos/WHAM'
 DST = ROOT / 'external-data/volley3d/runtime/WHAM'
-ASSETS = Path('/share/XiaoYiFei/volley_data/shared_assets/volley3d')
 
 def main():
+    assets = Path(os.environ['VOLLEY_DATA_ROOT']) / 'shared_assets/volley3d'
     revision = subprocess.check_output(['git', '-C', str(SRC), 'rev-parse', 'HEAD'], text=True).strip()
     assert revision == '2b54f7797391c94876848b905ed875b154c4a295'
     if not DST.exists():
@@ -55,16 +56,16 @@ def main():
     (DST / 'compatibility.patch').write_text(''.join(patches))
     body = DST / 'dataset/body_models'
     body.mkdir(parents=True, exist_ok=True)
-    links = {body / 'smpl': ASSETS / 'body_models/smpl'}
-    for file in (ASSETS / 'body_models/wham_auxiliary/body_models').iterdir():
+    links = {body / 'smpl': assets / 'body_models/smpl'}
+    for file in (assets / 'body_models/wham_auxiliary/body_models').iterdir():
         if file.is_file():
             links[body / file.name] = file
     checkpoints = DST / 'checkpoints'
     checkpoints.mkdir(exist_ok=True)
     for name in ['hmr2a.ckpt', 'vitpose-h-multi-coco.pth', 'yolov8x.pt', 'dpvo.pth']:
-        links[checkpoints / name] = ASSETS / 'wham_video' / name
-    links[checkpoints / 'wham_vit_bedlam_w_3dpw.pth.tar'] = ASSETS / 'models/wham_vit_bedlam_w_3dpw.pth.tar'
-    links[DST / 'examples'] = ASSETS / 'wham_video/examples'
+        links[checkpoints / name] = assets / 'wham_video' / name
+    links[checkpoints / 'wham_vit_bedlam_w_3dpw.pth.tar'] = assets / 'models/wham_vit_bedlam_w_3dpw.pth.tar'
+    links[DST / 'examples'] = assets / 'wham_video/examples'
     for link, source in links.items():
         if not link.is_symlink() and not link.exists():
             link.symlink_to(source)

@@ -9,7 +9,7 @@ updated: 2026-12-01 23:55
 
 - **目标**：配通 WHAM + SMPL 视频前端、DPVO 相机运动估计与 3D 网格恢复链路，评估其在 `pose_motion` 方向的可复用性。
 - **当前阶段**：两段官方 README 示例（`IMG_9732` 660 帧、`drone_video` 664 帧）的 local / global 共 4 份完整结果已交付并归档；人类审阅反馈**目前看着效果差强人意**（`approval.json` 标为 `needs_work`）。
-- **运行中实验**：无；已归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_pose_motion_wham_official/`（统一审阅入口 `http://127.0.0.1:18765/r/wham-official/review/index.html`）。
+- **运行中实验**：无；已归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261201_pose_motion_wham_official/`（统一审阅入口 `http://127.0.0.1:18765/r/wham-official/review/index.html`）。
 - **待人类决策**：无即时阻塞项（待用户后续决定是否继续在 VNL 真实排球短片上测试 WHAM，或调研其他 3D 人体姿态/运动恢复方案）。
 - **下一步**：保留已跑通的 WHAM + DPVO 运行环境与产物作为基线参照，待用户后续决策方向。
 

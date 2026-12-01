@@ -59,10 +59,10 @@ task: temporal-events-research.md
 
 ## 现场、失败与交付
 
-- 归档：`/share/XiaoYiFei/volley_data/Archived/eval/20261201_temporal_events_author_examples/`。
-- 共享原视频：`/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleyball_analytics/author_examples/`，来源 JSON 与共享台账已登记。GIF 复用仓库原文件。
+- 归档：`${VOLLEY_DATA_ROOT}/Archived/eval/20261201_temporal_events_author_examples/`。
+- 共享原视频：`${VOLLEY_DATA_ROOT}/shared_assets/temporal_events/volleyball_analytics/author_examples/`，来源 JSON 与共享台账已登记。GIF 复用仓库原文件。
 - 原 MP4 容器报告2351帧，ffprobe与OpenCV均实际解码2101帧。最初按容器帧数检查失败，随后改为实际解码 PTS 与逐帧计数一致性；完整保留70窗加1帧尾窗，末端42.10秒，不悄悄截掉数据。
-- 单连接下载过慢被中断后改为 Range 分块，分块暂存 `/data1/XiaoYiFei/myTmp/volley-author-example/`。首次预览转码进程中断（143），零字节失败文件保留为 `.interrupted.mp4`；限制 OpenCV 与 ffmpeg 线程后恢复。后续所有媒体检查通过。
+- 单连接下载过慢被中断后改为 Range 分块，分块暂存 `${VOLLEY_TMP_ROOT}/volley-author-example/`。首次预览转码进程中断（143），零字节失败文件保留为 `.interrupted.mp4`；限制 OpenCV 与 ffmpeg 线程后恢复。后续所有媒体检查通过。
 - `source/` 保留展示时期代码、第一轮脚本及最终脚本；`resources.jsonl` 记录资源采样。推理为单卡执行，六窗复核使用另一张空闲卡，不重跑整场、不训练。
 - 审阅 HTTP：`http://127.0.0.1:18765/r/author-examples/review/index.html`；SSH 转发约定见 [review_tools](../../../../review_tools/README.md)。支持四视频、105窗、全部四种配置、失败对照、人工标签和远程审批保存。
 - 服务端检查视频 Range=206，真实浏览器检查全部105张图、四视频播放及隔离副本保存后刷新恢复。正式 `review/approval.json` 保持 pending；用户本机访问与人工验收仍未替代完成。

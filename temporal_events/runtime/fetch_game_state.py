@@ -86,7 +86,7 @@ def main():
     if not selected:
         raise RuntimeError('压缩包中未找到推理文件')
     args.output.mkdir(parents=True, exist_ok=True)
-    work = Path('/data1/XiaoYiFei/myTmp/volley-runtime')
+    work = Path(os.environ['VOLLEY_TMP_ROOT']) / 'volley-runtime'
     work.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(prefix='inference-only-', suffix='.partial.zip', dir=work)
     try:

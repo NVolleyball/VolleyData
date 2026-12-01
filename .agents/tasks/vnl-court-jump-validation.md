@@ -9,7 +9,7 @@ updated: 2026-12-01 23:55
 
 - **目标**：复用 VNL 球员追踪结果，验证动态球场标定、地面投影轨迹与牛顿抛物线跳跃修正的可用性。
 - **当前阶段**：男女排各 1 段（755 帧原片 / 407 帧连续主镜头 / 3 次跳跃）首轮诊断已交付并归档；人类审阅反馈**目前效果仍然不理想**（副攻手落地时刻轨迹出现尖锐、大幅度变化），需进一步讨论改进。
-- **运行中实验**：无；已归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_game_state_court_jump/`（审阅入口 `http://127.0.0.1:18765/r/vnl-court-jump/review/index.html`，`approval.json` 标为 `needs_changes`）。
+- **运行中实验**：无；已归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261201_game_state_court_jump/`（审阅入口 `http://127.0.0.1:18765/r/vnl-court-jump/review/index.html`，`approval.json` 标为 `needs_changes`）。
 - **待人类决策**：无即时阻塞项（待用户后续发起讨论，确定落地突变排查与方案调整方向）。
 - **下一步**：与用户讨论落地时刻突变根因（平滑端点受腾空污染、起落帧边界误差、检测框底中心与支撑脚偏差）并设计下一版协议，必要时引入脚踝/支撑脚关键点定位。
 

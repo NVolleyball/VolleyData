@@ -18,11 +18,11 @@ task: temporal-events-research.md
 
 ## 冻结输入与配置
 
-- 归档目录：`/share/XiaoYiFei/volley_data/Archived/eval/20261201_temporal_events_volleylitics_vnl/`，其中 `plan.json` 是本次运行配置；`source/` 保存入口、报告和测试源码快照。
-- 视频共享资产：`/share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201/`：`BV1Z94y1q7ZQ_p1/match.mp4`（16121，2023 女排美国—日本，8146.847 秒）与 `BV1vZ421M7h9_p1/match.mp4`（18949，2024 男排日本—加拿大，6905.741 秒）。不复制、不转码，报告内 `videos/` 链接原片。
-- 官方来源：已通过人类验收的 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_data_prep_vis_mapping/`，详见[对齐记录](../data_prep/2026-12-01-vis-mapping-alignment.md)。本批 `reference/` 保留两场完整 aligned_rallies JSON 快照，校验与原文件一致。
+- 归档目录：`${VOLLEY_DATA_ROOT}/Archived/eval/20261201_temporal_events_volleylitics_vnl/`，其中 `plan.json` 是本次运行配置；`source/` 保存入口、报告和测试源码快照。
+- 视频共享资产：`${VOLLEY_DATA_ROOT}/shared_assets/match_videos/byebyeace_20261201/`：`BV1Z94y1q7ZQ_p1/match.mp4`（16121，2023 女排美国—日本，8146.847 秒）与 `BV1vZ421M7h9_p1/match.mp4`（18949，2024 男排日本—加拿大，6905.741 秒）。不复制、不转码，报告内 `videos/` 链接原片。
+- 官方来源：已通过人类验收的 `${VOLLEY_DATA_ROOT}/Archived/eval/20261201_data_prep_vis_mapping/`，详见[对齐记录](../data_prep/2026-12-01-vis-mapping-alignment.md)。本批 `reference/` 保留两场完整 aligned_rallies JSON 快照，校验与原文件一致。
 - 上游：`external-data/temporal_events/repos/Volleylitics/`，commit `9d19566408a477fe7f9e372ceae35c301aceade9`，保持源码无改动。
-- 权重与环境：复用[作者示例试跑](2026-12-01-volleylitics-smoke.md)的三份真实作者权重、独立 Python 3.10 / PyTorch 2.7.1+cu118 环境和 FFmpeg 7.0.2；新增依赖为零。模型共享根为 `/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleylitics/models/`。
+- 权重与环境：复用[作者示例试跑](2026-12-01-volleylitics-smoke.md)的三份真实作者权重、独立 Python 3.10 / PyTorch 2.7.1+cu118 环境和 FFmpeg 7.0.2；新增依赖为零。模型共享根为 `${VOLLEY_DATA_ROOT}/shared_assets/temporal_events/volleylitics/models/`。
 - 推理：两进程分别使用物理 RTX A6000 GPU 0 / 1；原版 `load_audio_from_video → detect_whistles_dsp → filter_whistles_cnn → window_nms → build_timeline → analyze_intervals`。全场音频保留全局统计；视频顺序解码 5 fps、960×540，回合 ResNet 224×224 / batch 128，球模型 imgsz 960 / batch 32；原版阈值、NMS 1.5 秒、平滑与合并逻辑不变。
 - 网高：从女排 650 秒、男排 668 秒广角帧粗估网顶端点 y 中点，1080p `net_y_img=405 / 695`；帧与元数据保存于 `calibration/`。**单一水平阈值不适配侧面透视、动态缩放与切镜头**，仅为上游辅助球活动阈值，非校准过的球场几何。未使用官方标注调参，也没有凭效果反复调整网高。
 - 不传官方局范围；全场唯一上游 segment 使原始 `set` 均为 1，不能将其当真实局号。审阅页面的局筛选来自官方区间关联，原始预测字段保持不变。

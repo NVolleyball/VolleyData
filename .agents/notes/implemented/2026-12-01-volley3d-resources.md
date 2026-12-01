@@ -38,7 +38,7 @@ task: volley3d-resource-research.md
 - 同目录 `2610.38358v1.pdf` 为官方 PDF（53,955,364 字节），`.txt` 为 `pdftotext -layout` 导出的检索文本。原始 TeX 已核实存在主文、补充材料、BibTeX、样式和图件；未在本机编译，不能宣称已验证可重编译。
 - [Volley3D 官方仓库](https://github.com/Noambsf/Volley3D) 已克隆，但当前工作树为 `index.html` 和 `static/` 展示资料；页面明确写有 **Code (Coming Soon)**、**Dataset & Annotations (Coming Soon)**。这是“公开展示仓库”，不是完整算法开源。
 
-以下本地路径若未写绝对路径，均相对 `/data1/XiaoYiFei/VolleyData/`。
+以下本地路径若未写绝对路径，均相对 仓库根目录。
 
 ## 2. 实际流水线与模块映射
 
@@ -123,7 +123,7 @@ WHAM 子模块还包括 DPVO、Pangolin 及其依赖，已按父仓库提交递�
 - 论文、第三方代码、来源快照：`external-data/volley3d/`，已被根 `.gitignore` 排除。
 - 第三方精确提交与子模块：`external-data/volley3d/repositories.json`；下表为入库的关键版本快照。
 - 附加论文已保存 WHAM、SportsMOT、Perez/GIRN、MonoTrack、WASB、Jump-Aware、Deep-EIoU、TT3D、Grad ball3d 的 PDF/文本；获取结果见 `papers/related/manifest.json`、`additional-papers.json`。TrackNetV3、PoseConvSpot 的 ACM PDF 及 Maglo 的 MDPI PDF 返回 403；Maglo 的 PMC PDF 地址另返回 HTML，亦未冒充 PDF；不能标为已下载，PoseConvSpot 仅补充 PDF 随展示仓库取得。
-- 数据/权重唯一存放处：`/share/XiaoYiFei/volley_data/shared_assets/volley3d/`；根 `shared_assets/README.md` 登记来源，详细资产状态见该目录 `README.md` 和各 `*.status.json` / `*.download.json`。
+- 数据/权重唯一存放处：`${VOLLEY_DATA_ROOT}/shared_assets/volley3d/`；根 `shared_assets/README.md` 登记来源，详细资产状态见该目录 `README.md` 和各 `*.status.json` / `*.download.json`。
 - 大包下载写 `.part`；现采用并发分段续传，每 15 秒保存有效区间和状态；旧五分钟监测进程已停用。完成后核对 ZIP 中央目录与可得的官方字节数，再去掉 `.part`。没有通过模型效果验收。
 - WHAM 目前仅获取公开预训练 checkpoint，不获取注册的 SMPL 人体模型；当前下载脚本中的 `wham_vit_bedlam_w_3dpw` 含 3DPW 训练标记，论文没有给出完整文件名，需在复现时确认这是否是作者具体使用版本。
 

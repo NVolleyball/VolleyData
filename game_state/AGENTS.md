@@ -9,6 +9,8 @@
 
 ## 当前唯一有效入口
 
+运行与环境准备命令先在仓库根加载 `source ./paths.local.sh`；变量约定见根 [AGENTS.md](../AGENTS.md#机器路径约定)。
+
 当前入口为 `runtime/run.py`：Deep-EIoU / YOLOX / OSNet 短片球员追踪。先用 `runtime/setup_env.sh` 配置覆盖环境，`runtime/prepare_sources.py` 建立固定源码的兼容副本；解释器为 `external-data/volley3d/envs/core/bin/python`。
 
 运行参数：`--video <视频> --output experiments/<运行目录>/deep-eiou`；完整命令与证据见 [运行记录](../.agents/notes/implemented/2026-12-01-volley3d-runtime.md)。

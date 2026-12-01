@@ -1,20 +1,21 @@
 """获取作者 notebook 的公开短视频；保留中间分块，完整后登记共享资产。"""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
+import os
 from pathlib import Path
 import requests
 
 
 def main():
     url = 'https://drive.usercontent.google.com/download?id=1kmPY_a2OZ9m484Ypx-DDuK_pE0QLxxaR&export=download&confirm=t'
-    root = Path('/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleyball_analytics/author_examples')
+    root = Path(os.environ['VOLLEY_DATA_ROOT']) / 'shared_assets/temporal_events/volleyball_analytics/author_examples'
     root.mkdir(parents=True, exist_ok=True)
     target = root/'tokyo2020-poland-vs-iran.mp4'
     size = 20076360
     if target.exists() and target.stat().st_size == size:
         print(f'复用 {target}')
         return
-    work = Path('/data1/XiaoYiFei/myTmp/volley-author-example')
+    work = Path(os.environ['VOLLEY_TMP_ROOT']) / 'volley-author-example'
     work.mkdir(parents=True, exist_ok=True)
     bounds = [(s, min(size-1,s+1024*1024-1)) for s in range(0,size,1024*1024)]
     def fetch(pair):
