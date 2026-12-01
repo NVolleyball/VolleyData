@@ -8,6 +8,8 @@ task: vnl-court-jump-validation.md
 
 # VNL 人工场地标定、地面轨迹与跳跃修正
 
+> **2026-12-01 23:55 人类审阅与归档记录**：用户审阅反馈目前效果仍然不理想（明显可见副攻手轨迹在落地时刻存在尖锐、大幅度变化），需进一步讨论改进。`review/approval.json` 已标记 `needs_changes`，实验目录已冷归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_game_state_court_jump/`（输入软链已同步指向归档版 `vnl_dual_baseline`），`reports.json` 已更新。
+
 ## 问题与结论
 
 验证已有 Deep-EIoU 输出能否连接 Volley3D 的地面投影与跳跃修正，并区分镜头变化、检测框变化、腾空投影漂移。用户本轮仅授权这一路；三维球路实验由另一会话独立推进。

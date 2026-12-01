@@ -7,6 +7,8 @@ task: wham-video-runtime.md
 
 # WHAM 官方视频全流程验证
 
+> **2026-12-01 23:55 人类审阅与归档记录**：用户审阅反馈目前效果差强人意。4 份 `review/approval.json` 已标记 `needs_work`，实验目录已冷归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_pose_motion_wham_official/`（内部符号链接已同步更新），`reports.json` 已同步指向归档路径。
+
 ## 问题与结论
 
 验证本机能否以官方前端和真实权重完成视频 → 检测/追踪 → ViTPose/HMR2 → WHAM/SMPL → 网格视频，并进一步完成 DPVO 世界坐标恢复。两段官方 README 指定视频的 local 与 global 共四次运行均完成，原生帧率、全长处理，完整帧数和数值检查通过。**这是工程可运行性结论；没有三维真值，不产生精度分数，人体质量仍待人工验收。**

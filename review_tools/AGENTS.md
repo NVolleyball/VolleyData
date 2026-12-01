@@ -24,4 +24,4 @@
 - 保存检查版本避免多个页面静默覆盖；由各模块定义审批文档结构。
 - 普通浏览器＋SSH 转发为基线；Codex App 内部浏览器能否自动转发不作保证。
 - 断线后需恢复隧道/服务；当前没有系统开机自启或跨机器网络速度保证。
-- [适配任务](../.agents/tasks/remote-html-review.md)；[实现与验证边界](../.agents/notes/implemented/2026-12-01-remote-html-review.md)。
+- [已结项适配任务](../.agents/tasks/_archived/remote-html-review.md)；[实现与验证边界](../.agents/notes/implemented/2026-12-01-remote-html-review.md)。

@@ -7,6 +7,8 @@ task: volley3d-resource-research.md
 
 # 三维球路物理求解：Oracle 与接触边界敏感性
 
+> **2026-12-01 23:55 人类审阅与归档记录**：用户认可本批可量化指标与敏感性分析结果，支持继续在 VNL 真实片段上推进后续验证。`review/approval.json` 已标记 `approved`，实验目录已冷归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_ball_interaction_physics_oracle/`，`reports.json` 已同步指向归档路径。
+
 ## 目的与交付状态
 
 用户选择推进独立物理验证，回答三个问题：已知准确三维端点与飞行时长时能否恢复轨迹；端点位置和时间误差如何传播；漏掉一次触球是否仍能靠物理补全。

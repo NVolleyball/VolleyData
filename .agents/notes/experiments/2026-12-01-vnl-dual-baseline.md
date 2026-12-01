@@ -8,6 +8,8 @@ task: volley3d-resource-research.md
 
 # VNL 真实回合：Deep-EIoU 与 WASB 双模型诊断
 
+> **2026-12-01 23:55 人类审阅与归档记录**：用户确认整体效果不错（WASB 定位到的基本都是真实球，结合 Volley3D 物理方法值得继续推进；Deep-EIoU 可用并引出给定名单的实名球员关联需求）。`review/approval.json` 已标记 `approved`，实验目录已冷归档至 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_game_state_vnl_dual_baseline/`，`reports.json` 已同步指向归档路径。
+
 ## 问题与范围
 
 用户要求从本地 VNL 录像选 5–10 段，检验现有球员追踪与球检测权重是否能够处理真实比赛回合。冻结 8 段，男女排各 4 段，总计约 149 秒。属于无逐帧真值的诊断实验，不能计算或声称检测准确率、召回率、IDF1、HOTA 或 ID 切换次数。

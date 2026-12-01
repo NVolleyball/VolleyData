@@ -8,6 +8,8 @@ task: volley3d-resource-research.md
 
 # Volley3D 上游组件环境与首次运行
 
+> **2026-12-01 23:55 人类审阅与归档记录**：用户认可两批 120 帧冒烟初步效果（已据此推进至 VNL 长片段测试）。`deep-eiou-smoke` 与 `wasb-smoke` 的 `review/approval.json` 均已标记 `approved`，实验目录已归档至 `/share/XiaoYiFei/volley_data/Archived/eval/` 并同步 `reports.json`。
+
 ## 2026-12-01 WHAM 后续完成（优先于下文首次运行状态）
 
 WHAM 官方视频前端、SMPL 网格与 DPVO 世界坐标链路现已实际跑通；环境与入口见 [WHAM 运行记录](pose_motion/2026-12-01-wham-video-runtime.md)，完整结果及质量待审阅边界见[官方示例实验](../experiments/pose_motion/2026-12-01-wham-official.md)。下方首次运行表中的 WHAM 未配置状态仅保留为历史记录。

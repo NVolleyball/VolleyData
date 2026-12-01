@@ -44,7 +44,7 @@
 
 1. **目录不混用**：代码改动只在对应代码模块目录内进行；实验产物只写 `experiments/` 下自己的实验目录；`.agents/notes/` 只放纯文本 markdown（不放图片与大文件）。
 2. **模块 `AGENTS.md` 现态快照纪律**：改动模块结构、脚本入口或核心契约时，在同一提交内**覆盖更新**对应模块的 `AGENTS.md`（严格控制在 80 行以内），只保留当前生效事实，历史演进留在 `.agents/notes/`。
-3. **任务驱动脉络（`.agents/tasks/`）**：跨多轮、多 Idea 或多实验的工作必须建立任务文件，详见 [.agents/tasks/README.md](.agents/tasks/README.md)。每次实质性任务收尾时，同步刷新对应任务的顶部“当前状态”与下方“推进脉络”（附 `notes/` 链接）；需人类验收或拍板时将 `status` 标为 `needs_human`；结项后标为 `done` 或 `dropped` 并移入 `.agents/tasks/_archived/`。
+3. **任务驱动脉络（`.agents/tasks/`）**：跨多轮、多 Idea 或多实验的工作必须建立任务文件，详见 [.agents/tasks/README.md](.agents/tasks/README.md)。任务文件严格保持固定两节结构（**覆盖更新**顶部“当前状态”，下方“推进脉络”按 `YYYY-MM-DD HH:MM` **时间倒序**追加，附 `notes/` 链接），**严禁新增 `## 最新决定` 等零散小节或使用“优先于下文”等相对措辞**；需人类验收或拍板时将 `status` 标为 `needs_human`；结项后标为 `done` 或 `dropped` 并移入 `.agents/tasks/_archived/`。
 4. **notes 流转与降噪（`.agents/notes/`）**：详见 [.agents/notes/README.md](.agents/notes/README.md)。核心要点：
    - `proposed → implemented / rejected` 必须一对一迁移（同时移动目录并更新 `status`），保留原提案完整内容；已实施内容退休时移入 `rejected/` 并在顶部追加退休说明。
    - frontmatter 用 `tier: major | minor` 区分权重（重大方向、架构决策、唯一评测协议标 `major` 并挂到本文件下方“关键文档入口”）。
@@ -57,7 +57,7 @@
    - 失败现场与坏样本原样保留，禁止静默删除、挑好结果或用中间检查点冒充完整交付。
    - 凡需人类主观/视觉评估的批次，主动生成离线可交互 `index.html` 或分页对照 PDF（置于 `experiments/<id>/review/`），并将人类审阅决定落盘为 `approval.json` 等结构化文件。
    - **HTML 交付必须适配本机 App 经 SSH 连接远程工作区的实际模式**：按 [review_tools/AGENTS.md](review_tools/AGENTS.md) 注册报告并交付 HTTP 入口；媒体用相对链接按需加载，人工决定保存回远程。单个远程 HTML 文件链接、浏览器本地文件选择或本地下载，不算完成远程审阅交付。须区分服务端已验证与用户本机已验收。
-   - 人类中途改变范围或纠偏时，在对应文档**顶部追加**最新决议与日期（声明优先于下文原设计），不静默改写历史推理。
+   - 人类中途改变范围或纠偏时：对已定稿的 `.agents/notes/` 文档，在正文顶部追加带 `YYYY-MM-DD HH:MM` 的纠偏说明，不静默改写历史推理；对 `.agents/tasks/*.md` 则直接覆盖更新“当前状态”并在“推进脉络”顶部追加带时间戳的记录（不另起 `## 最新决定` 小节）。
 7. **统一评测单一入口（SSOT）**：所有正式对比与消融数值必须遵循统一评测协议（机器可读参数 JSON + 唯一权威结果页）。同一协议、同一测试集下同一方法只允许有一组权威分数；禁止混拼历史版本口径；修改评测参数必须升级协议版本号并重评。
 8. **共享高成本资产复用**：高成本数据集、标注、预处理或外部 API 产物统一存放在 `/share/XiaoYiFei/volley_data/shared_assets/`，并在其 `README.md` 登记资产与来源的对应关系，强制复用、避免重复计算或重复付费。
 9. **长时间实验观察**：长任务运行期间每 5–10 分钟低频采样一次 GPU/CPU 与任务进度（写入实验目录 `resources.jsonl` 等），不过度轮询。

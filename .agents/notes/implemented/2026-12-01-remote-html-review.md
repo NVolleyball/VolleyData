@@ -8,6 +8,8 @@ task: remote-html-review.md
 
 # 项目共用 SSH HTML 审阅流程
 
+> **2026-12-01 23:55 人类验收记录**：用户确认本机 SSH 隧道访问、视频跳转与远程保存体验满意，框架基本无问题；关联任务已标记 `done` 并移入 `.agents/tasks/_archived/remote-html-review.md`。
+
 ## 2026-12-01 范围决定
 
 用户要求适配整个项目以后产生的 HTML 多媒体展示，不能只修一次 temporal_events 报告；先跑通供用户试用。规则由根 AGENTS.md 约束，具体入口由 `review_tools/AGENTS.md` 维护，不额外复制一套 skill 指令。后续只有跨项目复用有实际需求时再考虑 skill。
