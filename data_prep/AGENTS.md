@@ -9,30 +9,32 @@
 
 ## 当前唯一有效入口
 
-公开文件使用 `runtime/fetch_volley3d.py`：支持 `--directory <共享目录> --workers 12`，其他公开文件可传 `--name / --url / --expected-bytes`，非 ZIP 用 `--format raw`，分段大小可用 `--chunk-mib` 调整。B 站比赛使用 `runtime/fetch_bilibili.py --manifest <清单JSON> --directory <共享目录> --workers 3`，由 `external-data/data_prep/video-tools/bin/python` 执行。
-
-官方 VIS 使用 `runtime/fetch_vis.py --plan <配置JSON> --directory <原始目录>`；`runtime/inspect_vis.py --raw <原始目录> --output <派生目录>` 解析与诊断。配置及两场数据见[官方数据先导](../.agents/notes/experiments/data_prep/2026-12-01-official-match-alignment.md)。
+- 公开数据包：`runtime/fetch_volley3d.py`（支持 `--directory <共享目录> --workers 12`，非 ZIP 用 `--format raw`）。
+- B 站比赛录像：`external-data/data_prep/video-tools/bin/python data_prep/runtime/fetch_bilibili.py --manifest <清单JSON> --directory <共享目录> --workers 3`。
+- 官方 VIS 数据获取与解析：`runtime/fetch_vis.py --plan <配置JSON> --directory <原始目录>`；`runtime/inspect_vis.py --raw <原始目录> --output <派生目录>`。
+- 官方数据与视频三时间轴对齐及审阅页构建：依次运行 `runtime/scoreboard_probe.py`、`runtime/read_scoreboard.py`、`runtime/align_vis_scoreboard.py --experiment <目录>`、`runtime/sample_alignment_windows.py`、`runtime/complete_vis_mapping.py --experiment <目录>`；校验用 `runtime/validate_vis_mapping.py`。结果与协议见[对齐实验记录](../.agents/notes/experiments/data_prep/2026-12-01-vis-mapping-alignment.md)。
 
 ## 关键目录与文件
 
-- `runtime/fetch_volley3d.py`：按有效区间记录进度，完成后检查总大小及 ZIP 中央目录并自动更新状态。
-- `runtime/extract_volliq_prefix.py`：从连续 ZIP 前缀提取 M1/AN01 样本，验证条目 CRC；不能将样本当作完整包。
-- `runtime/test_fetch_volley3d.py`：本机 Range 服务验证连续/稀疏断点恢复、拒绝错误响应。
-- `runtime/fetch_bilibili.py`：免登录直连下载指定分 P，默认普通 1080p H.264+AAC；下载前按 `--min-duration`（默认 1800 秒，可设 0 关闭）过滤短附片，支持断点续传、`ffprobe` 记录媒体参数，并生成状态、来源与本地浏览页。
-- B 站入口依赖已准备的 `yt-dlp 2026.11.23` 与系统 `ffmpeg/ffprobe`；已有 `match.mp4` 会直接跳过下载并刷新参数记录。
-- `runtime/byebyeace_batch_20261201.json`：五场约两小时比赛的冻结清单；第 0 阶段来源调查、共享素材与验证状态见[录像记录](../.agents/notes/implemented/data_prep/2026-12-01-match-video-collection.md)。
+- `runtime/fetch_volley3d.py` / `extract_volliq_prefix.py` / `test_fetch_volley3d.py`：断点续传下载、ZIP 前缀样本提取与本机 Range 测试。
+- `runtime/fetch_bilibili.py`、`runtime/byebyeace_batch_20261201.json`：B 站五场约两小时比赛冻结清单与免登录直连下载（依赖 `yt-dlp 2026.11.23` 与 `ffmpeg/ffprobe`）。
+- `runtime/fetch_vis.py`、`runtime/inspect_vis.py`：VIS 公开接口获取与字段/统计一致性解析。
+- `runtime/scoreboard_probe.py`、`runtime/read_scoreboard.py`、`runtime/align_vis_scoreboard.py`：不依赖官方时间的关键帧比分牌抽取、视觉聚类读数与单调比分匹配。
+- `runtime/sample_alignment_windows.py`、`runtime/complete_vis_mapping.py`、`runtime/alignment_review.{html,css,js}`：局部视觉窗口抽帧、三时间轴（视频 PTS / Rally / Action）映射汇总与 SSH 交互式审阅页生成（复制 `review_tools/client.js` 为 `review-client.js`）。
+- `runtime/validate_vis_mapping.py`、`runtime/test_alignment_review.cjs`：映射完整性、正式 HTTP 媒体 Range 与隔离副本 Playwright 浏览器校验。
+- `runtime/sample_vis_video.py`、`runtime/build_vis_review.py`、`runtime/vis_review.html`：先导阶段抽帧与离线检索审阅入口。
 - 共享高成本外部资产统一登记于 `/share/XiaoYiFei/volley_data/shared_assets/`。
-- `runtime/sample_vis_video.py` 按冻结清单抽帧（Pillow、ffmpeg）；`runtime/build_vis_review.py --experiment <目录>` 和 `vis_review.html` 生成离线检索/锚点审阅页，候选偏移不是精确对齐结果。
 
 ## 当前已知限制与约束
 
-- 探索期不强制为下游各模块锁定统一的数据格式，优先围绕实际调研与原型需求整理可用素材。
-- VIS 回合/动作时钟不可直接混用；两场已查同场身份与局间保留，精确对齐和人类验收待完成，见[关联任务](../.agents/tasks/official-match-alignment.md)。
-- `.part` 可能是稀疏文件，进度只看对应 `.status.json` / `.ranges.json`；同一包不能同时启动两个下载器。
-- 当前 VolliQ 与 Volleyball 全量包仍在后台下载；样本原生帧率未核定，不能用于物理速度评价。
-- 下载与样本来源：[资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)；实现验证：[运行记录](../.agents/notes/implemented/2026-12-01-volley3d-runtime.md)。
+- 探索期不强制为下游锁定统一数据格式，优先围绕实际调研与原型需求整理可用素材。
+- 官方 `Rally` 与 `Action` 两条时钟必须分开映射；非发球 `Action.TimeOffset` 普遍晚于视觉触球约 2–3 秒，仅作秒级检索与弱标签索引，不能作逐帧物理触球真值。
+- 比分牌固定版式读数仅针对本批 VNL 转播校准，发球标记或转播改判会产生拒帧；两场对齐审阅页已通过服务端与隔离浏览器校验，**尚待人类视觉验收**，见[关联任务](../.agents/tasks/official-match-alignment.md)。
+- `.part` 可能是稀疏文件，进度只看 `.status.json` / `.ranges.json`；同一包不能同时启动两个下载器。
+- 当前 VolliQ 与 Volleyball 全量包下载与样本来源见[资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)与[运行记录](../.agents/notes/implemented/2026-12-01-volley3d-runtime.md)。
 
 ## 关联权威文档
 
 - 整体框架与方向职责：[2026-12-01-project-framework.md](../.agents/notes/implemented/2026-12-01-project-framework.md)
-- 比赛录像首批采集已结项：[任务归档](../.agents/tasks/_archived/match-video-collection.md)；素材复用入口见上方录像记录。
+- 比赛录像首批采集已结项：[任务归档](../.agents/tasks/_archived/match-video-collection.md)；素材复用见[录像记录](../.agents/notes/implemented/data_prep/2026-12-01-match-video-collection.md)
+- 共用审阅服务入口：[review_tools/AGENTS.md](../review_tools/AGENTS.md)
