@@ -9,13 +9,16 @@
 
 ## 当前唯一有效入口
 
-当前入口为 `runtime/fetch_volley3d.py`：VolliQ 默认公开数据包的并发续传，支持 `--directory <共享目录> --workers 12`；其他公开 ZIP 可传 `--name / --url / --expected-bytes`。
+公开 ZIP 使用 `runtime/fetch_volley3d.py`：支持 `--directory <共享目录> --workers 12`，其他公开 ZIP 可传 `--name / --url / --expected-bytes`。B 站比赛使用 `runtime/fetch_bilibili.py --manifest <清单JSON> --directory <共享目录> --workers 3`，由 `external-data/data_prep/video-tools/bin/python` 执行。
 
 ## 关键目录与文件
 
 - `runtime/fetch_volley3d.py`：按有效区间记录进度，完成后检查总大小及 ZIP 中央目录并自动更新状态。
 - `runtime/extract_volliq_prefix.py`：从连续 ZIP 前缀提取 M1/AN01 样本，验证条目 CRC；不能将样本当作完整包。
 - `runtime/test_fetch_volley3d.py`：本机 Range 服务验证连续/稀疏断点恢复、拒绝错误响应。
+- `runtime/fetch_bilibili.py`：免登录直连下载指定分 P，固定普通 1080p H.264+AAC；断点续传、媒体参数与头中尾解码检查，生成状态、来源和本地浏览页。
+- B 站入口依赖已准备的 `yt-dlp 2026.11.23` 与系统 `ffmpeg/ffprobe`；既有完整 MP4 会复用并重新核验。
+- `runtime/byebyeace_batch_20261201.json`：五场约两小时比赛的冻结清单；共享资产与验证状态见[录像记录](../.agents/notes/implemented/temporal_events/2026-12-01-runtime-bootstrap.md)。
 - 共享高成本外部资产统一登记于 `/share/XiaoYiFei/volley_data/shared_assets/`。
 
 ## 当前已知限制与约束

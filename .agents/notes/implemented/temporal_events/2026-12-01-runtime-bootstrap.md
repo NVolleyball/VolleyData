@@ -8,6 +8,18 @@ task: temporal-events-research.md
 
 # VNL-STES 与 volleyball_analytics 运行准备
 
+## 2026-12-01 最新授权：下载五场约两小时的比赛
+
+本节优先于下文“先不下载”限制：用户明确授权抽取五场约两小时的比赛下载。用户另确认中国—波兰七小时版本的前面有很长无关内容，有效比赛约两小时；本记录将原因归于用户观察，尚未测定精确起止时间。本批选择无需处理该长前缀的其他录像，保留原始主视频时间轴。
+
+冻结清单：[byebyeace_batch_20261201.json](../../../../data_prep/runtime/byebyeace_batch_20261201.json)。共五场、3 男 2 女，均为 P1：美国—日本（2023 女排 VNL，2:15:47）、日本—加拿大（2024 男排 VNL，1:55:06）、中国—比利时（2024 男排挑战者杯，2:22:37）、意大利—古巴（2023 男排 VNL，1:58:16）、克罗地亚—美国（2023 女排 VNL，2:05:35）。日本—巴西 2:45:42 本轮未纳入约两小时的五场清单；来源确认继续保留。
+
+下载入口：[fetch_bilibili.py](../../../../data_prep/runtime/fetch_bilibili.py)，使用 `external-data/data_prep/video-tools/bin/python` 执行，参数 `--manifest data_prep/runtime/byebyeace_batch_20261201.json --directory /share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201 --workers 3`。固定普通 1080p H.264 + AAC，免登录直连、断点续传、仅指定分 P、无转码；下载前核对分 P 时长，完成后探测分辨率／时长／帧率及头中尾各 2 秒解码。
+
+当前状态：**下载进行中**。共享目录为 `/share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201/`，每场 `status.json` 描述进度，完成后生成批次 `manifest.json` 和本地浏览 `index.html`；不得将 `.part` 当作完整资产。运行日志暂存 `experiments/20261201_data_prep_byebyeace_batch5/download.log`。只做媒体可读性检查，不代表比赛内容、标注对齐或模型效果验收。
+
+筛选时另外发现：日本—伊朗 `BV1vh4y1G7UN` 是约 6 分钟一段的多 P 录像，不能把 P1 当作全场；泰国—巴西 `BV1hX4y1v7ex` 的 P1 只有 1:35:35，合集总时长含附片。本批已排除这两个初选，不擅自拼接或裁剪。
+
 ## 2026-12-01 用户确认与追加调查：ByebyeAce 录像、实际帧率
 
 **最新决定优先于下文候选状态**：用户确认日本—巴西 `BV1Lg4y1N7wR` 版本没问题，并说明短附片没有内容，后续只取 P1（CID `1173629947`）。这是用户对来源的确认，不代表已经下载或完成论文时间轴对齐。本轮继续不下载整场；为回答实际帧率，仅读取三种普通 1080p 编码各 2 MiB 前缀，共 6 MiB，未使用登录凭据。

@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-01",
+  "uploader_id": 350345501,
+  "selection": "选择五场主分P约两小时的录像；普通1080p H.264+AAC，保持原始时间轴，不下载附片。",
+  "matches": [
+    {"bvid": "BV1Z94y1q7ZQ", "page": 1, "title": "美国—日本，2023女排VNL八强赛", "expected_duration": 8147},
+    {"bvid": "BV1vZ421M7h9", "page": 1, "title": "日本—加拿大，2024男排VNL八强赛", "expected_duration": 6906},
+    {"bvid": "BV1Yz421q7So", "page": 1, "title": "中国—比利时，2024男排挑战者杯决赛", "expected_duration": 8557},
+    {"bvid": "BV1y8411Z7j7", "page": 1, "title": "意大利—古巴，2023男排VNL", "expected_duration": 7096},
+    {"bvid": "BV1eu411h7ox", "page": 1, "title": "克罗地亚—美国，2023女排VNL", "expected_duration": 7535}
+  ]
+}
