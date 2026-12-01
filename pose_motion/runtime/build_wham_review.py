@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[2]
 STYLE='''body{font-family:system-ui,sans-serif;background:#f4f3ee;color:#192e35;margin:0;padding:28px;max-width:1450px;margin:auto}h1{font-size:30px}h2{font-size:20px}p{line-height:1.7}.muted{color:#566a70}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}video{width:100%;max-height:70vh;background:#17272d}section,.card{background:white;border:1px solid #d5dedc;border-radius:12px;padding:20px;margin:20px 0}button,select{padding:9px 16px;margin:4px;border:1px solid #8a9e9d;border-radius:6px;background:#fff;font-size:15px}button{cursor:pointer}textarea{width:95%;min-height:80px;padding:10px;font-size:15px}input[type=range]{width:70%}a{color:#006f75}code{overflow-wrap:anywhere}#save-status,#media-status{min-height:24px}@media(max-width:850px){.grid{grid-template-columns:1fr}body{padding:14px}}'''
 
 def register(report_id,root,title,approval=False):
-    cmd=['python3',str(ROOT/'review_tools/serve.py'),'--registry',str(ROOT/'experiments/20261201_review_tools_ssh/reports.json'),
+    cmd=['python3',str(ROOT/'review_tools/serve.py'),'--registry',str(ROOT/'review_tools/.runtime/reports.json'),
          'register',report_id,'--root',str(root),'--title',title]
     if approval:cmd+=['--approval','review/approval.json']
     subprocess.run(cmd,check=True)

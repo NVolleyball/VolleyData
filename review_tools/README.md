@@ -6,7 +6,7 @@
 
 ## 当前试用
 
-服务注册表与日志：`experiments/20261201_review_tools_ssh/{reports.json,server.log,server.pid}`。
+服务注册表与日志：`review_tools/.runtime/{reports.json,server.log,server.pid}`（已加入 `.gitignore`，不污染 `experiments/`）。
 
 在**用户本机终端**执行，保持窗口开启：
 
@@ -28,7 +28,7 @@ Volley3D 冒烟报告也已注册：[Deep-EIoU 球员追踪](http://127.0.0.1:18
 4. 交付 **HTTP 地址** 和必要的本机隧道命令，明确服务端验证与用户客户端体验的边界。
 
 ```bash
-python3 review_tools/serve.py --registry experiments/20261201_review_tools_ssh/reports.json register report-id --root /绝对路径/实验目录 --title '报告标题' --approval review/approval.json
+python3 review_tools/serve.py --registry review_tools/.runtime/reports.json register report-id --root /绝对路径/实验目录 --title '报告标题' --approval review/approval.json
 ```
 
 只展示内容时省略 `--approval`。HTML 不必重写，现有相对链接可以直接使用。服务支持多个报告；归档后用相同 id 和新根目录再次 register。
@@ -67,7 +67,7 @@ await VolleyReview.save(readForm());
 远程仓库根目录执行；需要保持运行时可由 agent 使用 nohup 或独立进程启动，日志与 PID 写到自己的运行目录：
 
 ```bash
-python3 -u review_tools/serve.py --registry experiments/20261201_review_tools_ssh/reports.json serve --port 18765
+python3 -u review_tools/serve.py --registry review_tools/.runtime/reports.json serve --port 18765
 ```
 
 - 健康检查：`curl http://127.0.0.1:18765/health`。先检查再启动，避免端口冲突。
@@ -83,7 +83,7 @@ python3 -u review_tools/serve.py --registry experiments/20261201_review_tools_ss
 python3 review_tools/test_serve.py
 ```
 
-测试覆盖视频前段/后缀/跳转 Range、HEAD、无效范围、图片/页面路由、多报告动态注册、审批保存重读、版本冲突与跨源写入拒绝。临时测试数据位于自己的 `experiments/20261201_review_tools_ssh/tests/`。
+测试覆盖视频前段/后缀/跳转 Range、HEAD、无效范围、图片/页面路由、多报告动态注册、审批保存重读、版本冲突与跨源写入拒绝。临时测试数据位于 `review_tools/.runtime/tests/`。
 
 `test_browser.cjs` 可复用已有 Playwright 与支持 H.264 的 Chrome，对**隔离报告副本**检查两场视频播放与跳转、所有样本图片、保存后刷新恢复。参数依次为 Playwright 模块路径、Chrome 路径、测试报告 URL、输出目录；不为生产报告写测试审批。
 

@@ -8,9 +8,9 @@
 
 ## 唯一当前入口
 
-- `python3 review_tools/serve.py --registry <运行目录>/reports.json register <id> --root <报告根目录> --title <标题> [--entry review/index.html] [--approval review/approval.json]`
-- `python3 review_tools/serve.py --registry <运行目录>/reports.json serve --port 18765`
-- 本机 SSH 转发后访问 `http://127.0.0.1:18765/`；注册新报告不必重启服务。
+- `python3 review_tools/serve.py --registry review_tools/.runtime/reports.json register <id> --root <报告根目录> --title <标题> [--entry review/index.html] [--approval review/approval.json]`
+- `python3 review_tools/serve.py --registry review_tools/.runtime/reports.json serve --port 18765`
+- 常驻运行态（`reports.json`、`server.log`、`server.pid`）统一存放于不入库的 `review_tools/.runtime/`；本机 SSH 转发后访问 `http://127.0.0.1:18765/`，注册新报告不必重启服务。
 - 完整命令、HTML 约定、验证与维护见 [README.md](README.md)。
 
 ## 当前契约与限制

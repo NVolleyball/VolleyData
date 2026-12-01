@@ -11,7 +11,7 @@ from serve import ReviewServer, write_json
 
 class ReviewTests(unittest.TestCase):
     def setUp(self):
-        parent = Path(__file__).resolve().parents[1] / 'experiments/20261201_review_tools_ssh/tests'
+        parent = Path(__file__).resolve().parent / '.runtime/tests'
         parent.mkdir(parents=True, exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(dir=parent)
         self.root = Path(self.temp.name)
