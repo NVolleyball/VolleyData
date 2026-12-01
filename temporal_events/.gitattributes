@@ -1,0 +1,2 @@
+# 补丁文件的上下文前缀与上游行尾空白须原样保留，关闭补丁文本本身的空白检查。
+runtime/patches/*.patch -whitespace

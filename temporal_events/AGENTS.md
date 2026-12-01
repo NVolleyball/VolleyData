@@ -9,18 +9,24 @@
 
 ## 当前唯一有效入口
 
-当前处于候选项目调研阶段；唯一调研入口为[任务记录](../.agents/tasks/temporal-events-research.md)，尚未建立本模块代码入口与测试。
+运行入口为 `bash temporal_events/runtime/run.sh spot|analytics ...`，在仓库根执行；参数与环境重建见 [runtime/README.md](runtime/README.md)。调研脉络见[任务记录](../.agents/tasks/temporal-events-research.md)。
 
 ## 关键目录与文件
 
-- 暂无代码文件。
+- `runtime/`：最小运行入口、依赖约束、固定版本源码准备及兼容补丁。
+- `runtime/_upstream/`：可重建的第三方运行副本（忽略，不入库）。
+- 隔离环境：`external-data/temporal_events/envs/{spot,analytics}/`，只读继承本机 `hair-gs` 的基础 Python/PyTorch 库。
 - 第三方代码与论文资料：`external-data/temporal_events/`（不入库；来源、版本与获取状态见下方调研记录）。
+- 作者状态模型：`/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleyball_analytics/game_state/`，优先复用共享台账。
 
 ## 当前已知限制与约束
 
 - 区间切分与瞬间事件定位作为模块内部不同子问题保留，具体技术路线待调研后确定。
+- STES 已通过随机网络 CPU/GPU 前向与反向检查，尚无任务 checkpoint；analytics 作者状态模型已通过 CPU/GPU 短视频推理。
+- 本轮只验证模型运行，不代表质量验收；未完成正式评测、回合边界生成或完整 GUI/训练系统复现。
 
 ## 关联权威文档
 
 - 整体框架与方向职责：[2026-12-01-project-framework.md](../.agents/notes/implemented/2026-12-01-project-framework.md)
 - 候选项目与资料：[VNL-STES 与 volleyball_analytics](../.agents/notes/proposed/temporal_events/2026-12-01-vnl-stes-volleyball-analytics.md)
+- 环境、验证结果与归档：[运行准备记录](../.agents/notes/implemented/temporal_events/2026-12-01-runtime-bootstrap.md)

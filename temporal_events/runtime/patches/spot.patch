@@ -1,0 +1,58 @@
+--- a/train_e2e_spatial.py
++++ b/train_e2e_spatial.py
+@@ -242,6 +242,7 @@
+             pred_loc_arch="mlp",
+             time_backward=False,
+             use_channel_attention=False,
++            backbone_pretrained=True,
+         ):
+             """
+             Initializes the end-to-end spatial model.
+@@ -308,7 +309,7 @@
+                         "rny002": "regnety_002",
+                         "rny008": "regnety_008",
+                     }[feature_arch.rsplit("_", 1)[0]],
+-                    pretrained=is_rgb,
++                    pretrained=is_rgb and backbone_pretrained,
+                 )
+                 feat_dim = features.head.fc.in_features
+                 features.head.fc = nn.Identity()
+@@ -480,6 +481,7 @@
+         pred_loc_arch="mlp",
+         time_backward=False,
+         use_channel_attention=False,
++        backbone_pretrained=True,
+     ):
+         self.device = device
+         self._multi_gpu = multi_gpu
+@@ -493,6 +495,7 @@
+             pred_loc_arch=pred_loc_arch,
+             time_backward=time_backward,
+             use_channel_attention=use_channel_attention,
++            backbone_pretrained=backbone_pretrained,
+         )
+         # self._model = torch.compile(self._model)
+         self._model.print_stats()
+--- a/model/shift.py
++++ b/model/shift.py
+@@ -13,7 +13,6 @@
+ import torch.nn as nn
+ import torchvision
+ import timm
+-from torch.cuda import FloatTensor as ftens
+ 
+ 
+ # --- TSM ---
+@@ -95,10 +94,10 @@
+         self.relu = nn.ReLU()
+ 
+     def lshift_zeroPad(self, x):
+-        return torch.cat((x[:,:,1:], ftens(x.size(0), x.size(1), 1, x.size(3), x.size(4)).fill_(0)), dim=2)
++        return torch.cat((x[:,:,1:], x.new_zeros(x.size(0), x.size(1), 1, x.size(3), x.size(4))), dim=2)
+ 
+     def rshift_zeroPad(self, x):
+-        return torch.cat((ftens(x.size(0), x.size(1), 1, x.size(3), x.size(4)).fill_(0), x[:,:,:-1]), dim=2)
++        return torch.cat((x.new_zeros(x.size(0), x.size(1), 1, x.size(3), x.size(4)), x[:,:,:-1]), dim=2)
+ 
+     def forward(self, x):
+         batchSize = x.size(0) // self.num_segments

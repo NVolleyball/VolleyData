@@ -1,0 +1,6 @@
+{
+  "classes": ["block", "receive", "score", "serve", "set", "spike"],
+  "feature_arch": "rny008_gsm",
+  "temporal_arch": "deeper_gru",
+  "clip_len": 64
+}

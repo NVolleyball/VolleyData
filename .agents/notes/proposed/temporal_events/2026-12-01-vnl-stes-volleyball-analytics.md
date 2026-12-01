@@ -8,6 +8,10 @@ task: temporal-events-research.md
 
 # VNL-STES 与 volleyball_analytics：研究候选及本地资料
 
+## 2026-12-01 最新范围（优先于下文原始范围）
+
+用户进一步要求为后续研究尝试运行两个项目，已授权环境准备与最小运行验证。具体适配、实测结果和余项统一维护在[运行准备记录](../../implemented/temporal_events/2026-12-01-runtime-bootstrap.md)。下文“仅资料准备、尚未安装环境”保留为最初阶段事实；研究候选本身仍未完成效果验证，不据此迁移为已验证技术路线。
+
 ## 背景与本次范围
 
 2026-12-01，用户选定这两个项目作为 temporal_events 的研究候选，要求做好记录、克隆开源项目，并获取论文 TeX 源码以便研究。来源聊天：[梳理排球项目功能需求](thread://01a22d21-a9dd-75c0-b19a-e1417c02ae9b?hostId=local)，已通过 read_thread 读取相关内容，并另外核对官方来源。

@@ -1,0 +1,10 @@
+# 仅安装 temporal_events 需要的模型组件，不安装 GUI 和数据库服务。
+numpy==2.2.6
+opencv-python==4.12.0
+transformers==4.57.3
+ultralytics==8.3.221
+supervision==0.26.1
+dataclasses-json==0.6.7
+pydantic-settings==2.10.1
+gdown==5.2.0
+StrEnum==0.4.15

@@ -1,0 +1,52 @@
+--- a/__init__.py
++++ b/__init__.py
+@@ -9,7 +9,6 @@
+ from .ml_manager import MLManager
+ from .settings import ModelWeightsConfig, YOLOTrainingConfig, VideoMAETrainingConfig
+ from .enums import YOLOModelType, PlayerDetectionMode, GameState, VolleyballAction
+-from .training.trainer import UnifiedTrainer
+ 
+ __version__ = "1.0.0"
+ __author__ = "Volleyball Analytics Team"
+@@ -19,7 +18,6 @@
+     "ModelWeightsConfig",
+     "YOLOTrainingConfig",
+     "VideoMAETrainingConfig",
+-    "UnifiedTrainer",
+     "YOLOModelType",
+     "PlayerDetectionMode", 
+     "GameState",
+--- a/models/GameStatusClassifierModule.py
++++ b/models/GameStatusClassifierModule.py
+@@ -68,7 +68,7 @@
+         """Load VideoMAE model and processor."""
+         try:
+             self.processor = VideoMAEImageProcessor.from_pretrained(self.model_path)
+-            self.model = VideoMAEForVideoClassification.from_pretrained(self.model_path, dtype=torch.float16)
++            self.model = VideoMAEForVideoClassification.from_pretrained(self.model_path, torch_dtype=torch.float16 if str(self.device).startswith("cuda") else torch.float32)
+             self.model.to(self.device)
+             self.model.eval()
+ 
+@@ -156,7 +156,7 @@
+         )
+ 
+         # Move inputs to device
+-        inputs = {k: v.to(self.device).half() for k, v in inputs.items()}
++        inputs = {k: v.to(device=self.device, dtype=self.model.dtype) for k, v in inputs.items()}
+ 
+         return inputs
+ 
+--- a/enums.py
++++ b/enums.py
+@@ -5,7 +5,10 @@
+ to provide type safety and autocomplete support.
+ """
+ 
+-from enum import StrEnum
++try:
++    from enum import StrEnum
++except ImportError:  # Python 3.10 使用等价的公开回移包。
++    from strenum import StrEnum
+ 
+ 
+ class YOLOModelType(StrEnum):
