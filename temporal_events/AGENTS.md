@@ -14,6 +14,7 @@
 ## 关键目录与文件
 
 - `runtime/`：最小运行入口、依赖约束、固定版本源码准备及兼容补丁。
+- `runtime/author_examples.py`：作者原视频与三段 GIF 的诊断准备、当前/历史预处理对照、转播错误复核及远程审阅；不是新的生产分类入口。
 - `runtime/stream_analytics.py`：整场流式批处理、实际 PTS、逐窗概率、CSV、同类连续段和断点恢复；`status_review.py` / `.html` 生成审阅页，按 [共用审阅入口](../review_tools/AGENTS.md) 提供 SSH HTTP 访问及远程审批保存（生成时复制 `review-client.js`）。
 - `runtime/_upstream/`：可重建的第三方运行副本（忽略，不入库）。
 - 隔离环境：`external-data/temporal_events/envs/{spot,analytics}/`，只读继承本机 `hair-gs` 的基础 Python/PyTorch 库。
@@ -25,7 +26,7 @@
 
 - 区间切分与瞬间事件定位作为模块内部不同子问题保留，具体技术路线待调研后确定。
 - STES 已通过随机网络 CPU/GPU 前向与反向检查，尚无任务 checkpoint。
-- analytics 已跑完两场 VNL 转播，但当前公开权重分类头含异常大参数，明显误判，**不能作为可靠状态标签**；原作者路径和 FP32 同样复现，原文件与作者 ZIP CRC 一致。详见[转播实验](../.agents/notes/experiments/temporal_events/2026-12-01-broadcast-status.md)。
+- analytics 在作者固定视角示例上基本正常，在两场 VNL 转播上明显失败；新旧预处理均复现差异，支持适用域不匹配。**停止将当前现成模型用于一般转播**；大参数不再作为权重损坏证据。详见[作者示例对照](../.agents/notes/experiments/temporal_events/2026-12-01-author-examples.md)。
 - 目前只有原始状态时间线与助手盲审初筛，待人类审阅；未完成可靠回合边界生成、完整 GUI/训练系统复现。
 
 ## 关联权威文档

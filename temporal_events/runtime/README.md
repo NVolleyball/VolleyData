@@ -4,7 +4,7 @@
 
 ## 整场转播状态入口
 
-`analytics-stream` 已在两场完整 VNL 转播上运行并完成时间轴校验。**当前作者权重效果不合格**：分类头存在异常大参数，且与作者 ZIP 一致；不得把输出当可靠状态标签。具体证据与离线审阅见[转播实验记录](../../.agents/notes/experiments/temporal_events/2026-12-01-broadcast-status.md)。
+`analytics-stream` 已在两场完整 VNL 转播上运行并完成时间轴校验，但输出不能作为可靠状态标签。后续作者固定视角示例基本正常，新旧预处理均复现“示例好、目标转播差”，支持适用域不匹配；按用户标准停止投入当前现成模型，不再将大参数直接等同于权重损坏。详见[作者示例对照](../../.agents/notes/experiments/temporal_events/2026-12-01-author-examples.md)。
 
 ```bash
 bash temporal_events/runtime/run.sh analytics-stream \
@@ -21,6 +21,10 @@ bash temporal_events/runtime/run.sh analytics-stream \
 - 两场同时各用一张 RTX A6000，实测约 12× / 15× 实时，峰值进程内存约 1.52 GiB，模型峰值分配显存约 0.46 GiB；GPU 速度不代表整个流程速度，当前主要耗时是解码。
 - `status_review.py prepare|build --experiment <目录>` 提供本次固定样本及时间线审阅；`prepare` 使用本次两场/时点清单，必须在看预测前运行且勿覆盖已标样本。`build` 读取该实验 `plan.json`、`samples.json`、两场完整输出并复制共用 `review-client.js`。按 [共用审阅工具](../../review_tools/AGENTS.md) 注册报告后，通过 SSH HTTP 入口播放与跳转，人工决定直接保存到远程 `review/approval.json`；本地导出仅作为备用。
 - `diagnose_analytics.py --experiment <目录>` 检查原作者路径、FP16/FP32 与 SDPA/eager；不修补、不重映射权重。`test_stream_analytics.py` 验证尾窗、时间连续、解码失败和恢复规则。
+
+## 作者示例诊断
+
+在 analytics 环境运行 `author_examples.py prepare|infer|controls|report --experiment <目录>`。先准备 `plan.json`，`prepare` 生成抽帧，再在读取预测前冻结 `blind-labels.json`；`infer` 比较四种配置，`controls` 复核此前六个转播失败窗，`report` 生成结果与审阅页。`infer --variant <名称>` 可补跑新配置，拒绝覆盖已有配置。此脚本限定本批作者示例与协议，不能当作通用评测器。原视频优先复用共享 `author_examples/`；缺失时用 `fetch_author_example.py` 获取。HTTP 注册与人工保存遵循共用审阅约定。
 
 ## 环境与源码
 

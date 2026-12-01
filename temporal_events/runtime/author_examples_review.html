@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>作者示例复现对照</title>
+<style>
+body{margin:24px auto;max-width:1150px;padding:0 18px;font:16px/1.6 system-ui;color:#253440;background:#f5f7f8}h1{font-size:26px}video{width:100%;max-height:480px;background:#111}section{background:white;padding:18px;margin:16px 0;border:1px solid #cdd5dc;border-radius:8px}select,button,textarea{font:inherit;padding:7px}button{cursor:pointer}table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}img{max-width:100%;height:auto}small{color:#526675}.warning{background:#fff1cf;padding:14px}.bad{color:#a32d22}.good{color:#21653d}textarea{width:95%}#saveStatus{font-weight:bold}details{margin:8px 0}
+</style>
+<h1>作者示例复现对照</h1>
+<p class="warning">本页对照当前公开 checkpoint、作者推理模块及我们的流式预处理。助手标签未经人工确认；GIF 含作者覆盖文字和压缩，不能作为干净域内测试。尾窗和混合状态不计入主要一致率。当前没有质量批准。</p>
+<section><h2>诊断汇总</h2><div id="summary"></div><p><a href="../results.json">权威结果 JSON</a> · <a href="../implementation-checks.json">实现一致性检查</a> · <a href="../plan.json">冻结协议</a></p></section>
+<section><h2>既有转播失败窗复核</h2><div id="controls"></div><p><a href="../../broadcast-status/review/index.html">查看此前整场转播审阅</a></p></section>
+<section><label>视频 <select id="source"></select></label><p id="sourceNote"></p><video id="video" controls preload="metadata"></video><p id="videoStatus"></p></section>
+<section><h2>逐窗对照</h2><p>点击时间跳转原片。每张图依次取窗口首、中间和末帧；两种精度和历史预处理的预测与原始分数均保留。historical_bgr_aa_false 对齐旧版 Resize 默认；historical_bgr_fp32 使用当前库抗锯齿。</p><div id="rows"></div></section>
+<section><h2>人工审阅记录</h2><p>选择窗口标签后，点击保存写回远程。刷新后从远程恢复。不会自动批准模型质量。</p><label>审阅结论 <select id="decision"><option value="pending">待审阅</option><option value="reviewed_reject">已审阅，当前模型不可用</option><option value="needs_investigation">需继续排查</option></select></label><p><textarea id="notes" rows="4" placeholder="补充观察与下一步决定"></textarea></p><button id="save" disabled>保存到远程</button> <span id="saveStatus">正在读取远程记录…</span></section>
+<script src="review-client.js"></script><script>
+const data=__PAYLOAD__;
+const $=id=>document.getElementById(id);let approval={status:'pending',quality_approved:false,human_labels:{},notes:''},dirty=false;
+const states=['','NO_PLAY','PLAY','SERVICE','UNCERTAIN'];
+function touch(){dirty=true;$('saveStatus').textContent='有未保存修改';}
+$('summary').innerHTML='<table><tr><th>输入</th><th>FP32 一致 / 可判定窗口</th><th>FP16 一致 / 可判定窗口</th><th>历史 BGR 预处理一致数</th><th>完整窗口总数</th></tr>'+data.inputs.map(s=>{let r=data.result.stats[s.id];return `<tr><td>${s.title}</td><td>${r.matches} / ${r.evaluable}</td><td>${r.fp16_matches} / ${r.evaluable}</td><td>${r.historical_matches} / ${r.evaluable}</td><td>${r.total_full_windows}</td></tr>`}).join('')+'</table><p>FP32 与 FP16 类别不同的窗口数：'+data.result.variant_disagreements+'。本表不是正式人工准确率。</p>';
+$('controls').innerHTML='<table><tr><th>窗口与内容</th><th>助手标签</th><th>当前路径</th><th>历史路径</th></tr>'+data.result.controls.map(r=>`<tr><td>${r.id}：${r.scene}</td><td>${r.label}</td><td>${r.predictions.fp32_eager.state}</td><td>${r.predictions.historical_bgr_aa_false.state}</td></tr>`).join('')+'</table>';
+for(const s of data.inputs){let o=document.createElement('option');o.value=s.id;o.textContent=s.title;$('source').append(o);}
+function render(){
+ const source=data.inputs.find(s=>s.id===$('source').value);
+ $('sourceNote').textContent=source.overlays?'展示 GIF 的浏览器转码；推理直接使用 GIF 原帧。':'作者 notebook 提供的原始 MP4；推理直接使用原文件。';
+ $('video').src=source.media;$('videoStatus').textContent='';$('rows').replaceChildren();
+ for(const row of data.rows.filter(r=>r.source===source.id)){
+  let box=document.createElement('details');box.open=true;
+  let heading=document.createElement('summary');heading.textContent=`${row.id} | ${row.start_seconds.toFixed(2)}–${row.end_seconds.toFixed(2)} 秒 ${row.full_window?'':'（短尾，不计主结果）'}`;box.append(heading);
+  let jump=document.createElement('button');jump.textContent='播放这一窗';jump.onclick=()=>{$('video').currentTime=row.start_seconds;$('video').play().catch(e=>$('videoStatus').textContent=e.message);$('video').scrollIntoView({block:'center'});};box.append(jump);
+  let p=document.createElement('p');p.textContent=`助手初筛：${row.label.state}；${row.label.reason}`;box.append(p);
+  let img=document.createElement('img');img.src=row.image;img.loading='lazy';img.alt=row.id+' 窗口抽帧';box.append(img);
+  for(const v of row.predictions){let text=document.createElement('p');text.className=v.state===row.label.state?'good':'bad';text.textContent=`${v.variant} → ${v.state}；概率 ${v.probabilities.map(x=>x.toFixed(4)).join(' / ')}；logits ${v.logits.map(x=>x.toFixed(3)).join(' / ')}`;box.append(text);}
+  let label=document.createElement('label');label.textContent='人工标签：';let select=document.createElement('select');select.dataset.id=row.id;for(const state of states){let o=document.createElement('option');o.value=state;o.textContent=state||'未审阅';select.append(o);}select.value=approval.human_labels[row.id]||'';select.onchange=()=>{if(select.value)approval.human_labels[row.id]=select.value;else delete approval.human_labels[row.id];touch();};label.append(select);box.append(label);$('rows').append(box);
+ }
+}
+$('source').onchange=render;$('video').onerror=()=>$('videoStatus').textContent='视频加载失败，请检查 SSH 隧道和远程服务。';
+$('notes').oninput=touch;$('decision').onchange=touch;
+$('save').onclick=async()=>{let button=$('save');button.disabled=true;try{approval.status=$('decision').value;approval.notes=$('notes').value;approval.quality_approved=false;approval=await VolleyReview.save(approval);dirty=false;$('saveStatus').textContent='已保存到远程';}catch(e){$('saveStatus').textContent='保存失败，修改仍保留：'+e.message;}finally{button.disabled=false;}};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+render();
+(async()=>{try{approval=await VolleyReview.load();approval.human_labels??={};$('notes').value=approval.notes||'';$('decision').value=approval.status||'pending';$('saveStatus').textContent='已读取远程记录';$('save').disabled=false;render();}catch(e){$('saveStatus').textContent='无法读取远程记录：'+e.message;}})();
+</script></html>

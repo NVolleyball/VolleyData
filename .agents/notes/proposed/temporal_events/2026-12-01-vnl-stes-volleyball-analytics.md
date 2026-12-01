@@ -8,6 +8,10 @@ task: temporal-events-research.md
 
 # VNL-STES 与 volleyball_analytics：研究候选及本地资料
 
+## 2026-12-01 analytics 现成模型的取舍（优先于下文探索安排）
+
+作者固定视角示例与目标转播对照支持适用域不匹配。按用户“固定视角正常、目标转播差则不投入”的标准，停止将当前 analytics 预训练状态模型作为一般比赛转播候选；不新增训练/适配任务。证据见[作者示例对照](../../experiments/temporal_events/2026-12-01-author-examples.md)。本提案同时包含 STES，故保留整体提案，不将这一局部取舍冒充两条路线全部结项。
+
 ## 2026-12-01 会话收尾与阶段归属
 
 用户确认比赛录像收集属于第 0 阶段 `data_prep`；来源调查、首批下载与媒体核验统一见[录像收集记录](../../implemented/data_prep/2026-12-01-match-video-collection.md)。本提案继续只负责两个模型的研究问题。运行准备已收尾，STES 任务权重和 TeX 源码未取得，模型效果尚未验收；本提案不因代码可运行或素材已下载而变为已验证技术路线。

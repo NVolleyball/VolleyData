@@ -5,6 +5,10 @@ updated: 2026-12-01
 
 # 比赛时间结构与事件定位：候选项目调研
 
+## 2026-12-01 作者示例对照决定（优先于此前下一步）
+
+用户要求利用作者 GitHub 示例继续排查：先检验作者原始视频和固定视角示例，再区分复现/公开权重问题与转播域差异；若固定视角可靠而目标转播失效，可停止投入现成模型。对照已完成，支持适用域不匹配；按用户既定标准停止将当前 analytics checkpoint 作为一般转播候选，不再以大参数为由优先修权重。证据与限制见[作者示例对照](../notes/experiments/temporal_events/2026-12-01-author-examples.md)。
+
 ## 2026-12-01 转播状态实验决定（优先于此前下一步）
 
 用户要求优先推进 volleyball_analytics：高效跑通完整比赛，检验固定相机示例之外的转播适用性，并获取随时间变化的 game status。两场整场已运行并交付原始时间线，但发现当前公开权重异常、效果不合格，结果与证据见[转播实验](../notes/experiments/temporal_events/2026-12-01-broadcast-status.md)。STES 本轮不推进。
@@ -16,12 +20,14 @@ updated: 2026-12-01
 ## 当前状态
 
 - **目标**：研究 VNL-STES 与 volleyball_analytics 对事件定位、有效片段与回合切分的可复用能力。
-- **当前阶段**：analytics 流式批量入口及两场整场时间线已交付；转播盲审发现明显错误，分类头异常参数与作者公开 ZIP 一致，不能作为可靠 game status → [完整证据](../notes/experiments/temporal_events/2026-12-01-broadcast-status.md)。STES 仍无任务权重，TeX 未取得。
-- **运行中实验**：无；转播运行现场归档于 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_temporal_events_broadcast_status/`。
-- **待人类决策**：审阅上述目录 `review/index.html` 的原始时间线和错误样本；`approval.json` 为 pending，助手初筛不代替人类验收。
-- **下一步**：若继续追求可靠状态，先解决可信 checkpoint/分类头来源，再用冻结样本重评；不把异常权重的输出接入回合边界。未自动训练或修改权重，STES 追索仍按此前决定收束。
+- **当前阶段**：作者原始固定视角示例基本正常、目标转播明显失败；新旧预处理均复现该差异，支持域适用性问题，修正此前偏向权重异常的判断 → [作者示例对照](../notes/experiments/temporal_events/2026-12-01-author-examples.md)。STES 仍无任务权重，TeX 未取得。
+- **运行中实验**：无；两批现场均归档于 `/share/XiaoYiFei/volley_data/Archived/eval/`，详见各实验记录。
+- **待人类决策**：核阅 [作者示例与转播失败对照](http://127.0.0.1:18765/r/author-examples/review/index.html)，人工标签与取舍说明可远程保存；`approval.json` 为 pending，助手初筛不代替人类验收。
+- **下一步**：当前 analytics 现成模型不再作为目标转播路线推进；保留代码和证据。若仍研究其训练/适配，须作为新任务明确目标。STES 追索仍按此前决定收束。
 
 ## 推进脉络
+
+- [x] **2026-12-01：补齐作者示例对照**：原始 MP4、三段 README GIF、当前/历史预处理及六个既有转播失败窗全部完成；支持适用域不匹配，按用户标准停止投入当前现成模型。HTTP 审阅与远程保存已验证，待人类核阅 → [完整记录](../notes/experiments/temporal_events/2026-12-01-author-examples.md)。
 
 - [x] **2026-12-01：完整转播状态实验**：流式批处理、PTS、断点恢复及离线审阅完成；两场整场约 12×/15× 实时。当前权重分类头异常，原路径/FP32 均复现误判，待人类审阅 → [实验记录](../notes/experiments/temporal_events/2026-12-01-broadcast-status.md)。
 - [x] **2026-12-01：确定研究候选**：用户指定 VNL-STES 和 volleyball_analytics；已读取引用聊天并核对官方来源 → [调研提案与资料记录](../notes/proposed/temporal_events/2026-12-01-vnl-stes-volleyball-analytics.md)。

@@ -8,6 +8,10 @@ task: temporal-events-research.md
 
 # VNL-STES 与 volleyball_analytics 运行准备
 
+## 2026-12-01 作者示例对照后的最新边界
+
+后续同一 analytics 权重在作者固定视角示例基本正常，目标转播仍明显失败；大参数不能单独证明权重损坏。按用户标准停止推进当前现成模型在一般转播上的应用。此前准备过程保留，最新证据统一见[作者示例对照](../../experiments/temporal_events/2026-12-01-author-examples.md)。
+
 ## 2026-12-01 后续转播实验结论（优先于下文质量未知的状态）
 
 analytics 已完成两场整场转播推理，但当前公开权重分类头存在异常大参数，画面初筛明显误判；作者原路径、FP32 和 eager 也复现，文件 CRC 与作者 ZIP 一致。此前短片运行通过不代表该权重可用。原始时间线、权重检查和人类审阅统一见[转播实验记录](../../experiments/temporal_events/2026-12-01-broadcast-status.md)，本记录保留最初准备过程。
