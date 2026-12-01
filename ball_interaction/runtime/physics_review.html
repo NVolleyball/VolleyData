@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三维球路 · Oracle 与误差敏感性</title>
+<style>
+:root{font:16px/1.65 system-ui,sans-serif;color:#173237;background:#f2f5f2}*{box-sizing:border-box}body{max-width:1450px;margin:auto;padding:28px}h1{font-size:30px;margin:0}h2{font-size:20px;margin-top:0}.muted{color:#5d7375}.notice{border-left:4px solid #b67a33;background:#fff8e9;padding:12px 18px}section{background:white;border:1px solid #d5dfd9;padding:20px;border-radius:8px;margin:20px 0}.bar,.metrics{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:15px 0}.metrics>div{flex:1;min-width:170px;border:1px solid #d5dfd9;border-radius:5px;padding:12px}.metrics strong{display:block;font-size:23px}button,select,textarea,input{font:inherit}button,select,textarea{border:1px solid #aebfba;border-radius:5px;background:white;padding:7px;color:inherit}button{cursor:pointer}button.primary{background:#17665b;color:white}button:disabled{opacity:.5;cursor:default}select{max-width:100%}textarea{width:100%;min-height:80px}canvas{width:100%;height:auto;touch-action:none;border:1px solid #e0e5e0;background:#fcfdfb}input[type=range]{width:100%}#rotation{width:180px}#time-readout{font-variant-numeric:tabular-nums}a{color:#17665b}.legend span{display:inline-block;margin-right:18px}.truth{color:#187153}.pred{color:#c36e25}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px;text-align:left;border-bottom:1px solid #d5dfd9}.scroll{overflow:auto}#errors{color:#ac3527}#status{font-weight:600}.plot{width:100%;height:auto}.instructions{max-width:90ch}.rowbutton{text-align:left;font-size:13px}@media(max-width:700px){body{padding:12px}section{padding:12px}h1{font-size:25px}.metrics>div{min-width:130px}#variant{width:100%}}
+</style>
+<h1>三维球路 · Oracle 与误差敏感性</h1>
+<p class="muted">Volley3D 物理边界问题 · 重力与二次阻力 · 触球误差如何传播</p>
+<p class="notice"><b>全部为受控合成三维轨迹，未使用真实 VNL 三维真值。</b>高精度参考积分与求解器共享物理假设。这个实验检验算法和误差传播，不能证明 WASB、人体姿态或真实比赛球路已经准确。</p>
+<p id="overall"></p><p id="errors" role="alert"></p>
+<section>
+<h2>逐条轨迹对照</h2>
+<div class="bar"><label>场景 <select id="case"></select></label><label>帧率 <select id="fps"><option value="0">25 fps</option><option value="1">29.97 fps</option></select></label><label>实验 <select id="family"></select></label></div>
+<div class="bar"><select id="variant" aria-label="扰动条件"></select><button id="worst">查看本组最坏结果</button></div>
+<p id="condition"></p>
+<div class="metrics"><div>整段三维 RMSE<strong id="rmse"></strong></div><div>最大位置误差<strong id="maximum"></strong></div><div>拟合终点残差<strong id="residual"></strong></div><div>比较时间覆盖<strong id="coverage"></strong></div></div>
+<p class="muted">拟合终点残差只衡量是否接上“给定终点”；它可以极小，但给定端点本身可能错误，中间轨迹也可能相差数米。</p>
+<div class="bar"><label>视图 <select id="view"><option value="3d">三维正交视图</option><option value="xy">俯视 X–Y</option><option value="xz">侧视 X–Z</option><option value="yz">端视 Y–Z</option></select></label><label><input id="court" type="checkbox" checked>显示示意球场</label><label>旋转 <input id="rotation" type="range" min="-180" max="180" value="35"></label><span id="angle">35°</span></div>
+<p class="legend"><span class="truth">━━ 合成参考</span><span class="pred">━━ 边界求解结果</span><span>◇ 中间真实触球点</span></p>
+<canvas id="scene" width="1320" height="590" aria-label="合成参考与拟合轨迹，可拖动旋转"></canvas>
+<div class="bar"><button id="play" class="primary">播放</button><button id="pause">暂停</button><span id="time-readout"></span></div>
+<input id="time" type="range" min="0" step="0.001" value="0" aria-label="原始时间轴">
+<p id="point-error" class="muted"></p>
+<p id="detail-link"></p>
+</section>
+<section>
+<h2>全部条件汇总</h2>
+<p class="instructions">位置扰动为两个端点各自沿独立方向偏移指定距离；不是每个坐标轴的标准差。时间扰动保持端点空间坐标不变，在共同的原始时间区间计算误差，不做相位归一化。中位数、p90与最坏值均来自这批固定合成场景，不是现实比赛的概率保证。</p>
+<div class="bar"><label>筛选 <select id="summary-family"></select></label></div>
+<div class="scroll"><table><thead><tr><th>方法 / 条件</th><th>次数 / 数值收敛</th><th>RMSE 中位数</th><th>RMSE p90</th><th>最坏 RMSE</th><th>最小时间覆盖</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="muted">“数值收敛”不代表效果验收。失败结果和全部运行记录保留在结果 JSON 中。</p>
+<img class="plot" src="sensitivity.png" loading="lazy" alt="积分误差、位置误差、时间误差、漏触球误差四组科学图表">
+<p><a href="sensitivity.pdf">下载矢量图 PDF</a> · <a href="../results.json">唯一权威结果 JSON</a> · <a href="../plan.json">冻结协议与所有配置</a> · <a href="../validation.json">完整性验证</a></p>
+</section>
+<section><h2>如何解释这些结果</h2>
+<p>每帧1步是按论文给出的半隐式 Euler 步长实现；每帧4步、16步是本实验显式增加的数值精度对照。敏感性实验统一使用16步，尽量将积分误差与边界输入误差分开。</p>
+<p>漏触球实验同时展示“保留中间触球”与“把两段合成一段”。它回答分段信息是否关键；没有模拟真实触球接触持续时间、旋转、风或球网形变。</p>
+<p>本实验不读取飞行中的二维球点，因此不能据此判断 WASB 漏掉多少帧仍可用。它提供的是对接触时间、接触点位置及触球完整性的要求线索。</p>
+<p>两端同向时移衡量的是与原始视频时间轴的错位，轨迹形状本身可以仍然正确。位置与时间联合扰动的不同幅度使用不同随机样本，不能把各组结果的升降解释成单一位置误差的因果影响。</p>
+</section>
+<section><h2>人工审阅记录</h2>
+<p>以下判断仅针对实验设计、实现与展示；不会把合成实验批准解释成真实 VNL 算法质量通过。</p>
+<label>当前场景意见 <textarea id="case-notes" placeholder="记录当前场景、帧率及具体条件的意见"></textarea></label>
+<div class="bar"><label>整体决定 <select id="decision"><option value="pending">待审阅</option><option value="approved">认可本次实验交付</option><option value="needs_revision">需要补充或修改</option><option value="rejected">不接受本次实验</option></select></label></div>
+<textarea id="notes" aria-label="整体意见" placeholder="整体意见与下一步判断"></textarea>
+<div class="bar"><button id="save" class="primary" disabled>保存到远程</button><span id="status">正在加载审阅记录…</span></div>
+</section>
+<script src="review-client.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const families={baseline:'理想输入与积分对照',position:'两端位置误差',time:'触球时间误差',combined:'位置与时间同时偏差',common_position_bias:'两端共同位置偏移',contact:'漏掉一次触球'};
+const methods={vacuum_analytic:'无阻力解析解',euler_1:'半隐式 Euler · 每帧1步',euler_4:'半隐式 Euler · 每帧4步',euler_16:'半隐式 Euler · 每帧16步',correct_split:'保留中间触球',missed_contact:'漏掉中间触球'};
+const modes={end_only:'仅结束时刻',start_only:'仅开始时刻',common_shift:'两端同向时移',independent_endpoints:'两端独立位置误差',independent_endpoints_and_times:'两端位置与时间均偏移',x:'X 方向',y:'Y 方向',z:'Z 方向',none:''};
+let results,bundle,selected,approval,key,dirty=false,token=0,playing=false,lastTick=0;
+const cache=new Map();
+async function json(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error(`${url}: HTTP ${response.status}`);return response.json();}
+const cm=x=>`${(x*100).toFixed(2)} cm`;
+function description(r){if(r.family==='baseline'||r.family==='contact')return methods[r.method];if(r.family==='position'||r.family==='combined')return `${r.level*100}cm · ${r.family==='combined'?`起/终点时间 ${r.frame0}/${r.frame1} 帧 · `:''}样本 ${r.trial+1}`;if(r.family==='time')return `${modes[r.mode]} · ${r.signed_frames>0?'+':''}${r.signed_frames} 帧`;return `${modes[r.mode]} · ${r.dp0.find(v=>v!==0)>0?'+':'−'}${r.level*100}cm`;}
+function stash(){if(!approval||!key)return;approval.cases[key]=$('case-notes').value;approval.status=$('decision').value;approval.human_approved=approval.status==='approved';approval.notes=$('notes').value;}
+function modified(){dirty=true;$('status').textContent='有未保存修改';}
+function stop(){playing=false;}
+async function loadCase(){stash();stop();const generation=++token;key=`${$('case').value}_${$('fps').value}`;const fps=$('fps').value==='0'?25:30000/1001;const item=results.catalog.find(c=>c.id===$('case').value&&Math.abs(c.fps-fps)<.001);
+ try{if(!cache.has(item.file))cache.set(item.file,await json('../'+item.file));if(generation!==token)return;bundle=cache.get(item.file);$('case-notes').value=approval?.cases[key]||'';const old=$('family').value;$('family').replaceChildren();for(const name of [...new Set(bundle.runs.map(r=>r.family))]){const o=new Option(families[name],name);$('family').add(o);}if([...$('family').options].some(o=>o.value===old))$('family').value=old;listVariants();$('detail-link').innerHTML=`<a href="../${item.file}">本场景全部轨迹与参数</a>`;}catch(e){$('errors').textContent='加载场景失败：'+e.message;}}
+function listVariants(){stop();$('variant').replaceChildren();const rows=bundle.runs.filter(r=>r.family===$('family').value);for(const r of rows)$('variant').add(new Option(description(r),r.id));if($('family').value==='baseline')$('variant').value=rows.find(r=>r.method==='euler_16').id;choose();}
+function choose(){stop();selected=bundle.runs.find(r=>r.id===$('variant').value);const m=selected.metrics;$('rmse').textContent=cm(m.rmse_m);$('maximum').textContent=cm(m.max_error_m);$('residual').textContent=`${m.endpoint_residual_m.toExponential(2)} m`;$('coverage').textContent=`${(m.coverage_fraction*100).toFixed(1)}%`;
+ $('condition').textContent=`${bundle.case.label} · ${description(selected)} · 参考飞行 ${bundle.case.duration.toFixed(3)}s`+(selected.family==='time'||selected.family==='combined'?` · 起/终点时间偏移 ${(selected.start_offset_s*1000).toFixed(1)} / ${(selected.end_offset_s*1000).toFixed(1)}ms`:'')+(!m.accepted?' · 数值求解未通过，结果保留':'');$('time').max=bundle.case.duration;$('time').value=0;draw();}
+function at(curve,t){const ts=curve.time;if(t<ts[0]||t>ts[ts.length-1])return null;let i=1;while(i<ts.length-1&&ts[i]<t)i++;const ratio=(t-ts[i-1])/(ts[i]-ts[i-1]);return curve.xyz[i].map((x,j)=>curve.xyz[i-1][j]+ratio*(x-curve.xyz[i-1][j]));}
+function draw(){if(!selected)return;const canvas=$('scene'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);const yaw=Number($('rotation').value)*Math.PI/180,pitch=.52,view=$('view').value;$('angle').textContent=`${$('rotation').value}°`;
+ function raw(p){if(view==='xy')return[p[0],-p[1]];if(view==='xz')return[p[0],-p[2]];if(view==='yz')return[p[1],-p[2]];const x=p[0]-9,y=p[1]-4.5,z=p[2];return[Math.cos(yaw)*x-Math.sin(yaw)*y,Math.sin(pitch)*(Math.sin(yaw)*x+Math.cos(yaw)*y)-Math.cos(pitch)*z];}
+ const court=[[0,0,0],[18,0,0],[18,9,0],[0,9,0],[0,0,0]],net=[[9,0,0],[9,0,2.43],[9,9,2.43],[9,9,0]];
+ const all=[...bundle.truth.xyz,...selected.display.xyz,...($('court').checked?[...court,...net]:[])].map(raw);let minx=Math.min(...all.map(p=>p[0])),maxx=Math.max(...all.map(p=>p[0])),miny=Math.min(...all.map(p=>p[1])),maxy=Math.max(...all.map(p=>p[1]));const scale=Math.min((W-140)/Math.max(maxx-minx,1),(H-100)/Math.max(maxy-miny,1));
+ function project(p){const a=raw(p);return[(a[0]-(minx+maxx)/2)*scale+W/2,(a[1]-(miny+maxy)/2)*scale+H/2];}
+ function line(points,color,width=2,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;points.map(project).forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke();ctx.setLineDash([]);}
+ if($('court').checked){line(court,'#b9cbc2');line(net,'#a4b8b2',1,[7,5]);line([[9,0,0],[9,9,0]],'#c5d5cd');}
+ line(bundle.truth.xyz,'#187153',4);line(selected.display.xyz,'#c36e25',3);
+ function dot(p,color,r=6){if(!p)return;const q=project(p);ctx.beginPath();ctx.fillStyle=color;ctx.arc(q[0],q[1],r,0,Math.PI*2);ctx.fill();}
+ for(const p of [bundle.truth.xyz[0],bundle.truth.xyz.at(-1)])dot(p,'#187153',5);
+ for(const p of [selected.display.xyz[0],selected.display.xyz.at(-1)])dot(p,'#c36e25',5);
+ if(bundle.contact){const p=project(bundle.contact.xyz);ctx.strokeStyle='#5d5291';ctx.lineWidth=3;ctx.strokeRect(p[0]-7,p[1]-7,14,14);ctx.fillStyle='#5d5291';ctx.font='17px sans-serif';ctx.fillText('真实触球',p[0]+12,p[1]-12);}
+ const t=Number($('time').value),truth=at(bundle.truth,t),pred=at(selected.display,t);if(truth&&pred)line([truth,pred],'#ad3e37',1,[4,3]);dot(truth,'#187153',8);dot(pred,'#c36e25',6);$('time-readout').textContent=`原始时间 ${t.toFixed(3)} / ${bundle.case.duration.toFixed(3)}s`;$('point-error').textContent=truth&&pred?`当前时刻位置差 ${cm(Math.hypot(...truth.map((x,i)=>x-pred[i])))}（展示曲线插值；权威指标用201个采样点计算）`:'当前时刻不在两条轨迹共同时间区间内，不计算位置差。';
+ ctx.fillStyle='#536c6d';ctx.font='18px sans-serif';ctx.fillText(view==='3d'?'三维正交投影 · 拖动旋转':view==='xy'?'X–Y（米）':view==='xz'?'X–Z（米）':'Y–Z（米）',22,28);if($('court').checked)ctx.fillText('18×9m 示意球场；未进行触网/越界约束',22,H-20);
+}
+function summary(){const filter=$('summary-family').value;$('summary').replaceChildren();for(const g of results.summary.filter(g=>filter==='all'||g.family===filter)){const tr=document.createElement('tr');let label=g.family==='baseline'||g.family==='contact'?methods[g.method]:`${families[g.family]} · ${g.family==='time'?g.level+'帧':g.level*100+'cm'} · ${modes[g.mode]||''}`;tr.innerHTML=`<td>${label}</td><td>${g.count} / ${g.accepted}</td><td>${cm(g.median_rmse_m)}</td><td>${cm(g.p90_rmse_m)}</td><td>${cm(g.worst_rmse_m)}</td><td>${(g.min_coverage_fraction*100).toFixed(1)}%</td>`;$('summary').append(tr);}}
+function tick(now){if(playing&&selected){const delta=(now-lastTick)/1000*.5;const t=Number($('time').value)+delta;if(t>=bundle.case.duration){$('time').value=bundle.case.duration;stop();}else $('time').value=t;draw();}lastTick=now;requestAnimationFrame(tick);}requestAnimationFrame(tick);
+$('play').onclick=()=>{if(Number($('time').value)>=bundle.case.duration)$('time').value=0;playing=true;lastTick=performance.now();};$('pause').onclick=stop;$('time').oninput=()=>{stop();draw();};$('case').onchange=loadCase;$('fps').onchange=loadCase;$('family').onchange=listVariants;$('variant').onchange=choose;$('view').onchange=draw;$('court').onchange=draw;$('rotation').oninput=draw;
+$('worst').onclick=()=>{const rows=bundle.runs.filter(r=>r.family===$('family').value);$('variant').value=rows.reduce((a,b)=>a.metrics.rmse_m>b.metrics.rmse_m?a:b).id;choose();};$('summary-family').onchange=summary;
+let dragX=null;$('scene').onpointerdown=e=>{dragX=e.clientX;$('scene').setPointerCapture(e.pointerId);};$('scene').onpointermove=e=>{if(dragX!==null){$('rotation').value=Math.max(-180,Math.min(180,Number($('rotation').value)+(e.clientX-dragX)*.4));dragX=e.clientX;draw();}};$('scene').onpointerup=()=>dragX=null;$('scene').onpointercancel=()=>dragX=null;
+['case-notes','notes','decision'].forEach(id=>$(id).oninput=modified);window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+$('save').onclick=async()=>{stash();$('save').disabled=true;try{approval=await VolleyReview.save(approval);dirty=false;$('status').textContent='已保存到远程';}catch(e){$('status').textContent='保存失败，页面修改仍保留：'+e.message;}finally{$('save').disabled=false;}};
+(async()=>{try{results=await json('../results.json');$('overall').textContent=`${results.catalog.length/2} 个场景 × 2 种帧率 · ${results.total_runs} 次求解 · 数值未通过 ${results.failed_runs.length} 次 · 人工审阅未自动通过`;
+ const cases=new Map(results.catalog.map(c=>[c.id,c.label]));for(const [id,label] of cases)$('case').add(new Option(label,id));$('summary-family').add(new Option('全部实验','all'));for(const [id,label] of Object.entries(families))$('summary-family').add(new Option(label,id));summary();
+ try{approval=await VolleyReview.load();$('decision').value=approval.status;$('notes').value=approval.notes;$('save').disabled=false;$('status').textContent='已连接远程；决定等待人工填写';}catch(e){$('status').textContent='远程记录加载失败，保存已禁用：'+e.message;}await loadCase();
+ }catch(e){$('errors').textContent='报告加载失败：'+e.message;}})();
+</script></html>
