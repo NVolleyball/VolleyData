@@ -20,12 +20,14 @@
 - `runtime/overlay-lock.txt`：覆盖环境版本锁定；依赖本机指定基础 Python / PyTorch。
 - `runtime/check_backbones.py`：PVTv2 / TinyViT 随机权重前向检查。
 - `runtime/vnl_batch.py --experiment <实验目录> prepare|run|report`：依据 `plan.json` 选窗裁片、调用 Deep-EIoU 与 WASB 的现有入口并汇总；按顺序完成各阶段，完整处理输入帧，`vnl_review.html` 提供三路同步审阅与远程保存。
+- `runtime/court_jump.py --experiment <实验目录>`：消费既有 VNL 视频、MOT 轨迹及人工 `annotations.json`，输出随镜头变化的场地投影、Butterworth 平滑和跳跃物理诊断；输入设置见实验 `plan.json`，不会自动检测起落。`court_jump_review.html` 提供视频、俯视轨迹与跳跃曲线同步审阅。
 
 ## 当前已知限制与约束
 
 - 探索期可基于既有公开数据集或外部工作独立验证，具体技术路线待调研后确定。
 - 已完成 120 帧运行检查及 VNL 8 段 / 4,170 帧双模型诊断，质量审阅 pending；轨迹 ID 不代表实名身份。见 [VNL 实验记录](../.agents/notes/experiments/2026-12-01-vnl-dual-baseline.md)。
-- 未实现球场关键点头、相机标定、球队身份、跳跃修正或三维比赛状态重建。
+- 已完成两段 VNL 人工场地点＋地面光流标定、三次人工起落区间的物理修正诊断；仅离线使用，质量待审。没有空中三维真值；框底不等于脚踝，抛物线高度不等于实测质心高度。见 [场地与跳跃实验](../.agents/notes/experiments/game_state/2026-12-01-vnl-court-jump.md)。
+- 未实现自动球场关键点头、自动跳跃检测、球队/实名身份关联或完整三维比赛状态重建。
 - 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 
 ## 关联权威文档
