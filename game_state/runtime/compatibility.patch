@@ -1,57 +1,27 @@
 --- a/tracker/Deep_EIoU.py
 +++ b/tracker/Deep_EIoU.py
-@@ -14,7 +14,7 @@
-     def __init__(self, tlwh, score, feat=None, feat_history=30):
- 
-         # wait activate
+@@ -17 +17 @@
 -        self._tlwh = np.asarray(tlwh, dtype=np.float)
 +        self._tlwh = np.asarray(tlwh, dtype=np.float64)
-         self.kalman_filter = None
-         self.mean, self.covariance = None, None
-         self.is_activated = False
 --- a/tracker/matching.py
 +++ b/tracker/matching.py
-@@ -56,13 +56,13 @@
- 
-     :rtype ious np.ndarray
-     """
+@@ -59 +59 @@
 -    ious = np.zeros((len(atlbrs), len(btlbrs)), dtype=np.float)
 +    ious = np.zeros((len(atlbrs), len(btlbrs)), dtype=np.float64)
-     if ious.size == 0:
-         return ious
- 
-     ious = bbox_ious(
+@@ -64,2 +64,2 @@
 -        np.ascontiguousarray(atlbrs, dtype=np.float),
 -        np.ascontiguousarray(btlbrs, dtype=np.float)
 +        np.ascontiguousarray(atlbrs, dtype=np.float64),
 +        np.ascontiguousarray(btlbrs, dtype=np.float64)
-     )
- 
-     return ious
-@@ -87,7 +87,7 @@
- 
-     :rtype ious np.ndarray
-     """
+@@ -90 +90 @@
 -    eious = np.zeros((len(atlbrs), len(btlbrs)), dtype=np.float)
 +    eious = np.zeros((len(atlbrs), len(btlbrs)), dtype=np.float64)
-     if eious.size == 0:
-         return eious
- 
-@@ -95,8 +95,8 @@
-     btlbrs = np.array([expand(tlbr, e) for tlbr in btlbrs])
- 
-     eious = bbox_ious(
+@@ -98,2 +98,2 @@
 -        np.ascontiguousarray(atlbrs, dtype=np.float),
 -        np.ascontiguousarray(btlbrs, dtype=np.float)
 +        np.ascontiguousarray(atlbrs, dtype=np.float64),
 +        np.ascontiguousarray(btlbrs, dtype=np.float64)
-     )
- 
-     return eious
-@@ -205,11 +205,11 @@
-     :return: cost_matrix np.ndarray
-     """
- 
+@@ -208,5 +208,5 @@
 -    cost_matrix = np.zeros((len(tracks), len(detections)), dtype=np.float)
 -    if cost_matrix.size == 0:
 -        return cost_matrix
@@ -62,28 +32,13 @@
 +        return cost_matrix
 +    det_features = np.asarray([track.curr_feat for track in detections], dtype=np.float64)
 +    track_features = np.asarray([track.smooth_feat for track in tracks], dtype=np.float64)
-     cost_matrix = np.maximum(0.0, cdist(track_features, det_features, metric))  # / 2.0  # Nomalized features
-     return cost_matrix
- 
 --- a/reid/torchreid/metrics/rank.py
 +++ b/reid/torchreid/metrics/rank.py
-@@ -61,7 +61,7 @@
- 
-         cmc = 0.
-         for repeat_idx in range(num_repeats):
+@@ -64 +64 @@
 -            mask = np.zeros(len(raw_cmc), dtype=np.bool)
 +            mask = np.zeros(len(raw_cmc), dtype=np.bool_)
-             for _, idxs in g_pids_dict.items():
-                 # randomly sample one image for each gallery person
-                 rnd_idx = np.random.choice(idxs)
 --- a/reid/torchreid/utils/torchtools.py
 +++ b/reid/torchreid/utils/torchtools.py
-@@ -82,7 +82,7 @@
-         raise FileNotFoundError('File is not found at "{}"'.format(fpath))
-     map_location = None if torch.cuda.is_available() else 'cpu'
-     try:
+@@ -85 +85 @@
 -        checkpoint = torch.load(fpath, map_location=map_location)
 +        checkpoint = torch.load(fpath, map_location=map_location, weights_only=False)
-     except UnicodeDecodeError:
-         pickle.load = partial(pickle.load, encoding="latin1")
-         pickle.Unpickler = partial(pickle.Unpickler, encoding="latin1")

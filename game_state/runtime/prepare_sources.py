@@ -25,6 +25,6 @@ for rel in ['tracker/Deep_EIoU.py', 'tracker/matching.py', 'reid/torchreid/metri
                           'torch.load(fpath, map_location=map_location, weights_only=False)')
     p.write_text(after)
     changes.extend(difflib.unified_diff(before.splitlines(True), after.splitlines(True),
-                                       fromfile='a/' + rel, tofile='b/' + rel))
+                                       fromfile='a/' + rel, tofile='b/' + rel, n=0))
 (Path(__file__).parent / 'compatibility.patch').write_text(''.join(changes))
 print(target)
