@@ -9,11 +9,12 @@
 
 ## 当前唯一有效入口
 
-运行入口为 `bash temporal_events/runtime/run.sh <模式> ...`，在仓库根执行；模式为 `spot`、`analytics`、`analytics-stream`、`volleylitics`、`volleylitics-smoke`。参数与环境重建见 [runtime/README.md](runtime/README.md)。调研脉络见[任务记录](../.agents/tasks/temporal-events-research.md)。
+运行入口为 `bash temporal_events/runtime/run.sh <模式> ...`，在仓库根执行；模式为 `spot`、`analytics`、`analytics-stream`、`volleylitics`、`volleylitics-smoke`、`volleylitics-vnl`。参数与环境重建见 [runtime/README.md](runtime/README.md)。调研脉络见[任务记录](../.agents/tasks/temporal-events-research.md)。
 
 ## 关键目录与文件
 
 - `runtime/`：最小运行入口、依赖约束、固定版本源码准备及兼容补丁。
+- `runtime/volleylitics_vnl.py`：两场完整 VNL 的原版推理与阶段缓存；`volleylitics_vnl_report.py` 及 `volleylitics_vnl_review.{html,css,js}` 提供官方逐分起止对照、全量预测/不确定区间和远程审阅。
 - `runtime/volleylitics_smoke.py`：作者公开音频的 DSP / 真实哨声 CNN 检查；`volleylitics_report.py` 生成此批短片审阅页。原版管线由 `run.sh volleylitics` 启动，独立环境与源码由 `setup_volleylitics.sh` 准备。
 - `runtime/author_examples.py`：作者原视频与三段 GIF 的诊断准备、当前/历史预处理对照、转播错误复核及远程审阅；不是新的生产分类入口。
 - `runtime/stream_analytics.py`：整场流式批处理、实际 PTS、逐窗概率、CSV、同类连续段和断点恢复；`status_review.py` / `.html` 生成审阅页，按 [共用审阅入口](../review_tools/AGENTS.md) 提供 SSH HTTP 访问及远程审批保存（生成时复制 `review-client.js`）。
@@ -29,6 +30,7 @@
 - 区间切分与瞬间事件定位作为模块内部不同子问题保留，具体技术路线待调研后确定。
 - STES 已通过随机网络 CPU/GPU 前向与反向检查，尚无公开任务 checkpoint，当前搁置。
 - Volleylitics 已用三份作者真实权重跑通作者 match27 的三分钟回合检测与 7 个切片，**已通过人类基础试跑验收**，可继续推进至一般转播录像验证；保留 11 个不确定区间及音频反例，尚未做正式质量评测。详见[试跑记录](../.agents/notes/experiments/temporal_events/2026-12-01-volleylitics-smoke.md)。
+- Volleylitics 两场 VNL 整场测试已完成：269 个接受区间与 455 个不确定区间，包含片头/赛后误检及百秒合并，**尚待人类质量验收**；官方 323 小分与 21 个发球锚点只作审阅参照，不参与检测。见 [VNL 记录](../.agents/notes/experiments/temporal_events/2026-12-01-volleylitics-vnl.md)。
 - analytics 在作者固定视角示例上基本正常，但在一般变动视角 VNL 转播上严重失败（适用域不匹配），**已由人类确认正式放弃**，不再投入。详见[作者示例对照](../.agents/notes/experiments/temporal_events/2026-12-01-author-examples.md)。
 
 ## 关联权威文档

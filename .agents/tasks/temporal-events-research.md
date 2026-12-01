@@ -1,9 +1,13 @@
 ---
-status: active
+status: needs_human
 updated: 2026-12-01
 ---
 
 # 比赛时间结构与事件定位：候选项目调研
+
+## 2026-12-01 VNL 整场验证决定（最新，优先于下文）
+
+用户要求在已标注的 VNL 长录像上测试 Volleylitics，并在展示中附上官方逐分起止供参考。复用已验收对齐的 16121 / 18949 两场，整场使用原版默认检测逻辑；官方映射只用于审阅，不参与推理。运行配置与语义边界冻结于 `experiments/20261201_temporal_events_volleylitics_vnl/plan.json`。采用 5 fps 批处理、阶段缓存和原片 HTTP 跳转，避免数百回合重复转码。
 
 ## 2026-12-01 人类验收与路线收束决议（最新，优先于下文）
 
@@ -31,12 +35,14 @@ updated: 2026-12-01
 ## 当前状态
 
 - **目标**：研究候选项目对比赛事件定位、有效片段与回合切分的可复用能力；当前聚焦 `Volleylitics`。
-- **当前阶段**：`Volleylitics` 作者三分钟示例已通过人类验收 → [试跑记录](../notes/experiments/temporal_events/2026-12-01-volleylitics-smoke.md)。`volleyball_analytics` 已正式放弃；`VNL-STES` 因无公开权重维持搁置。
-- **运行中实验**：无；已完成现场均归档于 `/share/XiaoYiFei/volley_data/Archived/eval/`，详见各实验记录。
-- **待人类决策**：无阻塞项。
-- **下一步**：推进 `Volleylitics` 在一般比赛转播录像上的测试与评估（可复用 `data_prep` 已验收的两场 VNL 官方数据对齐结果作为参照/GT 基准）。
+- **当前阶段**：`Volleylitics` 两场 VNL 整场推理与官方逐分对照已交付，存在片头/赛后误检与长区间合并，待人类质量审阅 → [VNL 实验记录](../notes/experiments/temporal_events/2026-12-01-volleylitics-vnl.md)。作者示例已验收；analytics 已放弃，STES 搁置。
+- **运行中实验**：无；VNL 完整结果归档于 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_temporal_events_volleylitics_vnl/`，HTTP 报告保留。
+- **待人类决策**：审阅 [VNL 整场与官方对照](http://127.0.0.1:18765/r/volleylitics-vnl/review/index.html)，确认当前质量及是否值得改进；页面可保存整体/逐条意见。
+- **下一步**：根据两场 VNL 的人工审阅决定继续修正或收束；正式评分前需冻结哨声/发球/记分语义与匹配协议，不用输出数比值充当准确率。
 
 ## 推进脉络
+
+- [x] **2026-12-01：VNL 整场与官方逐分对照**：两场约 4 小时 11 分钟原片使用两卡并行约 7.8 分钟完成，保留 269 个接受与 455 个不确定区间；323 个官方小分及 21 个视觉发球锚点并排展示，末段播放和远程保存验证通过，待人类质量验收 → [实验记录](../notes/experiments/temporal_events/2026-12-01-volleylitics-vnl.md)。
 
 - [x] **2026-12-01：人类验收与路线收束**：确认放弃 `volleyball_analytics`；验收通过 `Volleylitics` 作者示例并决定继续推进。
 

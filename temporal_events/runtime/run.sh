@@ -2,9 +2,9 @@
 set -euo pipefail
 runtime_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$runtime_dir/../.." && pwd)"
-project="${1:?用法：run.sh spot|analytics|analytics-stream|volleylitics|volleylitics-smoke [参数]}"
+project="${1:?用法：run.sh spot|analytics|analytics-stream|volleylitics|volleylitics-smoke|volleylitics-vnl [参数]}"
 shift
-case "$project" in spot|analytics|analytics-stream|volleylitics|volleylitics-smoke) ;; *) echo '未知项目入口' >&2; exit 2 ;; esac
+case "$project" in spot|analytics|analytics-stream|volleylitics|volleylitics-smoke|volleylitics-vnl) ;; *) echo '未知项目入口' >&2; exit 2 ;; esac
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 export WANDB_MODE=disabled
 export HF_HUB_OFFLINE=1
@@ -20,6 +20,9 @@ if [[ "$project" == volleylitics* ]]; then
     mkdir -p "$TMPDIR"
     python_bin="$repo_root/external-data/temporal_events/envs/volleylitics/bin/python"
     export PATH="$(dirname -- "$python_bin"):$PATH"
+    if [[ "$project" == volleylitics-vnl ]]; then
+        exec "$python_bin" "$runtime_dir/volleylitics_vnl.py" "$@"
+    fi
     if [[ "$project" == volleylitics-smoke ]]; then
         exec "$python_bin" "$runtime_dir/volleylitics_smoke.py" "$@"
     fi

@@ -55,6 +55,26 @@ bash temporal_events/runtime/run.sh volleylitics \
 
 `python3 temporal_events/runtime/volleylitics_report.py --experiment <目录>` 仅用于本批 `match27-smoke` 的冻结结构：需要 `audio-results.json`、`author-reference.json`、`input.mp4` 链接及完整管线输出；报告按共用审阅入口注册，人工结论存入 `review/approval.json`。不是通用评测器。
 
+### VNL 整场验证与官方逐分对照
+
+```bash
+CUDA_VISIBLE_DEVICES=0 bash temporal_events/runtime/run.sh volleylitics-vnl \
+  --experiment experiments/20261201_temporal_events_volleylitics_vnl --match 16121
+CUDA_VISIBLE_DEVICES=1 bash temporal_events/runtime/run.sh volleylitics-vnl \
+  --experiment experiments/20261201_temporal_events_volleylitics_vnl --match 18949
+external-data/temporal_events/envs/volleylitics/bin/python \
+  temporal_events/runtime/volleylitics_vnl_report.py \
+  --experiment experiments/20261201_temporal_events_volleylitics_vnl
+```
+
+先冻结 `plan.json`（两场路径、时长、首局网高近似、上游 commit、共享模型路径、批量与审阅语义），再执行；本批配置随实验归档，不硬编码在生产入口。检测调用上游原函数，5 fps 顺序解码、ResNet 批量 128、球检测批量 32；原阈值与合并逻辑不变，不向推理传入官方数据，不按官方分局截取。仅调用回合检测，不执行切片转码或落点热图。
+
+输出每场 `whistles.json`、完整 `timeline.npz`、`rallies.json`、`hitl.json`、`summary.json`；相同命令复用完成阶段，配置变更拒绝续跑。视觉扫描中断需重跑该视觉阶段，不能宣称逐批断点恢复。整场帧数按实际视频流时长核验；每 5 分钟记录资源与阶段，日志保存上游进度。全场音频 DSP 沿用上游整段 STFT，内存需求显著高于视频批处理。
+
+报告为该批冻结结构服务，不是统一评测器；复制已验收的官方映射到实验 `reference/`，显示 Rally 起止、Action 发球映射、21 个视觉发球锚点及全量预测。时间重叠仅作浏览关联，不当作正确率。页面仅展示 1 fps 概率曲线，原始 5 fps 概率完整保留。使用原片相对链接与 HTTP Range，不重复转码。
+
+`test_volleylitics_vnl_review.cjs <Playwright模块> <Chrome路径> <隔离报告URL> <证据目录>` 检查两场末段播放、全部列表、锚点筛选、条目草稿、远程保存刷新和窄屏布局，强制 URL 为 `volleylitics-vnl-test`。正式报告注册为 `volleylitics-vnl`，审批留 `pending` 等待用户审阅。
+
 ### 原有 spot / analytics 环境
 
 - 两个独立虚拟环境：`external-data/temporal_events/envs/spot`、`external-data/temporal_events/envs/analytics`。
