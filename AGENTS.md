@@ -19,6 +19,7 @@
 |---|---|---|
 | `AGENTS.md` | 全局宪法：项目地图、核心原则、硬性工作规范与关键文档入口 | 跟踪 |
 | `<module>/AGENTS.md` | 各模块**现态快照**（≤80 行）：职责、唯一当前入口、用法与边界 | 跟踪 |
+| `review_tools/` | 项目共用 HTML 审阅服务（SSH 访问、多媒体与远程保存），不属于六个研究方向 | 跟踪 |
 | `.agents/tasks/` | **任务脉络层**：根目录仅放当前活跃任务（目录本身即看板），结项移入 `_archived/` | 跟踪 |
 | `.agents/notes/` | **原子知识与证据层**：`proposed/`、`implemented/`、`rejected/`、`experiments/` 与模板 | 跟踪 |
 | `.claude/` | Claude Code 项目配置（`settings.local.json` 为个人配置，不跟踪） | 跟踪（除 `settings.local.json`） |
@@ -55,6 +56,7 @@
    - 严格区分**“运行/交付完成”**与**“质量验收通过”**，不得以退出码 0 宣称效果合格。
    - 失败现场与坏样本原样保留，禁止静默删除、挑好结果或用中间检查点冒充完整交付。
    - 凡需人类主观/视觉评估的批次，主动生成离线可交互 `index.html` 或分页对照 PDF（置于 `experiments/<id>/review/`），并将人类审阅决定落盘为 `approval.json` 等结构化文件。
+   - **HTML 交付必须适配本机 App 经 SSH 连接远程工作区的实际模式**：按 [review_tools/AGENTS.md](review_tools/AGENTS.md) 注册报告并交付 HTTP 入口；媒体用相对链接按需加载，人工决定保存回远程。单个远程 HTML 文件链接、浏览器本地文件选择或本地下载，不算完成远程审阅交付。须区分服务端已验证与用户本机已验收。
    - 人类中途改变范围或纠偏时，在对应文档**顶部追加**最新决议与日期（声明优先于下文原设计），不静默改写历史推理。
 7. **统一评测单一入口（SSOT）**：所有正式对比与消融数值必须遵循统一评测协议（机器可读参数 JSON + 唯一权威结果页）。同一协议、同一测试集下同一方法只允许有一组权威分数；禁止混拼历史版本口径；修改评测参数必须升级协议版本号并重评。
 8. **共享高成本资产复用**：高成本数据集、标注、预处理或外部 API 产物统一存放在 `/share/XiaoYiFei/volley_data/shared_assets/`，并在其 `README.md` 登记资产与来源的对应关系，强制复用、避免重复计算或重复付费。
@@ -93,6 +95,10 @@
 - [ball_interaction/AGENTS.md](ball_interaction/AGENTS.md)：球轨迹重建与人球交互
 - [pose_motion/AGENTS.md](pose_motion/AGENTS.md)：人体姿态与运动恢复
 - [action_analysis/AGENTS.md](action_analysis/AGENTS.md)：技术动作对齐与比较
+
+### 共用工具入口
+
+- [review_tools/AGENTS.md](review_tools/AGENTS.md)：面向 SSH 工作模式的 HTML、多媒体与人工审阅保存。
 
 ## 当前明确的非目标
 

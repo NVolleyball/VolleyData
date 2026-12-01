@@ -19,7 +19,7 @@ bash temporal_events/runtime/run.sh analytics-stream \
 - 每批落盘，`progress.json` 记录进度，每 5 分钟写 `resources.jsonl`；同一命令加 `--resume` 续跑，自动截去最后未写完整的 JSON 行，拒绝配置不一致。全窗已存但汇总未写时可恢复导出，不补造历史耗时。
 - `summary.json` 区分运行完成与 `quality_approved: false`；耗时和速度以本次实际新处理部分为准。保持同一权重目录内容不变再续跑。
 - 两场同时各用一张 RTX A6000，实测约 12× / 15× 实时，峰值进程内存约 1.52 GiB，模型峰值分配显存约 0.46 GiB；GPU 速度不代表整个流程速度，当前主要耗时是解码。
-- `status_review.py prepare|build --experiment <目录>` 提供本次固定样本及离线时间线审阅；`prepare` 使用本次两场/时点清单，必须在看预测前运行且勿覆盖已标样本。`build` 读取该实验 `plan.json`、`samples.json`、两场完整输出；人工决定由页面导出 `approval.json` 后放回审阅目录。
+- `status_review.py prepare|build --experiment <目录>` 提供本次固定样本及时间线审阅；`prepare` 使用本次两场/时点清单，必须在看预测前运行且勿覆盖已标样本。`build` 读取该实验 `plan.json`、`samples.json`、两场完整输出并复制共用 `review-client.js`。按 [共用审阅工具](../../review_tools/AGENTS.md) 注册报告后，通过 SSH HTTP 入口播放与跳转，人工决定直接保存到远程 `review/approval.json`；本地导出仅作为备用。
 - `diagnose_analytics.py --experiment <目录>` 检查原作者路径、FP16/FP32 与 SDPA/eager；不修补、不重映射权重。`test_stream_analytics.py` 验证尾窗、时间连续、解码失败和恢复规则。
 
 ## 环境与源码

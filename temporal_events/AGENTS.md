@@ -14,7 +14,7 @@
 ## 关键目录与文件
 
 - `runtime/`：最小运行入口、依赖约束、固定版本源码准备及兼容补丁。
-- `runtime/stream_analytics.py`：整场流式批处理、实际 PTS、逐窗概率、CSV、同类连续段和断点恢复；`status_review.py` / `.html` 为离线审阅入口。
+- `runtime/stream_analytics.py`：整场流式批处理、实际 PTS、逐窗概率、CSV、同类连续段和断点恢复；`status_review.py` / `.html` 生成审阅页，按 [共用审阅入口](../review_tools/AGENTS.md) 提供 SSH HTTP 访问及远程审批保存（生成时复制 `review-client.js`）。
 - `runtime/_upstream/`：可重建的第三方运行副本（忽略，不入库）。
 - 隔离环境：`external-data/temporal_events/envs/{spot,analytics}/`，只读继承本机 `hair-gs` 的基础 Python/PyTorch 库。
 - 第三方代码与论文资料：`external-data/temporal_events/`（不入库；来源、版本与获取状态见下方调研记录）。

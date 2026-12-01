@@ -2,6 +2,7 @@
 import argparse
 import bisect
 import json
+import shutil
 from pathlib import Path
 
 import cv2
@@ -106,6 +107,7 @@ def build(root):
         dump(approval,dict(status='pending',quality_approved=False,decision=None,
                            note='助手初筛不代表人类验收；页面导出的文件需放回本目录。'))
     data=dict(plan=plan,samples=samples,series=series,summaries=summaries,results=results)
+    shutil.copyfile(Path(__file__).resolve().parents[2] / 'review_tools/client.js', root/'review/review-client.js')
     template=Path(__file__).with_name('status_review.html').read_text()
     (root/'review/index.html').write_text(template.replace('__DATA__',json.dumps(data,ensure_ascii=False).replace('</','<\\/')))
     print(json.dumps({k:v for k,v in results.items() if k!='samples'},ensure_ascii=False,indent=2))

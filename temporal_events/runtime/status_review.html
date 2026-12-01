@@ -8,18 +8,21 @@
 <h1>VNL 转播 · 比赛状态时间线</h1>
 <p class="muted">作者 VideoMAE 权重 · 30 帧窗口均匀取 16 帧 · 原始三类概率 · 无平滑</p>
 <div class="notice">本批已发现明显误判：作者公开权重的分类头含 4 个 −7165.625 的异常大参数，当前状态结果不适合直接使用。模型也没有回放类别。此页保留原始输出与助手盲审初筛，等待人类复核；连续同类段不是回合边界。<a href="../diagnostics.json">数值排查</a> · <a href="../archive-integrity.json">来源 ZIP 一致性</a></div>
-<div class="bar"><label>比赛 <select id="match"><option value="women">2023 女排 VNL · 美国—日本</option><option value="men">2024 男排 VNL · 日本—加拿大</option></select></label><label>视频无法加载时选择同一原文件 <input type="file" id="file" accept="video/*"></label></div>
+<div class="bar"><label>比赛 <select id="match"><option value="women">2023 女排 VNL · 美国—日本</option><option value="men">2024 男排 VNL · 日本—加拿大</option></select></label><label id="local-file">视频无法加载时选择同一原文件 <input type="file" id="file" accept="video/*"></label></div>
 <div class="layout"><div class="panel"><video id="video" controls preload="metadata"></video><div class="bar"><button id="back">−10 秒</button><button id="forward">+10 秒</button><span id="time">00:00</span><span id="state">—</span></div><div id="probabilities" class="muted"></div></div><div class="panel"><h2>运行与抽查</h2><div id="summary"></div><p class="muted">抽查样本在看预测前固定。助手依据四张抽帧判断；边界混合或无法区分回放的窗口标为不确定，不当作人工真值。</p><div id="metrics"></div><p>完整输出：<a id="csv">逐窗 CSV</a> · <a id="segments">连续同类段 JSON</a> · <a href="../results.json">诊断结果</a> · <a href="../protocol.json">抽样口径</a></p></div></div>
 <div class="panel"><h2>全场时间线 <small class="muted">点击跳转</small></h2><div class="legend"><span><i class="dot" style="background:var(--no)"></i>NO_PLAY</span><span><i class="dot" style="background:var(--play)"></i>PLAY</span><span><i class="dot" style="background:var(--service)"></i>SERVICE</span></div><canvas id="timeline"></canvas><div class="bar"><h2>当前位置附近的三类概率</h2><label>显示范围 <select id="range"><option value="60">60 秒</option><option value="120" selected>120 秒</option><option value="300">300 秒</option></select></label></div><canvas id="zoom" class="zoom"></canvas></div>
-<div class="panel"><h2>人类审阅记录</h2><p class="muted">逐样本修正会保存在浏览器；请导出 approval.json 并放回本目录，才成为项目持久记录。未操作的样本保持未复核。</p><div class="review-form"><label>批次决定 <select id="decision"><option value="pending">待定</option><option value="needs_work">需要改进</option><option value="rejected">当前效果不接受</option><option value="approved">认可当前用途与限制</option></select></label><button id="download">导出 approval.json</button></div><textarea id="note" placeholder="用途、可接受误差、主要问题与改进要求"></textarea></div>
+<div class="panel"><h2>人类审阅记录</h2><p id="save-help" class="muted">离线模式：请导出 approval.json 并放回报告目录。通过项目审阅服务打开时，可直接保存到远程。</p><p id="save-status" role="status" aria-live="polite">尚未连接远程保存</p><div class="review-form"><label>批次决定 <select id="decision"><option value="pending">待定</option><option value="needs_work">需要改进</option><option value="rejected">当前效果不接受</option><option value="approved">认可当前用途与限制</option></select></label><button id="remote-save" hidden disabled>保存到远程</button><button id="download">导出本地副本</button></div><textarea id="note" placeholder="用途、可接受误差、主要问题与改进要求"></textarea></div>
 <div class="bar"><h2>固定抽查样本</h2><select id="filter"><option value="all">所有样本</option><option value="errors">与助手初筛不一致</option><option value="uncertain">助手不确定</option><option value="PLAY">预测 PLAY</option><option value="SERVICE">预测 SERVICE</option><option value="NO_PLAY">预测 NO_PLAY</option></select><span id="count" class="muted"></span></div><div id="samples" class="samples"></div>
 </main>
+<script src="review-client.js"></script>
 <script>
 const DATA=__DATA__;
 const $=id=>document.getElementById(id), video=$('video'), colors={NO_PLAY:'#7088ac',PLAY:'#59d298',SERVICE:'#efbf61'};
-const storageKey='volley-broadcast-status-diagnostic-v1';let edits={},rangeStart=0,rangeEnd=120,blobURL=null;
-try{edits=JSON.parse(localStorage.getItem(storageKey)||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(edits))}catch(e){}};
+const remote=window.VolleyReview?.enabled;
+const storageKey='volley-review:'+location.pathname;let edits={},rangeStart=0,rangeEnd=120,blobURL=null,dirty=false,editVersion=0;
+if(!remote){try{edits=JSON.parse(localStorage.getItem(storageKey)||'{}')}catch(e){}}
+const save=()=>{dirty=true;editVersion++;$('save-status').textContent='有未保存的修改';if(!remote){try{localStorage.setItem(storageKey,JSON.stringify(edits))}catch(e){}}};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 function clock(s){s=Math.max(0,s||0);return [Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(x=>String(x).padStart(2,'0')).join(':')}
 function currentRows(){return DATA.series[$('match').value]}
 function rowAt(t){let rows=currentRows(),lo=0,hi=rows.length;while(lo<hi){let mid=(lo+hi)>>1;if(rows[mid].end_seconds<=t)lo=mid+1;else hi=mid}return rows[Math.min(lo,rows.length-1)]}
@@ -33,6 +36,30 @@ function renderSamples(){let filter=$('filter').value,samples=DATA.samples.filte
 function changeMatch(){let name=$('match').value;video.src=`${name}.mp4`;$('csv').href=`../${name}/status.csv`;$('segments').href=`../${name}/segments.json`;let s=DATA.summaries[name],m=DATA.results.per_match[name];$('summary').textContent=s.elapsed_seconds_this_run==null?`已恢复 ${s.windows} 个窗口的完整时间轴；中断前的耗时未记录。`:`处理视频 ${clock(s.processed_video_seconds_this_run)}，用时 ${s.elapsed_seconds_this_run.toFixed(1)} 秒，${s.realtime_factor_this_run.toFixed(1)} 倍实时。窗口 ${s.windows} 个；峰值进程内存 ${(s.peak_rss_mib/1024).toFixed(2)} GiB，模型分配显存 ${(s.peak_cuda_allocated_mib/1024).toFixed(2)} GiB。`;$('metrics').textContent=m?`助手初筛明确的 ${m.scored} 个窗口中，模型与其一致 ${m.consistent} 个。该数字不是经人工确认的准确率。`:'尚无初筛标签。';renderSamples();draw()}
 $('match').onchange=changeMatch;$('filter').onchange=renderSamples;$('range').onchange=draw;video.ontimeupdate=draw;video.onloadedmetadata=draw;window.onresize=draw;$('back').onclick=()=>seek(video.currentTime-10);$('forward').onclick=()=>seek(video.currentTime+10);
 $('timeline').onclick=e=>seek(e.offsetX/$('timeline').clientWidth*currentRows().at(-1).end_seconds);$('zoom').onclick=e=>seek(rangeStart+e.offsetX/$('zoom').clientWidth*(rangeEnd-rangeStart));$('file').onchange=()=>{if(blobURL)URL.revokeObjectURL(blobURL);if($('file').files[0]){blobURL=URL.createObjectURL($('file').files[0]);video.src=blobURL}};
-$('download').onclick=()=>{let result={protocol:DATA.results.protocol,status:$('decision').value,quality_approved:$('decision').value==='approved',note:$('note').value,reviewed_at:new Date().toISOString(),human_labels:edits,unreviewed_sample_ids:DATA.samples.filter(s=>!edits[s.id]?.label).map(s=>s.id)};let url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='approval.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
-changeMatch();
+function approvalDocument(){return {protocol:DATA.results.protocol,status:$('decision').value,quality_approved:$('decision').value==='approved',note:$('note').value,reviewed_at:new Date().toISOString(),human_labels:edits,unreviewed_sample_ids:DATA.samples.filter(s=>!edits[s.id]?.label).map(s=>s.id)}}
+$('download').onclick=()=>{let result=approvalDocument();let url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='approval.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
+$('decision').onchange=save;$('note').oninput=save;
+video.onerror=()=>{$('probabilities').textContent='视频加载失败：请确认 SSH 隧道和远程服务仍在运行；可先查看下方样本图。'};
+async function connectReview(){
+ if(!remote){changeMatch();return}
+ $('local-file').hidden=true;$('remote-save').hidden=false;
+ $('save-help').textContent='修改后点击“保存到远程”，记录会写回本报告 review/approval.json。未操作的样本保持未复核。';
+ $('save-status').textContent='正在读取远程记录…';
+ $('decision').disabled=true;$('note').disabled=true;$('download').disabled=true;
+ try{
+  const document=await VolleyReview.load();
+  edits=document?.human_labels||{};
+  $('decision').value=document?.status||'pending';$('note').value=document?.note||'';
+  $('save-status').textContent='已连接远程；已读取保存记录';$('remote-save').disabled=false;
+ }catch(e){$('save-status').textContent='远程读取失败：'+e.message+'。刷新后重试；本页仍可导出本地副本。'}
+ $('decision').disabled=false;$('note').disabled=false;$('download').disabled=false;
+ changeMatch();
+}
+$('remote-save').onclick=async()=>{
+ const version=editVersion;$('remote-save').disabled=true;$('save-status').textContent='正在保存…';
+ try{await VolleyReview.save(approvalDocument());dirty=editVersion!==version;$('save-status').textContent=dirty?'此前修改已保存；还有新的修改未保存':'已保存到远程 · '+new Date().toLocaleTimeString()}
+ catch(e){$('save-status').textContent='保存失败：'+e.message+'。当前修改仍留在页面，可导出本地副本。'}
+ finally{$('remote-save').disabled=false}
+};
+connectReview();
 </script></html>
