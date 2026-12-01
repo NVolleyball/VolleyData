@@ -8,14 +8,18 @@ task: volley3d-resource-research.md
 
 # Volley3D：方法依赖、数据来源与本地资源
 
+## 2026-12-01 最新授权（优先于下文原资料准备范围）
+
+用户要求检查并恢复后台下载、完成后更新记录，并配置已下载仓库环境、尝试跑通。本轮新增运行准备与短片推理验证；运行成功与质量验收继续分开记录。下载状态以共享资产台账与 JSON 为准；运行适配与结果另记对应模块的实施记录。
+
 ## 当前结论与交付边界
 
 用户于 2026-12-01 指定研究 *Volley3D: Unified 3D Full-Sequence Reconstruction from Monocular Broadcasts*，服务 `game_state` 与 `ball_interaction`。已读取来源聊天 [梳理排球项目功能需求](thread://01a22d21-a9dd-75c0-b19a-e1417c02ae9b?hostId=local)，并以论文原始 TeX、正文/补充材料及官方仓库重新核验。本文为资料盘点与下载记录，**不是已复现方案，也未确定模块最终技术路线**。
 
 - **已完成**：Volley3D v1 原始 TeX、PDF 和文本；直接上游及重点对照仓库；Perez 球位置标注；球员追踪扩展标注；公开性、数据谱系及复现缺口梳理。
-- **进行中**：VolliQ 完整数据及部分公开模型权重下载。运行态以共享资产目录中的状态 JSON 为准，不能以文件存在或 curl 退出码代替完整性检查。
-- **外部阻碍**：Volleyball 完整包官方 Drive 返回下载配额超限；Volley3D / PoseConvSpot 核心代码与新增标注尚未发布；SportsJumpMotion、SportsMOT 完整数据及 SMPL / BEDLAM 有申请或注册流程。
-- 没有安装模型环境、训练、推理或执行作者代码；论文分数均非 VolleyData 实测。这里没有正式实验，不创建实验结果页或视觉验收记录。
+- **进行中**：VolliQ 与 Volleyball 完整数据下载；4 个公开权重已全部下载完成。运行态以共享资产目录中的状态 JSON 为准，不能以文件存在或 curl 退出码代替完整性检查。
+- **外部阻碍**：Volleyball 原配额限制本轮重试已恢复，现已继续下载；Volley3D / PoseConvSpot 核心代码与新增标注尚未发布；SportsJumpMotion、SportsMOT 完整数据及 SMPL / BEDLAM 有申请或注册流程。
+- 本轮已配置环境，Deep-EIoU 与 WASB 完成真实权重短片推理；TrackNetV3 / InpaintNet、PVTv2、TinyViT 通过随机权重结构检查。具体适配、产物和质量边界见 [运行记录](2026-12-01-volley3d-runtime.md)。论文分数仍非 VolleyData 实测，未开展正式精度对比。
 
 ## 1. 论文与源码
 
@@ -93,7 +97,7 @@ WHAM 子模块还包括 DPVO、Pangolin 及其依赖，已按父仓库提交递�
 
 | 数据 / 衍生物 | 论文实际使用方式 | 本次获取与限制 |
 |---|---|---|
-| [Volleyball Dataset，Ibrahim 等 / mostafa-saad](https://github.com/mostafa-saad/deep-activity-rec) | 转播图像基础数据；按比赛划分；球场标定及球路训练底座 | 官方说明仓库已克隆；原始 Drive 完整包 **62,023,292,223 字节**，当前返回 Quota exceeded；失败 HTML 保留，未当作 ZIP |
+| [Volleyball Dataset，Ibrahim 等 / mostafa-saad](https://github.com/mostafa-saad/deep-activity-rec) | 转播图像基础数据；按比赛划分；球场标定及球路训练底座 | 官方说明仓库已克隆；原始 Drive 完整包 **62,023,292,223 字节**，本轮重试恢复正常 Range 响应，8 线程续传中；此前 Quota exceeded HTML 保留 |
 | [Perez 球位置标注](https://drive.google.com/file/d/1urZpZiiepC85JD1u3VeURgUpztRgI0yl/view) | TrackNetV3 / InpaintNet 的排球训练与评测标签 | **已下载并解压**；原始包 1,656,122 字节；README 明确 4,830 段 × 41 帧；每行为 `x y`，`0 0` 表示不可见。部分遮挡位置由上下帧估计，因此标签不全是逐帧直接可见的观测 |
 | [球员追踪扩展标注](https://drive.google.com/file/d/1Ng_NfJpOREolyzVCQ8Sz-GAQne_rA8bv/view) | 原始 Volleyball 官方入口提供的额外可复用球员轨迹；不是 Volley3D 自制真值 | 已下载并检查压缩包；用于 `game_state` 候选资产，不擅自声称论文直接用此扩展 |
 | [SportsMOT](https://github.com/MCG-NJU/SportsMOT) | YOLOX / Deep-EIoU 预训练数据，另外取部分排球回合扩展球路训练 | 官方仓库及评测/转换代码已下载；完整图像不在仓库。README 要求在 Codalab 注册并参与后获取全量链接；本次未创建账户/参加竞赛 |
@@ -112,7 +116,7 @@ WHAM 子模块还包括 DPVO、Pangolin 及其依赖，已按父仓库提交递�
 - 第三方精确提交与子模块：`external-data/volley3d/repositories.json`；下表为入库的关键版本快照。
 - 附加论文已保存 WHAM、SportsMOT、Perez/GIRN、MonoTrack、WASB、Jump-Aware、Deep-EIoU、TT3D、Grad ball3d 的 PDF/文本；获取结果见 `papers/related/manifest.json`、`additional-papers.json`。TrackNetV3、PoseConvSpot 的 ACM PDF 及 Maglo 的 MDPI PDF 返回 403；Maglo 的 PMC PDF 地址另返回 HTML，亦未冒充 PDF；不能标为已下载，PoseConvSpot 仅补充 PDF 随展示仓库取得。
 - 数据/权重唯一存放处：`/share/XiaoYiFei/volley_data/shared_assets/volley3d/`；根 `shared_assets/README.md` 登记来源，详细资产状态见该目录 `README.md` 和各 `*.status.json` / `*.download.json`。
-- 大包下载写 `.part`；后台监测每 300 秒更新状态。完成后核对 ZIP 中央目录与可得的官方字节数，再去掉 `.part`。没有通过模型效果验收。
+- 大包下载写 `.part`；现采用并发分段续传，每 15 秒保存有效区间和状态；旧五分钟监测进程已停用。完成后核对 ZIP 中央目录与可得的官方字节数，再去掉 `.part`。没有通过模型效果验收。
 - WHAM 目前仅获取公开预训练 checkpoint，不获取注册的 SMPL 人体模型；当前下载脚本中的 `wham_vit_bedlam_w_3dpw` 含 3DPW 训练标记，论文没有给出完整文件名，需在复现时确认这是否是作者具体使用版本。
 
 | 仓库 | 固定提交 |
@@ -144,4 +148,4 @@ WHAM 子模块还包括 DPVO、Pangolin 及其依赖，已按父仓库提交递�
 6. “无需显式 3D 相机标定”针对球路求解器；全局尺度、平面单应性和世界坐标手部来源仍不可缺。接触点偏差会传播给整个飞行段；触网、遮挡、近同时多次触球和旋转球是需要保留的失败边界。
 7. 主文损失称 Soft-Gamma，补充称 Soft-Focal；网络“17 帧感受野”与列出的多层膨胀卷积配置还需实现级核对。原始源码保留不改，避免无声修订论文。
 
-以上是后续实验建议，尚未执行。正式实验开始前另建冻结配置与唯一评测结果页，遵循根 AGENTS 的协议、失败样本及审阅要求。
+第一项的工程运行检查已执行，详见运行记录；其余为后续建议。正式实验开始前另建冻结配置与唯一评测结果页，遵循根 AGENTS 的协议、失败样本及审阅要求。

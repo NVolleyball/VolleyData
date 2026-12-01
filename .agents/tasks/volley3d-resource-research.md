@@ -1,19 +1,23 @@
 ---
-status: active
+status: needs_human
 updated: 2026-12-01
 ---
 
 # Volley3D 跨模块资料与资源准备
 
+## 2026-12-01 最新决定
+
+本轮继续恢复下载，并配置仓库环境、执行短片推理/基础运行验证；新授权优先于前次纯资料准备范围。
+
 ## 当前状态
 
 - **目标**：下载 Volley3D 论文 TeX，梳理并获取 game_state / ball_interaction 可复用的方法、代码、数据及权重。
-- **当前阶段**：论文原始 TeX/PDF 与方法、数据谱系盘点已完成；16 个仓库已检出，含 TT3D，WHAM 子模块齐全；Perez 球标注、球员追踪扩展、OSNet 与 WASB 排球权重已获取。详见 [资源记录](../notes/implemented/2026-12-01-volley3d-resources.md)。
-- **运行中实验**：无。后台下载：VolliQ 完整数据、Deep-EIoU 的 YOLOX 检测权重、WHAM BEDLAM 权重；这是资料准备，不是效果实验。
-- **运行态入口**：`/share/XiaoYiFei/volley_data/shared_assets/volley3d/README.md`；数据状态在 `datasets/*.status.json`，权重状态在 `models/*.download.json`。下载中保留 `.part`；每五分钟数据监测进程记录进度。源码固定版本见 `external-data/volley3d/repositories.json`。
-- **外部阻碍**：Volleyball 完整包触发 Drive 配额；Volley3D 与 PoseConvSpot 的算法代码、作者新增标注尚未发布；SportsJumpMotion 需邮件申请，SportsMOT 完整数据需按作者要求登录申请；SMPL/BEDLAM 注册资产未获取。
-- **待人类决策**：无阻塞当前公开资源下载的事项；如果需要申请数据访问或联系作者，应由用户另行授权，当前没有对外发送消息。
-- **下一步**：核对后台下载终态、大小与 ZIP 目录，失败项续传；更新资源记录与台账，全部公开下载完成/受阻项核定后再归档本任务。此任务未授权启动模型实验。
+- **当前阶段**：资料盘点完成，4 个权重全部下载；环境及短片推理已交付。Deep-EIoU 120 帧 / 1,427 条追踪，WASB 120 帧 / 3 帧有球候选，质量未验收；四个结构检查通过 → [运行记录](../notes/implemented/2026-12-01-volley3d-runtime.md)。
+- **后台运行**：VolliQ（12 线程）和 Volleyball（8 线程）完整包下载；后者 Drive 配额本轮已恢复。两个包完成后自动更新共享状态 JSON 与下载报告；当前不标为完成。
+- **运行态入口**：`/share/XiaoYiFei/volley_data/shared_assets/volley3d/README.md`；进度以 `datasets/*.status.json` 和 `*.ranges.json` 为准，不能看稀疏 `.part` 文件逻辑大小。代码入口与详细限制见运行记录。
+- **外部阻碍**：Volley3D / PoseConvSpot 核心代码、新增标注未公开；SportsJumpMotion、SportsMOT、SMPL 等申请/注册资产未获取；受限论文重试响应保留。
+- **待人类验收**：两个 `experiments/20261201_{game_state,ball_interaction}_runtime_smoke/review/index.html`；对应 `approval.json` 均为 pending。`needs_human` 指质量审阅，不阻塞后台下载。
+- **下一步**：读取自动终态报告完成大包收尾与数据结构核对；人工审阅短片并选择后续带真值验证，未完成项不归档。资源谱系见 [资源记录](../notes/implemented/2026-12-01-volley3d-resources.md)。
 
 ## 推进脉络
 
@@ -21,4 +25,6 @@ updated: 2026-12-01
 - [x] **2026-12-01：原始论文资料**：下载并解包 arXiv v1 TeX，保存官方 PDF 和检索文本 → [资源记录](../notes/implemented/2026-12-01-volley3d-resources.md)。
 - [x] **2026-12-01：方法与数据谱系**：区分实际部件、比较方法、间接训练来源和作者未公开新增标注；记录三维物理消融不等于端到端广播精度 → 同上。
 - [x] **2026-12-01：可复用资产**：上游仓库/子模块固定版本，公开球/球员标注及两个权重完成；共享台账登记 → 同上。
-- [ ] **大文件下载收尾**：VolliQ、两个大权重仍需跟进；Volleyball 完整包被外部配额阻挡，现场原样保留 → 同上。
+- [x] **2026-12-01：权重与恢复下载**：WHAM / YOLOX 均完成；Volleyball 配额恢复，两个大数据包并发续传；断点测试通过。
+- [x] **2026-12-01：环境与运行交付**：固定覆盖环境、源码兼容补丁、两条真实推理与四个结构检查、离线审阅页面 → [运行记录](../notes/implemented/2026-12-01-volley3d-runtime.md)。
+- [ ] **大包与质量收尾**：等待后台下载终态；短片人工质量审阅 pending。

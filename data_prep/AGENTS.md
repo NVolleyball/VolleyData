@@ -9,15 +9,21 @@
 
 ## 当前唯一有效入口
 
-当前处于待调研状态，尚未建立代码入口与测试；启动开发后在此登记唯一有效入口。
+当前入口为 `runtime/fetch_volley3d.py`：VolliQ 默认公开数据包的并发续传，支持 `--directory <共享目录> --workers 12`；其他公开 ZIP 可传 `--name / --url / --expected-bytes`。
 
 ## 关键目录与文件
 
-- 暂无代码文件；共享高成本外部资产统一登记于 `/share/XiaoYiFei/volley_data/shared_assets/`。
+- `runtime/fetch_volley3d.py`：按有效区间记录进度，完成后检查总大小及 ZIP 中央目录并自动更新状态。
+- `runtime/extract_volliq_prefix.py`：从连续 ZIP 前缀提取 M1/AN01 样本，验证条目 CRC；不能将样本当作完整包。
+- `runtime/test_fetch_volley3d.py`：本机 Range 服务验证连续/稀疏断点恢复、拒绝错误响应。
+- 共享高成本外部资产统一登记于 `/share/XiaoYiFei/volley_data/shared_assets/`。
 
 ## 当前已知限制与约束
 
 - 探索期不强制为下游各模块锁定统一的数据格式，优先围绕实际调研与原型需求整理可用素材。
+- `.part` 可能是稀疏文件，进度只看对应 `.status.json` / `.ranges.json`；同一包不能同时启动两个下载器。
+- 当前 VolliQ 与 Volleyball 全量包仍在后台下载；样本原生帧率未核定，不能用于物理速度评价。
+- 下载与样本来源：[资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)；实现验证：[运行记录](../.agents/notes/implemented/2026-12-01-volley3d-runtime.md)。
 
 ## 关联权威文档
 

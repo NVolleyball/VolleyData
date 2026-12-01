@@ -9,15 +9,23 @@
 
 ## 当前唯一有效入口
 
-当前处于资料调研阶段，尚未建立模型运行入口与测试。当前调研入口为 [Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
+当前入口为 `runtime/run.py`：Deep-EIoU / YOLOX / OSNet 短片球员追踪。先用 `runtime/setup_env.sh` 配置覆盖环境，`runtime/prepare_sources.py` 建立固定源码的兼容副本；解释器为 `external-data/volley3d/envs/core/bin/python`。
+
+运行参数：`--video <视频> --output experiments/<运行目录>/deep-eiou`；完整命令与证据见 [运行记录](../.agents/notes/implemented/2026-12-01-volley3d-runtime.md)。
 
 ## 关键目录与文件
 
-- 暂无代码文件。
+- `runtime/run.py`：真实 SportsMOT 检测 / ReID 权重、MOT 轨迹、结果 JSON 与叠加视频。
+- `runtime/prepare_sources.py`、`compatibility.patch`：保留原始第三方仓库，兼容副本不入库。
+- `runtime/overlay-lock.txt`：覆盖环境版本锁定；依赖本机指定基础 Python / PyTorch。
+- `runtime/check_backbones.py`：PVTv2 / TinyViT 随机权重前向检查。
 
 ## 当前已知限制与约束
 
 - 探索期可基于既有公开数据集或外部工作独立验证，具体技术路线待调研后确定。
+- 已完成真实排球 120 帧运行检查，质量审阅 pending；轨迹 ID 不代表实名身份。
+- 未实现球场关键点头、相机标定、球队身份、跳跃修正或三维比赛状态重建。
+- 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 
 ## 关联权威文档
 

@@ -9,15 +9,20 @@
 
 ## 当前唯一有效入口
 
-当前处于资料调研阶段，尚未建立模型运行入口与测试。当前调研入口为 [Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
+当前入口为 `runtime/run.py`：使用 WASB 官方排球权重进行短片球检测。运行环境复用 `../game_state/runtime/setup_env.sh` 建立的 `external-data/volley3d/envs/core/bin/python`；参数为 `--video <视频> --output experiments/<运行目录>/wasb`。
 
 ## 关键目录与文件
 
-- 暂无代码文件。
+- `runtime/run.py`：输出逐帧 CSV、所有候选点、结果 JSON 与叠加视频。
+- `runtime/check_tracknet.py`：TrackNetV3 / InpaintNet 随机权重前向、反向检查，参数 `--output experiments/<运行目录>/tracknet`。
+- [运行记录与复现命令](../.agents/notes/implemented/2026-12-01-volley3d-runtime.md)。
 
 ## 当前已知限制与约束
 
 - 二维追踪、三维轨迹恢复与人球交互理解作为模块内部不同子问题保留，具体技术路线待调研后确定。
+- WASB 已处理真实排球 120 帧，仅 3 帧有候选；运行通过不代表质量合格，人工审阅 pending。
+- 未取得 Volley3D 重训的 TrackNetV3 排球权重；随机权重检查不表示球检测能力。未实现触球归属或三维球路。
+- 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 
 ## 关联权威文档
 
