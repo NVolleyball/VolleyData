@@ -24,10 +24,12 @@ updated: 2026-12-01
 - **后台运行**：VolliQ（12 线程）和 Volleyball（8 线程）完整包下载；后者 Drive 配额本轮已恢复。两个包完成后自动更新共享状态 JSON 与下载报告；当前不标为完成。
 - **运行态入口**：`/share/XiaoYiFei/volley_data/shared_assets/volley3d/README.md`；进度以 `datasets/*.status.json` 和 `*.ranges.json` 为准，不能看稀疏 `.part` 文件逻辑大小。代码入口与详细限制见运行记录。
 - **外部阻碍**：Volley3D / PoseConvSpot 核心代码、新增标注未公开；SportsJumpMotion、SportsMOT 申请资产未获取；SMPL 三种模型均已补齐，不再列为文件缺失阻碍；受限论文重试响应保留。
-- **待人类验收**：两个 `experiments/20261201_{game_state,ball_interaction}_runtime_smoke/review/index.html`；对应 `approval.json` 均为 pending。`needs_human` 指质量审阅，不阻塞后台下载。
+- **待人类验收**：已接入 SSH 多媒体服务的 [Deep-EIoU](http://127.0.0.1:18765/r/deep-eiou-smoke/review/index.html) / [WASB](http://127.0.0.1:18765/r/wasb-smoke/review/index.html)；视频播放、逐帧对照和远程保存已在隔离副本验证，对应 `approval.json` 均为 pending。隧道用法见 [审阅入口](../../review_tools/README.md)。`needs_human` 指客户端体验及质量审阅，不阻塞后台下载。
 - **下一步**：读取自动终态报告完成大包收尾与数据结构核对；人工审阅短片并选择后续带真值验证，未完成项不归档。资源谱系见 [资源记录](../notes/implemented/2026-12-01-volley3d-resources.md)。
 
 ## 推进脉络
+
+- [x] **2026-12-01：已有冒烟结果接入 SSH 多媒体框架**：两页注册到现有服务，修复 WASB 原片链接，接入远程审批并完成浏览器验证；质量仍待人工决定 → [运行记录顶部更新](../notes/implemented/2026-12-01-volley3d-runtime.md)。
 
 - [x] **2026-12-01：范围确定**：用户指定 Volley3D；已读取引用聊天、模块快照和论文正文/补充材料。
 - [x] **2026-12-01：原始论文资料**：下载并解包 arXiv v1 TeX，保存官方 PDF 和检索文本 → [资源记录](../notes/implemented/2026-12-01-volley3d-resources.md)。

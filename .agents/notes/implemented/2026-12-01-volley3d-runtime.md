@@ -8,6 +8,16 @@ task: volley3d-resource-research.md
 
 # Volley3D 上游组件环境与首次运行
 
+## 2026-12-01 审阅入口更新（优先于下文原离线交付描述）
+
+用户要求将已有两批冒烟结果接入当前 SSH 多媒体框架。已复用现有审阅服务，注册 [Deep-EIoU 球员追踪](http://127.0.0.1:18765/r/deep-eiou-smoke/review/index.html) 与 [WASB 排球检测](http://127.0.0.1:18765/r/wasb-smoke/review/index.html)；本机 SSH 隧道操作以 [review_tools/README.md](../../../review_tools/README.md) 为准。
+
+- 两页复制 `review-client.js` 与 `video-review.js`，支持原片/叠加视频同步播放、0–119 帧定位与前后逐帧、远程审批加载/保存、未保存提醒和失败时导出备份。审批保持各自原路径 `review/approval.json`，本轮结束均为 `pending`。
+- WASB 原页跨报告相对媒体路径已改为 `../input.mp4`，报告根目录显式链接同一份 game_state 输入。未重跑推理、改动预测或将质量状态标为通过。
+- 真实服务下，两页 HTML、两份脚本及审批读取通过，四个视频地址均通过 1024 字节 HTTP Range（206）。复用 Chrome 对隔离副本验证两路实际播放、定位第 80 帧及前后逐帧、审批保存后刷新恢复、旧页面保存冲突拒绝并保留输入；两页脚本错误均为 0。
+- 证据在 `experiments/20261201_review_tools_ssh/volley3d-smoke-validation/`（`browser-results.json`、两张截图、浏览器与服务日志）。初次 Chrome 因临时 socket 路径超长未启动，改用 `/data1/XiaoYiFei/myTmp/volley-smoke-review/` 后通过；该失败不涉及模型推理。
+- **服务端与远程浏览器验证完成；用户本机 SSH 隧道和视觉质量仍待验收。** 直接点击远程 HTML 文件不再作为交付入口。
+
 ## 已实现的范围
 
 用户追加授权配置环境并尝试跑通后，优先落地与 `game_state` / `ball_interaction` 直接相关的二维组件。完成两条真实权重推理链路及四个模型结构检查；这是一份工程实施记录，**不是 Volley3D 全流水线复现，也不是正式精度评测**。论文、固定源码提交与资源谱系仍以 [资源记录](2026-12-01-volley3d-resources.md) 为唯一来源。

@@ -18,6 +18,8 @@ ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCo
 
 当前报告为 `broadcast-status`，审批写回原报告的 `review/approval.json`。自动测试在隔离副本上进行，不为用户写入认可决定。
 
+Volley3D 冒烟报告也已注册：[Deep-EIoU 球员追踪](http://127.0.0.1:18765/r/deep-eiou-smoke/review/index.html)、[WASB 排球检测](http://127.0.0.1:18765/r/wasb-smoke/review/index.html)。使用同一 SSH 隧道，人工决定分别写回各报告的 `review/approval.json`。
+
 ## Agent 每次交付的工作
 
 1. 在自己的 `experiments/<id>/review/` 生成 HTML；资源采用相对路径，媒体可链接共享资产。
@@ -52,6 +54,14 @@ await VolleyReview.save(readForm());
 // 成功后显示“已保存到远程”；异常时保留表单并显示错误。
 ```
 
+## 双视频短片控制器
+
+现有短片页可复制 `video-review.js` 到 `review/`，在 `review-client.js` 后加载。页面提供以下元素 ID：视频 `src/out`、按钮 `play/previous/next`、帧滑条 `seek`（`max` 为末帧，`data-fps` 为播放帧率）、帧号 `frame`、媒体提示 `media-status`；审批表单 `decision`（pending/approved/rejected）、`reason`、`remote-save/export`，提示 `approval-state/save-status`。表单初始禁用，加载远程记录后启用。
+
+控制器保留已有审批字段，显式更新 `status/quality_approved/reviewer/reviewed_at/note`；只有人工选择 approved 并保存才记录质量通过。失败保留输入、版本冲突不覆盖、未保存离开提醒，导出仅作备份。各模块仍自行决定报告内容、输入来源及帧率限制；不要把播放帧率当作原生采样率。
+
+跨报告复用输入时，在自己的报告根目录显式建立媒体符号链接，页面用 `../input.mp4` 等相对 URL；不要使用跨出 `/r/<id>/` 挂载范围的相对地址。
+
 ## 启动与维护
 
 远程仓库根目录执行；需要保持运行时可由 agent 使用 nohup 或独立进程启动，日志与 PID 写到自己的运行目录：
@@ -76,3 +86,5 @@ python3 review_tools/test_serve.py
 测试覆盖视频前段/后缀/跳转 Range、HEAD、无效范围、图片/页面路由、多报告动态注册、审批保存重读、版本冲突与跨源写入拒绝。临时测试数据位于自己的 `experiments/20261201_review_tools_ssh/tests/`。
 
 `test_browser.cjs` 可复用已有 Playwright 与支持 H.264 的 Chrome，对**隔离报告副本**检查两场视频播放与跳转、所有样本图片、保存后刷新恢复。参数依次为 Playwright 模块路径、Chrome 路径、测试报告 URL、输出目录；不为生产报告写测试审批。
+
+`test_video_review.cjs` 对包含 `deep-eiou-smoke/wasb-smoke` 的隔离注册表检查双视频播放、逐帧定位、审批保存重读与版本冲突保留输入；参数依次为 Playwright 模块路径、Chrome 路径、隔离服务 URL、证据目录。Chrome 临时文件用 `/data1/XiaoYiFei/myTmp/` 下短路径，避免 Unix socket 路径超长。
