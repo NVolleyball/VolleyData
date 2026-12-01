@@ -16,8 +16,8 @@
 - `runtime/fetch_volley3d.py`：按有效区间记录进度，完成后检查总大小及 ZIP 中央目录并自动更新状态。
 - `runtime/extract_volliq_prefix.py`：从连续 ZIP 前缀提取 M1/AN01 样本，验证条目 CRC；不能将样本当作完整包。
 - `runtime/test_fetch_volley3d.py`：本机 Range 服务验证连续/稀疏断点恢复、拒绝错误响应。
-- `runtime/fetch_bilibili.py`：免登录直连下载指定分 P，固定普通 1080p H.264+AAC；断点续传、媒体参数与头中尾解码检查，生成状态、来源和本地浏览页。
-- B 站入口依赖已准备的 `yt-dlp 2026.11.23` 与系统 `ffmpeg/ffprobe`；既有完整 MP4 会复用并重新核验。
+- `runtime/fetch_bilibili.py`：免登录直连下载指定分 P，默认普通 1080p H.264+AAC；支持断点续传、`ffprobe` 记录媒体参数，并生成状态、来源与本地浏览页。
+- B 站入口依赖已准备的 `yt-dlp 2026.11.23` 与系统 `ffmpeg/ffprobe`；已有 `match.mp4` 会直接跳过下载并刷新参数记录。
 - `runtime/byebyeace_batch_20261201.json`：五场约两小时比赛的冻结清单；第 0 阶段来源调查、共享素材与验证状态见[录像记录](../.agents/notes/implemented/data_prep/2026-12-01-match-video-collection.md)。
 - 共享高成本外部资产统一登记于 `/share/XiaoYiFei/volley_data/shared_assets/`。
 
