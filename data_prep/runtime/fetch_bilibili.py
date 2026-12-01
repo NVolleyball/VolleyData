@@ -33,6 +33,8 @@ def main():
     ap.add_argument('--manifest', type=Path, required=True)
     ap.add_argument('--directory', type=Path, required=True)
     ap.add_argument('--workers', type=int, default=3)
+    ap.add_argument('--min-duration', type=int, default=1800,
+                    help='最小时长阈值（秒），低于该值停止下载以过滤短附片；设为 0 关闭')
     args = ap.parse_args()
     plan = json.loads(args.manifest.read_text())
     root = args.directory.resolve()
@@ -90,6 +92,11 @@ def main():
                 }
                 with YoutubeDL(options) as ydl:
                     info = ydl.extract_info(source, download=False)
+                    duration = info.get('duration') or 0
+                    if args.min_duration > 0 and duration < args.min_duration:
+                        raise ValueError(
+                            f'分P时长仅 {duration} 秒，低于最小时长阈值 {args.min_duration} 秒'
+                        )
                     save(directory / 'source.json', {
                         'source': source, 'title': info.get('title'),
                         'uploader': info.get('uploader'), 'uploader_id': info.get('uploader_id'),
