@@ -12,6 +12,10 @@ task: volley3d-resource-research.md
 
 用户要求检查并恢复后台下载、完成后更新记录，并配置已下载仓库环境、尝试跑通。本轮新增运行准备与短片推理验证；运行成功与质量验收继续分开记录。下载状态以共享资产台账与 JSON 为准；运行适配与结果另记对应模块的实施记录。
 
+## 2026-12-01 SMPL 下载补充
+
+已从 HMR2 作者公开托管获取 WHAM 所需的原版 neutral 与 NumPy 版，同时补齐 WHAM 官方身体辅助包；两版关键参数完全一致，身体模型前向通过。male/female 托管文件与 neutral 内容标识相同，未作为真实不同性别模型使用。渠道、许可与实测边界以 [SMPL 资产记录](pose_motion/2026-12-01-smpl-assets.md) 为准，优先于下文初次资料准备时“SMPL 未获取”的历史描述。
+
 ## 当前结论与交付边界
 
 用户于 2026-12-01 指定研究 *Volley3D: Unified 3D Full-Sequence Reconstruction from Monocular Broadcasts*，服务 `game_state` 与 `ball_interaction`。已读取来源聊天 [梳理排球项目功能需求](thread://01a22d21-a9dd-75c0-b19a-e1417c02ae9b?hostId=local)，并以论文原始 TeX、正文/补充材料及官方仓库重新核验。本文为资料盘点与下载记录，**不是已复现方案，也未确定模块最终技术路线**。

@@ -24,6 +24,7 @@ class RangeResumeTest(unittest.TestCase):
         with zipfile.ZipFile(stream, 'w') as archive:
             archive.writestr('example.txt', bytes(range(256)) * 128)
         payload = stream.getvalue()
+        zip_payload = payload
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
@@ -42,8 +43,9 @@ class RangeResumeTest(unittest.TestCase):
         url = f'http://127.0.0.1:{server.server_port}/test.zip'
         OUTPUT.mkdir(parents=True, exist_ok=True)
         try:
-            for sparse in (False, True):
-                with self.subTest(sparse=sparse), TemporaryDirectory(dir=OUTPUT) as folder:
+            for sparse, file_format in [(False, 'zip'), (True, 'zip'), (True, 'raw')]:
+                payload = zip_payload if file_format == 'zip' else b'non-zip-model-bytes\n' * 2048
+                with self.subTest(sparse=sparse, format=file_format), TemporaryDirectory(dir=OUTPUT) as folder:
                     root = Path(folder)
                     partial = root / 'volliq.zip.part'
                     partial.write_bytes(payload[:500])
@@ -56,12 +58,15 @@ class RangeResumeTest(unittest.TestCase):
                             'url': url, 'total_bytes': len(payload), 'prefix_bytes': 500,
                             'ranges': [[500, 1500, 0], [1500, 2500, 1000], [2500, len(payload), 0]]})
                     with patch.dict(os.environ, {'NO_PROXY': '127.0.0.1', 'no_proxy': '127.0.0.1'}), patch.object(fetch, 'URL', url), patch.object(fetch, 'SIZE', len(payload)), \
-                            patch.object(sys, 'argv', ['fetch', '--directory', folder, '--workers', '3']):
+                            patch.object(sys, 'argv', ['fetch', '--directory', folder, '--workers', '3', '--format', file_format]):
                         fetch.main()
                     self.assertEqual((root / 'volliq.zip').read_bytes(), payload)
                     status = json.loads((root / 'volliq.zip.status.json').read_text())
                     self.assertEqual(status['bytes_received'], len(payload))
-                    self.assertEqual(status['zip_entries'], 1)
+                    if file_format == 'zip':
+                        self.assertEqual(status['zip_entries'], 1)
+                    else:
+                        self.assertEqual(status['status'], 'downloaded_size_checked')
         finally:
             server.shutdown()
             server.server_close()

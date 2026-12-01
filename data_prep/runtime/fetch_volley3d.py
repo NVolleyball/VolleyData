@@ -27,9 +27,11 @@ def main():
     ap.add_argument('--name', default='volliq.zip')
     ap.add_argument('--url', default=URL)
     ap.add_argument('--expected-bytes', type=int, default=SIZE)
+    ap.add_argument('--format', choices=['zip', 'raw'], default='zip')
+    ap.add_argument('--chunk-mib', type=int, default=64)
     args = ap.parse_args()
     url, size = args.url, args.expected_bytes
-    if Path(args.name).name != args.name or args.workers < 1 or size < 1:
+    if Path(args.name).name != args.name or args.workers < 1 or size < 1 or args.chunk_mib < 1:
         ap.error('文件名必须为单个名称，大小与并发数必须为正数')
     root = args.directory
     root.mkdir(parents=True, exist_ok=True)
@@ -38,9 +40,12 @@ def main():
     journal = root / (Path(args.name).stem + '.ranges.json')
     status_path = root / (args.name + '.status.json')
     if final.exists():
-        with zipfile.ZipFile(final) as z:
-            assert final.stat().st_size == size
-            print('复用已完成 ZIP：', len(z.infolist()), '个条目')
+        assert final.stat().st_size == size
+        if args.format == 'zip':
+            with zipfile.ZipFile(final) as z:
+                print('复用已完成 ZIP：', len(z.infolist()), '个条目')
+        else:
+            print('复用已完成文件：', final)
         return
     if journal.exists():
         state = json.loads(journal.read_text())
@@ -50,7 +55,7 @@ def main():
     else:
         prefix = part.stat().st_size if part.exists() else 0
         assert 0 <= prefix <= size
-        chunk = 64 * 1024 * 1024
+        chunk = args.chunk_mib * 1024 * 1024
         state = {'url': url, 'total_bytes': size, 'prefix_bytes': prefix,
                  'ranges': [[start, min(start + chunk, size), 0]
                             for start in range(prefix, size, chunk)]}
@@ -91,7 +96,7 @@ def main():
                 f'# {args.name} 下载运行记录\n\n'
                 f'- 状态：`{status}`\n- 有效数据：{received:,} / {size:,} 字节（{info["percent"]}%）\n'
                 f'- 当前会话平均速度：{info["bytes_per_second"]:,} 字节/秒\n'
-                f'- 尚未完成时不得将 `.part` 作为完整 ZIP；断点状态在 `{journal.name}`。\n')
+                f'- 尚未完成时不得将 `.part` 作为完整文件；断点状态在 `{journal.name}`。\n')
             last_saved = now
 
     def transfer(segment):
@@ -141,13 +146,18 @@ def main():
         assert state['prefix_bytes'] + sum(r[2] for r in state['ranges']) == size
         os.ftruncate(fd, size)
         os.fsync(fd)
-        with zipfile.ZipFile(part) as z:
-            entries = len(z.infolist())
-        record(force=True, status='downloaded_archive_directory_checked')
+        entries = None
+        if args.format == 'zip':
+            with zipfile.ZipFile(part) as z:
+                entries = len(z.infolist())
+        record(force=True, status='downloaded_archive_directory_checked' if args.format == 'zip' else 'downloaded_size_checked')
         part.replace(final)
         info = json.loads(status_path.read_text())
-        info.update(path=str(final), zip_entries=entries,
-                    verification='有效区间覆盖、官方总字节数、ZIP 中央目录；未逐文件解压验收')
+        info.update(path=str(final), format=args.format,
+                    verification='有效区间覆盖与来源总字节数' +
+                    ('、ZIP 中央目录；未逐文件解压验收' if args.format == 'zip' else '；文件内容需单独验证'))
+        if entries is not None:
+            info['zip_entries'] = entries
         save(status_path, info)
         print('完成：', final, entries, flush=True)
     except Exception as exc:

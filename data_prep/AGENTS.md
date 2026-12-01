@@ -9,7 +9,7 @@
 
 ## 当前唯一有效入口
 
-公开 ZIP 使用 `runtime/fetch_volley3d.py`：支持 `--directory <共享目录> --workers 12`，其他公开 ZIP 可传 `--name / --url / --expected-bytes`。B 站比赛使用 `runtime/fetch_bilibili.py --manifest <清单JSON> --directory <共享目录> --workers 3`，由 `external-data/data_prep/video-tools/bin/python` 执行。
+公开文件使用 `runtime/fetch_volley3d.py`：支持 `--directory <共享目录> --workers 12`，其他公开文件可传 `--name / --url / --expected-bytes`，非 ZIP 用 `--format raw`，分段大小可用 `--chunk-mib` 调整。B 站比赛使用 `runtime/fetch_bilibili.py --manifest <清单JSON> --directory <共享目录> --workers 3`，由 `external-data/data_prep/video-tools/bin/python` 执行。
 
 ## 关键目录与文件
 

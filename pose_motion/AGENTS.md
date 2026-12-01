@@ -9,15 +9,22 @@
 
 ## 当前唯一有效入口
 
-当前处于待调研状态，尚未建立代码入口与测试；启动开发后在此登记唯一有效入口。
+当前入口为 `runtime/fetch_smpl_assets.py`，获取已核验的作者公开 SMPL neutral 与 WHAM 辅助包；默认写入共享资产 `volley3d/body_models/`。
+
+兼容性检查入口为 `runtime/check_smpl_assets.py --output experiments/<运行目录>/check`，使用 `external-data/volley3d/envs/core/bin/python`（由 `game_state/runtime/setup_env.sh` 配置，含 `smplx==0.1.28`）。
 
 ## 关键目录与文件
 
-- 暂无代码文件。
+- `runtime/fetch_smpl_assets.py`：来源固定、断点续传、辅助包解压；不重复下载托管异常的 gender 别名。
+- `runtime/check_smpl_assets.py`：SMPL neutral 与 WHAM 身体模型封装的数值检查。
+- `runtime/compare_smpl_versions.py`：原版 Chumpy 与 NumPy neutral 的关键参数比较；本次 7 类参数最大绝对差均为 0。
+- [SMPL 渠道、文件对应与验证记录](../.agents/notes/implemented/pose_motion/2026-12-01-smpl-assets.md)。
 
 ## 当前已知限制与约束
 
 - 需兼顾比赛广播画面与个人训练画面两类输入条件，可直接使用个人训练素材先行探索。
+- neutral 已完整下载并通过 SMPL / WHAM 身体封装前向、形状/姿态响应与梯度检查；WHAM 视频全流程、ViTPose、姿态精度与真实 male/female 尚未验证。
+- HF 托管的三种 gender 文件内容标识相同，仅复用经过验证的 neutral；完整 SMPL 模型仍遵循原始模型许可，不随 Git 分发。
 
 ## 关联权威文档
 

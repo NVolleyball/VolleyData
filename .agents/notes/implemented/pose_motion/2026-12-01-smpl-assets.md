@@ -1,0 +1,75 @@
+---
+status: implemented
+module: pose_motion
+date: 2026-12-01
+tier: minor
+task: volley3d-resource-research.md
+---
+
+# SMPL 获取渠道与 WHAM 资产补充
+
+## 2026-12-01 最新范围
+
+用户要求寻找互联网上的 SMPL 下载渠道并补充本地资源。本记录补充先前“SMPL 未获取”的结论，具体实际状态以下文验证和共享资产 JSON 为准。原始调研与部件谱系仍见 [Volley3D 资源记录](../2026-12-01-volley3d-resources.md)。
+
+## 下载渠道与需要的文件
+
+| 渠道 | 核验结果 | 用途与边界 |
+|---|---|---|
+| [SMPL 官网](https://smpl.is.tue.mpg.de/) / [下载入口](https://smpl.is.tue.mpg.de/download.php) | 匿名访问下载入口跳转登录；官网提供 male、female、neutral 与不同形状空间版本 | 权利方官方渠道；注册登录后选 Python 模型包，不要用 FBX 或 SMPL-X 文件冒充 SMPL PKL |
+| [SMPLify 官网](https://smplify.is.tue.mpg.de/) / [下载入口](https://smplify.is.tue.mpg.de/download.php) | 匿名访问跳转登录 | WHAM 固定脚本从 `mpips_smplify_public_v2.zip` 提取 v1.0.0 neutral |
+| [HMR2 作者公开托管](https://huggingface.co/spaces/brjathu/HMR2.0/tree/84ab028353ca7ab4c38a834657d4d7bd3fc81d65/data/smpl) | Hugging Face API `private=false`、`gated=false`，可匿名下载；已固定 revision | 托管人为 4D-Humans 作者 Jathushan Rajasegaran（brjathu）；这是研究作者托管渠道，不是 SMPL 权利方官网，也未因此取得新的宽松许可证 |
+| [WHAM 官方获取脚本](https://github.com/yohanshin/WHAM/blob/2b54f7797391c94876848b905ed875b154c4a295/fetch_demo_data.sh) | 固定源码明确列出 SMPL / SMPLify 文件和 Google Drive 辅助包 | 实际文件映射的依据；未执行其中索取密码、关闭证书检查及删除压缩包的整段脚本 |
+
+[4D-Humans 官方仓库](https://github.com/shubham-goel/4D-Humans)作者列表可核对 brjathu 身份；该仓库 README 本身仍引导从 SMPLify 注册下载 neutral。保存作者托管地址并不将其等同于官方授权分发证明。
+
+WHAM 源码 `lib/models/__init__.py::build_body_model` 默认 `gender='neutral'`，demo 调用未覆盖该值。**先跑默认 demo 身体模型只需要 neutral；male/female 主要为指定性别或相应评测准备，不必因它们暂缺而阻塞 neutral 检查。** 但人体恢复前端仍需 HMR2 / ViTPose 权重与环境，这不是只补一个 PKL 就完成全流程。
+
+## 一个已核实的托管异常
+
+该 HF revision 的 `SMPL_MALE.pkl`、`SMPL_FEMALE.pkl`、`SMPL_NEUTRAL.pkl` 都标为 109,007,243 字节，且服务器提供的 **LFS oid 完全相同**：`466ce1408aa7a76f8806d0eea74ba9224b80897875ced3a104b03bc6102789a8`。这是来源元数据，不是额外逐文件计算 SHA256。
+
+因此这三个文件不能当作三种真实不同性别模型。发现后停止 male/female 的重复下载，仅保留部分文件与 `rejected_duplicate_content` 状态作现场；不将它们装入运行路径。目录证据：`external-data/volley3d/smpl-sources/hmr2-smpl-tree.json`。真实 male/female 继续使用 SMPL 官网 Python 包渠道。
+
+## 文件对应与本地目录
+
+唯一资产目录：`/share/XiaoYiFei/volley_data/shared_assets/volley3d/body_models/`。
+
+| 相对路径 | 精确来源 / 大小 | 对 WHAM 的作用 |
+|---|---|---|
+| `smpl/SMPL_NEUTRAL.pkl` | HF 固定 revision；109,007,243 字节；[直链](https://huggingface.co/spaces/brjathu/HMR2.0/resolve/84ab028353ca7ab4c38a834657d4d7bd3fc81d65/data/smpl/SMPL_NEUTRAL.pkl) | 已下载；NumPy / SciPy 模型，通过与原版的参数比较和 SMPL / WHAM 身体封装验证 |
+| `original/basicModel_neutral_lbs_10_207_0_v1.0.0.pkl` | 同 revision；39,001,280 字节；[直链](https://huggingface.co/spaces/brjathu/HMR2.0/resolve/84ab028353ca7ab4c38a834657d4d7bd3fc81d65/data/smpl/basicModel_neutral_lbs_10_207_0_v1.0.0.pkl) | 已下载；与 WHAM 下载脚本指定名称一致，保留原始版本；Chumpy 0.70 解析后参数比对通过 |
+| `wham_auxiliary.tar.gz`、`wham_auxiliary/body_models/` | WHAM 官方 Drive ID `1pbmzRbWGgae6noDIyQOnohzaVnX_csUZ`；963,523 字节压缩包 | 已下载并解压 8 个条目，包含 WHAM / H36M / COCO / feet 回归器、mean params、smplx2smpl、coco_aug_dict |
+
+官方性别文件映射：`SMPL_python_v.1.0.0.zip` 内 `smpl/models/basicModel_f_lbs_10_207_0_v1.0.0.pkl` → `SMPL_FEMALE.pkl`；`basicmodel_m_lbs_10_207_0_v1.0.0.pkl` → `SMPL_MALE.pkl`。SMPLify 包内 `smplify_public/code/models/basicModel_neutral_lbs_10_207_0_v1.0.0.pkl` → `SMPL_NEUTRAL.pkl`。大小写按 WHAM 固定脚本记录。
+
+包名为 v1.1.0、含 300 维形状空间的官方新版也提供 neutral，但不能仅重命名后就宣称与 WHAM 指定 v1.0.0 完全相同；应另记录来源并验证前 10 个 shape 系数的加载与输出。
+
+## 当前验证状态
+
+下载、首次失败日志、兼容性检查输出放在 `experiments/20261201_pose_motion_smpl_assets/`。辅助矩阵读取已通过：WHAM `[31,6890]`、feet `[4,6890]`、COCO `[17,6890]`，数值有限。两个 neutral 文件均已完整下载（精确大小见上表），默认 neutral 身体模型缺失的阻碍已解除。
+
+- 下载入口：`pose_motion/runtime/fetch_smpl_assets.py`，固定来源、恢复断点、检查元数据大小。HF 文件用共享下载器的 `--format raw`，ZIP 模式保持默认行为；不把 PKL 当 ZIP。
+- 验证入口：`pose_motion/runtime/check_smpl_assets.py --output experiments/<运行目录>/check`，使用覆盖环境 `external-data/volley3d/envs/core/bin/python` 与 `smplx==0.1.28`；原版比较额外使用 `chumpy==0.70`。
+- **已通过**：6,890 顶点、13,776 面、24 蒙皮关节、10 维形状参数；改变形状与姿态会改变顶点输出，形状梯度有限；WHAM 原始身体封装输出 `[1,31,3]` 关节与 `[1,4,3]` 足部点，所有结果有限。配置与证据在 `hosted-check/result.json`，数值产物 `hosted-check/neutral_forward.npz`。
+- **版本比较已通过**：`runtime/compare_smpl_versions.py` 用局部 NumPy 旧别名兼容读取 Chumpy 原版，比较 `v_template / shapedirs / posedirs / weights / J_regressor / f / kintree_table`；7 类参数全部最大绝对差为 **0**，两者均只有 10 个 shape 系数。未把 109 MB 文件误认为 300 维新版。结果在 `comparison/version-comparison.json`；本次不需要生成第三份转换模型。
+- 首次下载命令因本机 curl 版本不支持参数而失败，日志保留；改为兼容命令后下载，并转用已有分段续传器。分段下载器新增 raw 模式通过连续前缀、稀疏续传、非 ZIP 原始数据与拒绝错误 Range 响应检查。
+- 原始第三方仓库不改写，检查通过参数指定共享资产路径。后续 WHAM 运行副本应将 `dataset/body_models/smpl/SMPL_NEUTRAL.pkl` 指向共享 neutral，同时挂接辅助文件。
+- WHAM 辅助包没有 `smpl_faces.npy`、`J_regressor_extra.npy`；不能把“辅助包下载完成”表述成所有代码路径依赖齐全。默认身体模型实际使用 WHAM、H36M、feet 三个回归器，已分别核对源码引用。
+
+## 使用边界
+
+[SMPL-Model 原始许可](https://smpl.is.tue.mpg.de/modellicense.html)规定其研究/教育等使用范围及分发限制；公开托管不等于 Apache/MIT，也不将此模型变成可随项目仓库再分发的文件。[SMPL-Body 的 CC-BY-4.0](https://smpl.is.tue.mpg.de/bodylicense.html)针对不包含形状混合空间的身体输出子集，不能用来替代完整 SMPL-Model 的许可。模型、大文件与副本均不入 Git。
+
+未创建账户、未索取或保存账号密码、未代用户联系作者。WHAM 完整视频推理与真实 male/female 尚未验证；本轮参数等价限于上述明确列出的 WHAM 相关字段，不表示其他任意代码路径或模型效果已验收。
+
+
+## 可复用命令
+
+```bash
+python3 pose_motion/runtime/fetch_smpl_assets.py
+external-data/volley3d/envs/core/bin/python pose_motion/runtime/check_smpl_assets.py --output experiments/新的SMPL检查目录/check
+external-data/volley3d/envs/core/bin/python pose_motion/runtime/compare_smpl_versions.py --output experiments/新的SMPL检查目录/comparison
+```
+
+复用当前已存在资产时下载器按大小检查后跳过模型下载。严格来源由固定 HF revision 和 WHAM 固定脚本给出。实验目录的完整环境列表为 `environment-freeze.txt`，上游第三方仓库工作树未改写。

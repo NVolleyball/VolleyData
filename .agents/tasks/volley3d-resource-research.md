@@ -9,13 +9,17 @@ updated: 2026-12-01
 
 本轮继续恢复下载，并配置仓库环境、执行短片推理/基础运行验证；新授权优先于前次纯资料准备范围。
 
+## 2026-12-01 SMPL 渠道补充
+
+用户要求继续寻找 SMPL 下载渠道。已找到 HMR2 作者公开托管和 WHAM 官方辅助包；发现 male/female 文件与 neutral 内容标识相同，未当作真实不同性别模型。补充与验证见 [SMPL 资产记录](../notes/implemented/pose_motion/2026-12-01-smpl-assets.md)。
+
 ## 当前状态
 
 - **目标**：下载 Volley3D 论文 TeX，梳理并获取 game_state / ball_interaction 可复用的方法、代码、数据及权重。
-- **当前阶段**：资料盘点完成，4 个权重全部下载；环境及短片推理已交付。Deep-EIoU 120 帧 / 1,427 条追踪，WASB 120 帧 / 3 帧有球候选，质量未验收；四个结构检查通过 → [运行记录](../notes/implemented/2026-12-01-volley3d-runtime.md)。
+- **当前阶段**：资料盘点完成，4 个权重全部下载；SMPL neutral 与 WHAM 身体辅助数据已补齐、关键参数等价与前向检查通过；环境及短片推理已交付。Deep-EIoU 120 帧 / 1,427 条追踪，WASB 120 帧 / 3 帧有球候选，质量未验收；四个结构检查通过 → [运行记录](../notes/implemented/2026-12-01-volley3d-runtime.md)。
 - **后台运行**：VolliQ（12 线程）和 Volleyball（8 线程）完整包下载；后者 Drive 配额本轮已恢复。两个包完成后自动更新共享状态 JSON 与下载报告；当前不标为完成。
 - **运行态入口**：`/share/XiaoYiFei/volley_data/shared_assets/volley3d/README.md`；进度以 `datasets/*.status.json` 和 `*.ranges.json` 为准，不能看稀疏 `.part` 文件逻辑大小。代码入口与详细限制见运行记录。
-- **外部阻碍**：Volley3D / PoseConvSpot 核心代码、新增标注未公开；SportsJumpMotion、SportsMOT、SMPL 等申请/注册资产未获取；受限论文重试响应保留。
+- **外部阻碍**：Volley3D / PoseConvSpot 核心代码、新增标注未公开；SportsJumpMotion、SportsMOT 申请资产未获取；SMPL neutral 已从作者公开托管补齐并通过身体模型检查，真实 male/female 仍需官方渠道；受限论文重试响应保留。
 - **待人类验收**：两个 `experiments/20261201_{game_state,ball_interaction}_runtime_smoke/review/index.html`；对应 `approval.json` 均为 pending。`needs_human` 指质量审阅，不阻塞后台下载。
 - **下一步**：读取自动终态报告完成大包收尾与数据结构核对；人工审阅短片并选择后续带真值验证，未完成项不归档。资源谱系见 [资源记录](../notes/implemented/2026-12-01-volley3d-resources.md)。
 
@@ -28,3 +32,5 @@ updated: 2026-12-01
 - [x] **2026-12-01：权重与恢复下载**：WHAM / YOLOX 均完成；Volleyball 配额恢复，两个大数据包并发续传；断点测试通过。
 - [x] **2026-12-01：环境与运行交付**：固定覆盖环境、源码兼容补丁、两条真实推理与四个结构检查、离线审阅页面 → [运行记录](../notes/implemented/2026-12-01-volley3d-runtime.md)。
 - [ ] **大包与质量收尾**：等待后台下载终态；短片人工质量审阅 pending。
+
+- [x] **2026-12-01：SMPL 补充**：官网与作者托管渠道核验完成，WHAM 辅助包与两个 neutral 已齐；原版/NumPy 版关键参数一致，SMPL / WHAM 身体模型检查通过 → [SMPL 资产记录](../notes/implemented/pose_motion/2026-12-01-smpl-assets.md)。
