@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VNL · 球员追踪与球检测对照</title>
+<style>
+:root{font:16px/1.65 system-ui,sans-serif;color:#172d32;background:#f3f5f2}*{box-sizing:border-box}body{max-width:1800px;margin:auto;padding:28px}h1{font-size:30px;margin:0}h2{font-size:19px}p{margin:8px 0}.muted{color:#526b70}.notice{border-left:4px solid #c18b3b;padding:10px 16px;background:#fff9ed}button,select,textarea{font:inherit;border:1px solid #aebfbd;border-radius:5px;padding:7px;background:white;color:inherit}button{cursor:pointer}button.primary{background:#17665b;color:white}button:disabled{opacity:.5;cursor:default}.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:15px 0}.videos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}video{width:100%;background:#10232a;display:block}figure{margin:0;min-width:0}figcaption{font-weight:600;margin:8px 0}section{padding:18px;background:white;margin:20px 0;border:1px solid #d5dfda;border-radius:8px}textarea{width:100%;min-height:75px}#seek{width:100%}#status{font-weight:600}a{color:#17665b}canvas{width:100%;height:65px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid #d5dfda}.table-wrap{overflow:auto}#clip{max-width:100%}label{display:inline-block}#metadata{white-space:pre-line}#errors{color:#a13424}tr.active{background:#e2f0e9}@media(max-width:850px){body{padding:12px}.videos{grid-template-columns:1fr}h1{font-size:25px}}
+</style>
+<h1>VNL · 球员追踪与球检测对照</h1>
+<p class="muted">8 个事先选定的回合片段 · 男女排各 4 段 · 完整逐帧推理</p>
+<p class="notice">运行完成不代表质量验收通过。球候选帧比例不是召回率；轨迹 ID 总数不是 ID 切换次数。没有逐帧真值，本页用于检查漏检、误检、遮挡断轨与身份连续性。</p>
+<section>
+<div class="bar"><label>片段 <select id="clip"></select></label><span id="summary"></span></div>
+<p id="metadata" class="muted"></p>
+<div class="videos">
+ <figure><figcaption>原始片段</figcaption><video id="original" preload="metadata" controls muted playsinline></video></figure>
+ <figure><figcaption>Deep-EIoU · 球员框与 ID</figcaption><video id="tracking" preload="metadata" controls muted playsinline></video></figure>
+ <figure><figcaption>WASB · 黄圈为首选，蓝圈为候选</figcaption><video id="ball-video" preload="metadata" controls muted playsinline></video></figure>
+</div>
+<div class="bar"><button id="play" class="primary">同步播放</button><button id="pause">暂停</button><button id="prev">上一帧</button><button id="next">下一帧</button><button id="serve">跳到发球</button><label>速度 <select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label><span id="clock"></span></div>
+<input id="seek" aria-label="片段时间" type="range" min="0" step="0.001" value="0">
+<p id="frame-info"></p><canvas id="timeline" width="1400" height="65" aria-label="球候选时间线，点击定位"></canvas>
+<p class="muted">绿色：该帧有球候选；灰色：无候选。包含发球前、死球后与转场，不代表逐帧对错。以同步按钮与滑条控制三路；单路控件可单独放大复核。</p>
+<p id="links"></p><p id="errors" role="alert"></p>
+</section>
+<section>
+<h2>逐片人工审阅</h2>
+<div class="bar"><label>球员追踪 <select id="tracking-decision"><option value="pending">待审阅</option><option value="usable">基本可用</option><option value="mixed">部分可用，需修正</option><option value="failed">不可用</option></select></label><label>球检测 <select id="ball-decision"><option value="pending">待审阅</option><option value="usable">基本可用</option><option value="mixed">部分可用，需修正</option><option value="failed">不可用</option></select></label></div>
+<textarea id="clip-notes" aria-label="片段意见" placeholder="可填写问题时间、漏掉的球员、ID 变化或误检位置"></textarea>
+<div class="bar"><label>整体决定 <select id="overall"><option value="pending">待审阅</option><option value="approved">验收通过</option><option value="needs_revision">需要改进</option><option value="rejected">不接受当前效果</option></select></label></div>
+<textarea id="overall-notes" aria-label="整体意见" placeholder="整体意见"></textarea>
+<div class="bar"><button id="save" class="primary" disabled>保存到远程</button><span id="status">正在加载远程审阅记录…</span></div>
+</section>
+<section><h2>抽查线索</h2><p class="muted">以下为助手抽查记录，只用于定位问题，不替代你的质量验收。</p><div id="observations"></div></section>
+<section><h2>全部片段与运行诊断</h2><p id="totals"></p><div class="table-wrap"><table><thead><tr><th>片段 / 局次 / 回合</th><th>原片时间</th><th>帧数</th><th>平均框数 / ID 数</th><th>球候选帧</th><th>最长无候选段</th></tr></thead><tbody id="rows"></tbody></table></div><p><a href="../plan.json">冻结配置与选片来源</a> · <a href="../results.json">唯一诊断汇总</a> · <a href="../validation.json">完整性验证</a></p></section>
+<script src="review-client.js"></script>
+<script>
+const $=id=>document.getElementById(id), videos=[$('original'),$('tracking'),$('ball-video')];
+let data, approval, current, candidates=[], counts=[], dirty=false, generation=0;
+const stamp=t=>`${Math.floor(t/3600).toString().padStart(2,'0')}:${Math.floor(t/60%60).toString().padStart(2,'0')}:${Math.floor(t%60).toString().padStart(2,'0')}`;
+async function json(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(`${url}: HTTP ${r.status}`);return r.json();}
+function pause(){videos.forEach(v=>v.pause());}
+function seek(t){pause();t=Math.max(0,Math.min(t,(current.frames-1)/current.fps));videos.forEach(v=>v.currentTime=t);$('seek').value=t;update(t);}
+function update(t){if(!current)return;const i=Math.min(current.frames-1,Math.floor(t*current.fps+.001)), item=candidates[i];$('clock').textContent=`片段 ${t.toFixed(2)}s · 原片 ${stamp(current.start_seconds+t)} · 帧 ${i}/${current.frames-1}`;$('frame-info').textContent=`追踪框 ${counts[i]??'…'} 个 · 球候选 ${item?item.candidates.length:'…'} 个`;}
+function stash(){if(!approval||!current)return;approval.clips[current.id]={tracking:$('tracking-decision').value,ball:$('ball-decision').value,notes:$('clip-notes').value};approval.status=$('overall').value;approval.notes=$('overall-notes').value;approval.human_approved=approval.status==='approved';}
+function modified(){dirty=true;$('status').textContent='有未保存修改';}
+async function select(id){
+ stash();pause();const token=++generation;current=data.clips.find(x=>x.id===id);candidates=[];counts=[];
+ $('clip').value=id;const c=current,base=`../clips/${id}`;
+ $('summary').textContent=`${c.frames} 帧 · ${c.fps.toFixed(3)} fps · ${c.duration_seconds}s`;
+ $('metadata').textContent=`${c.title} / 第 ${c.set} 局 / 全场回合 #${c.rally} / 回合前比分 ${c.score_before.join('–')}\n原片 ${stamp(c.start_seconds)}–${stamp(c.end_seconds)}；官方记录 ${c.official_actions} 个动作。每段独立重置追踪 ID。`;
+ videos.forEach((v,i)=>{v.poster=base+['/input.jpg','/deep-eiou/frame-0000.jpg','/wasb/frame-0000.jpg'][i];v.src=base+['/input.mp4','/deep-eiou/overlay-h264.mp4','/wasb/overlay-h264.mp4'][i];v.playbackRate=Number($('speed').value);v.load();});
+ $('seek').max=(c.frames-1)/c.fps;$('seek').value=0;
+ const entry=approval?.clips[id]||{tracking:'pending',ball:'pending',notes:''};
+ $('tracking-decision').value=entry.tracking;$('ball-decision').value=entry.ball;$('clip-notes').value=entry.notes;
+ $('links').innerHTML=`<a href="${base}/deep-eiou/tracks.txt">原始球员轨迹</a> · <a href="${base}/wasb/predictions.csv">球检测 CSV</a> · <a href="${base}/wasb/candidates.json">全部球候选</a>`;
+ document.querySelectorAll('#rows tr').forEach(r=>r.classList.toggle('active',r.dataset.id===id));update(0);
+ try{const [a,b]=await Promise.all([json(`${base}/wasb/candidates.json`),json(`${base}/deep-eiou/result.json`)]);if(token!==generation)return;candidates=a;counts=b.tracks_per_frame;
+ const canvas=$('timeline'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);a.forEach((r,i)=>{ctx.fillStyle=r.visible?'#297e65':'#d9dfdb';ctx.fillRect(i/a.length*canvas.width,0,Math.ceil(canvas.width/a.length),canvas.height);});update(videos[0].currentTime);
+ }catch(e){$('errors').textContent=`加载逐帧数据失败：${e.message}`;}
+}
+$('clip').onchange=()=>select($('clip').value);
+$('play').onclick=async()=>{try{const t=videos[0].currentTime;videos.slice(1).forEach(v=>v.currentTime=t);await Promise.all(videos.map(v=>v.play()));}catch(e){pause();$('errors').textContent='播放失败：'+e.message;}};
+$('pause').onclick=pause;$('seek').oninput=()=>seek(Number($('seek').value));
+$('prev').onclick=()=>seek((Math.round(videos[0].currentTime*current.fps)-1)/current.fps);
+$('next').onclick=()=>seek((Math.round(videos[0].currentTime*current.fps)+1)/current.fps);
+$('serve').onclick=()=>seek((current.serve_interval[0]+current.serve_interval[1])/2-current.start_seconds);
+$('speed').onchange=()=>videos.forEach(v=>v.playbackRate=Number($('speed').value));
+$('timeline').onclick=e=>{const r=e.target.getBoundingClientRect();seek((e.clientX-r.left)/r.width*current.frames/current.fps);};
+videos[0].ontimeupdate=()=>{const t=videos[0].currentTime;$('seek').value=t;update(t);if(!videos[0].paused)videos.slice(1).forEach(v=>{if(Math.abs(v.currentTime-t)>.12)v.currentTime=t;});};
+videos[0].onended=pause;videos.forEach(v=>v.onerror=()=>{$('errors').textContent='视频加载失败，请检查 SSH 隧道与服务连接。';});
+['tracking-decision','ball-decision','clip-notes','overall','overall-notes'].forEach(id=>$(id).oninput=modified);
+$('save').onclick=async()=>{stash();$('save').disabled=true;try{approval=await VolleyReview.save(approval);dirty=false;$('status').textContent='已保存到远程';}catch(e){$('status').textContent='保存失败，页面修改仍保留：'+e.message;}finally{$('save').disabled=false;}};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+(async()=>{try{
+ data=await json('../results.json');
+ $('totals').textContent=`共 ${data.clips.length} 段，${data.total_frames} 帧；两条模型均处理全部帧。球候选共 ${data.total_ball_frames} 帧（仅描述输出覆盖）。`;
+ for(const c of data.clips){const option=document.createElement('option');option.value=c.id;option.textContent=`${c.title} · 第${c.set}局 #${c.rally}`;$('clip').append(option);const row=document.createElement('tr');row.dataset.id=c.id;row.innerHTML=`<td><button>${c.match} · S${c.set} · #${c.rally}</button></td><td>${stamp(c.start_seconds)}–${stamp(c.end_seconds)}</td><td>${c.frames}</td><td>${c.mean_tracks} / ${c.unique_ids}</td><td>${c.ball_frames} / ${c.frames} (${(c.ball_fraction*100).toFixed(1)}%)</td><td>${(c.longest_no_candidate_frames/c.fps).toFixed(2)}s</td>`;row.querySelector('button').onclick=()=>select(c.id);$('rows').append(row);}
+ try{approval=await VolleyReview.load();$('overall').value=approval.status;$('overall-notes').value=approval.notes;$('status').textContent='已连接远程；人工决定尚未自动更改';$('save').disabled=false;}catch(e){$('status').textContent='远程记录加载失败，保存已禁用：'+e.message;}
+ await select(data.clips[0].id);
+ try{const audit=await json('visual-audit.json');for(const item of audit.observations){const p=document.createElement('p'),b=document.createElement('button');b.textContent=`${item.clip} · 帧 ${item.frame}`;b.onclick=async()=>{await select(item.clip);await Promise.all(videos.map(v=>v.readyState>=1?Promise.resolve():new Promise(resolve=>v.addEventListener('loadedmetadata',resolve,{once:true}))));seek(item.frame/current.fps);$('clip').scrollIntoView();};p.append(b,document.createTextNode(' '+item.note));const a=document.createElement('a');a.href=item.image;a.textContent=' 查看截图';p.append(a);$('observations').append(p);}}catch(e){$('observations').textContent='尚无额外抽查记录。';}
+ }catch(e){$('errors').textContent='页面加载失败：'+e.message;}})();
+</script></html>

@@ -16,11 +16,12 @@
 - `runtime/run.py`：输出逐帧 CSV、所有候选点、结果 JSON 与叠加视频。
 - `runtime/check_tracknet.py`：TrackNetV3 / InpaintNet 随机权重前向、反向检查，参数 `--output experiments/<运行目录>/tracknet`。
 - [运行记录与复现命令](../.agents/notes/implemented/2026-12-01-volley3d-runtime.md)。
+- VNL 双模型批次复用本模块入口；编排与三路审阅模板位于 `../game_state/runtime/vnl_batch.py`、`vnl_review.html`，参数及选片冻结在实验 `plan.json`，不改动 WASB 默认阈值。
 
 ## 当前已知限制与约束
 
 - 二维追踪、三维轨迹恢复与人球交互理解作为模块内部不同子问题保留，具体技术路线待调研后确定。
-- WASB 已处理真实排球 120 帧，仅 3 帧有候选；运行通过不代表质量合格，人工审阅 pending。
+- WASB 已完成 VNL 8 段 / 4,170 帧诊断，存在明确有效球漏检；候选覆盖不是召回率，人工审阅 pending。配置、完整输出和 HTTP 审阅见 [VNL 实验记录](../.agents/notes/experiments/2026-12-01-vnl-dual-baseline.md)。
 - 未取得 Volley3D 重训的 TrackNetV3 排球权重；随机权重检查不表示球检测能力。未实现触球归属或三维球路。
 - 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 
