@@ -9,9 +9,12 @@
 
 ## 当前唯一有效入口
 
-当前获取入口为 `runtime/fetch_smpl_assets.py`，下载 HMR2 neutral、STAF Colab male/female 与 WHAM 辅助包；默认写入共享资产 `volley3d/body_models/`，`--only-gender` 仅补两个性别文件。male/female 原版下载后运行 `runtime/prepare_gender_models.py --output experiments/<运行目录>/gender-check` 转换、验证并挂接。
+视频恢复入口为 `runtime/run_wham.py --video <视频> --output experiments/<实验>/<运行> --mode local|global`，使用 `external-data/volley3d/envs/wham/bin/python`，运行时设置空闲 GPU 的 `CUDA_VISIBLE_DEVICES`。
 
-兼容性检查入口为 `runtime/check_smpl_assets.py --gender neutral|male|female --output experiments/<运行目录>/check`，使用 `external-data/volley3d/envs/core/bin/python`（由 `game_state/runtime/setup_env.sh` 配置，含 `smplx==0.1.28`、`chumpy==0.70`）。
+- `local`：官方 YOLOv8x → ViTPose-H → HMR2a → WHAM → SMPL 相机坐标恢复与叠加视频。
+- `global`：加入官方 DPVO 相机运动，保存世界坐标参数与官方地面视图；不允许静默降为 local。
+- 默认 neutral、flip evaluation 开启、Temporal SMPLify 关闭。两段完整官方视频已验证两种模式；质量待人工审阅。
+- `runtime/build_wham_review.py --experiment <实验目录>` 生成同步/逐帧对照与远程保存页面并注册 HTTP 报告；[当前官方示例](http://127.0.0.1:18765/r/wham-official/review/index.html)。
 
 ## 关键目录与文件
 
@@ -19,13 +22,21 @@
 - `runtime/check_smpl_assets.py`：三种性别 SMPL 与 WHAM 身体模型封装的数值检查。
 - `runtime/prepare_gender_models.py`：验证转换无损、三种模板互异及 male/female 前向后启用运行链接；保留原始文件和旧错误来源现场。
 - `runtime/compare_smpl_versions.py`：原版 Chumpy 与 NumPy neutral 的关键参数比较；本次 7 类参数最大绝对差均为 0。
+- `runtime/setup_wham.sh`、`prepare_wham.py`：隔离依赖与固定上游运行副本；原生扩展构建步骤见运行记录。
+- `runtime/fetch_wham_assets.py`：复用/补充共享视频前端权重及官方示例，`--mirror` 支持经内容核验的镜像续传。
+- `runtime/wham_slam.py`：独立 DPVO 预处理；与同视频已完成 tracking 缓存一起用于 global 运行。
+- WHAM 输出保留原始参数、6,890 顶点网格、逐帧 ID、相机坐标关节/手腕/脚踝 NPZ；`run.json` 记录完整性而非精度。
 - [SMPL 渠道、文件对应与验证记录](../.agents/notes/implemented/pose_motion/2026-12-01-smpl-assets.md)。
+- [WHAM 环境、兼容补丁和复现入口](../.agents/notes/implemented/pose_motion/2026-12-01-wham-video-runtime.md)；[官方示例实验](../.agents/notes/experiments/pose_motion/2026-12-01-wham-official.md)。
 
 ## 当前已知限制与约束
 
 - 需兼顾比赛广播画面与个人训练画面两类输入条件，可直接使用个人训练素材先行探索。
-- neutral/male/female 已全部补齐，模板及形状基底两两不同，三种 SMPL / WHAM 身体封装运行检查通过；WHAM 视频全流程、ViTPose 与姿态精度尚未验证。
+- neutral/male/female 已全部补齐并通过身体模型检查；完整视频使用官方默认 neutral，不能解释为三种性别的视频效果均已验收。
+- WHAM 两段官方视频全流程已通；未做排球场景或带三维真值精度评测。global 是单目估计，不等于球场标定；官方世界视图仅显示最长轨迹且相机随动。
+- 本机原生扩展使用 CUDA 11.8 / A6000；DPVO 必须使用已验证的 Eigen 3.4.0，系统 3.3.7 编译版曾出现 CUDA 几何运算阻塞。
 - 统一复用共享资产 `volley3d/body_models/smpl/`；旧 HMR2 错误 gender 别名移存 `body_models/rejected/hmr2_gender_aliases/`。完整 SMPL 模型仍遵循原始模型许可，不随 Git 分发。
+- 身体资产维护仍用 `fetch_smpl_assets.py`、`prepare_gender_models.py`、`check_smpl_assets.py`；后两者使用既有 `envs/core/bin/python`，用法见 SMPL 记录。
 
 ## 关联权威文档
 

@@ -26,7 +26,8 @@ seek.oninput = () => locate(Number(seek.value));
 byId('previous').onclick = () => locate(Number(seek.value) - 1);
 byId('next').onclick = () => locate(Number(seek.value) + 1);
 source.addEventListener('timeupdate', () => {
-  const frame = Math.min(Number(seek.max), Math.floor(source.currentTime * fps));
+  // 浏览器会将 seek 时间量化到微秒；30/29.97 fps 的整帧时间可能略小于整数。
+  const frame = Math.min(Number(seek.max), Math.floor(source.currentTime * fps + 1e-3));
   seek.value = frame;
   byId('frame').textContent = frame;
   if (!source.paused && Math.abs(source.currentTime - output.currentTime) > 0.12)

@@ -8,6 +8,10 @@ task: volley3d-resource-research.md
 
 # Volley3D 上游组件环境与首次运行
 
+## 2026-12-01 WHAM 后续完成（优先于下文首次运行状态）
+
+WHAM 官方视频前端、SMPL 网格与 DPVO 世界坐标链路现已实际跑通；环境与入口见 [WHAM 运行记录](pose_motion/2026-12-01-wham-video-runtime.md)，完整结果及质量待审阅边界见[官方示例实验](../experiments/pose_motion/2026-12-01-wham-official.md)。下方首次运行表中的 WHAM 未配置状态仅保留为历史记录。
+
 ## 2026-12-01 审阅入口更新（优先于下文原离线交付描述）
 
 用户要求将已有两批冒烟结果接入当前 SSH 多媒体框架。已复用现有审阅服务，注册 [Deep-EIoU 球员追踪](http://127.0.0.1:18765/r/deep-eiou-smoke/review/index.html) 与 [WASB 排球检测](http://127.0.0.1:18765/r/wasb-smoke/review/index.html)；本机 SSH 隧道操作以 [review_tools/README.md](../../../review_tools/README.md) 为准。
