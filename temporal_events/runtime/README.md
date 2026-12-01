@@ -2,6 +2,26 @@
 
 本目录为 `temporal_events` 提供 VNL-STES 与 volleyball_analytics 的模型运行准备。原始克隆仓库不修改；运行副本来自固定 Git 版本，并应用本目录内可审阅补丁。运行检查与效果验收分开记录。
 
+## 整场转播状态入口
+
+`analytics-stream` 已在两场完整 VNL 转播上运行并完成时间轴校验。**当前作者权重效果不合格**：分类头存在异常大参数，且与作者 ZIP 一致；不得把输出当可靠状态标签。具体证据与离线审阅见[转播实验记录](../../.agents/notes/experiments/temporal_events/2026-12-01-broadcast-status.md)。
+
+```bash
+bash temporal_events/runtime/run.sh analytics-stream \
+  --video /绝对路径/match.mp4 \
+  --model-dir /share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleyball_analytics/game_state \
+  --batch-size 8 --window-frames 30 --verify-upstream \
+  --output-dir experiments/自己的实验目录/比赛名
+```
+
+- 默认覆盖整场；`--start-seconds`、`--duration-seconds` 可限定片段。每 30 源帧均匀抽取 16 帧（29.97 fps 约 1.001 秒，25 fps 为 1.2 秒），尾窗补末帧。保留作者 RGB、cv2 224×224 缩放和归一化；单解码线程预取下一批，模型 FP16 + SDPA 批处理；CPU 为 FP32。
+- 时间来自 ffprobe 的显示 PTS，当前要求包数与显示帧数一一对应；这已在两场 H.264 输入上核验。输出 `windows.jsonl` 保存三类概率、帧号和起止秒数，`status.csv` 方便绘图，`segments.json` 仅合并相邻同类，不做平滑、不代表回合边界。
+- 每批落盘，`progress.json` 记录进度，每 5 分钟写 `resources.jsonl`；同一命令加 `--resume` 续跑，自动截去最后未写完整的 JSON 行，拒绝配置不一致。全窗已存但汇总未写时可恢复导出，不补造历史耗时。
+- `summary.json` 区分运行完成与 `quality_approved: false`；耗时和速度以本次实际新处理部分为准。保持同一权重目录内容不变再续跑。
+- 两场同时各用一张 RTX A6000，实测约 12× / 15× 实时，峰值进程内存约 1.52 GiB，模型峰值分配显存约 0.46 GiB；GPU 速度不代表整个流程速度，当前主要耗时是解码。
+- `status_review.py prepare|build --experiment <目录>` 提供本次固定样本及离线时间线审阅；`prepare` 使用本次两场/时点清单，必须在看预测前运行且勿覆盖已标样本。`build` 读取该实验 `plan.json`、`samples.json`、两场完整输出；人工决定由页面导出 `approval.json` 后放回审阅目录。
+- `diagnose_analytics.py --experiment <目录>` 检查原作者路径、FP16/FP32 与 SDPA/eager；不修补、不重映射权重。`test_stream_analytics.py` 验证尾窗、时间连续、解码失败和恢复规则。
+
 ## 环境与源码
 
 - 两个独立虚拟环境：`external-data/temporal_events/envs/spot`、`external-data/temporal_events/envs/analytics`。

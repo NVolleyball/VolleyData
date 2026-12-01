@@ -1,9 +1,13 @@
 ---
-status: active
+status: needs_human
 updated: 2026-12-01
 ---
 
 # 比赛时间结构与事件定位：候选项目调研
+
+## 2026-12-01 转播状态实验决定（优先于此前下一步）
+
+用户要求优先推进 volleyball_analytics：高效跑通完整比赛，检验固定相机示例之外的转播适用性，并获取随时间变化的 game status。两场整场已运行并交付原始时间线，但发现当前公开权重异常、效果不合格，结果与证据见[转播实验](../notes/experiments/temporal_events/2026-12-01-broadcast-status.md)。STES 本轮不推进。
 
 ## 2026-12-01 最新归属决定
 
@@ -12,13 +16,14 @@ updated: 2026-12-01
 ## 当前状态
 
 - **目标**：研究 VNL-STES 与 volleyball_analytics 对事件定位、有效片段与回合切分的可复用能力。
-- **当前阶段**：本次会话的资料、环境与最小运行准备已收尾；VNL-STES 随机网络 CPU/GPU 前向及反向检查通过，volleyball_analytics 作者状态分类权重 CPU/GPU 推理通过。STES 任务权重及论文 TeX 仍未获取；模型质量未验收。
-- **运行中实验**：无；本次运行日志已归档。
-- **待人类决策**：无。
-- **下一步**：复用[第 0 阶段共享比赛素材](../notes/implemented/data_prep/2026-12-01-match-video-collection.md)，选择样本并建立人工参照，再研究状态分类窗口到回合区间的转换。STES 公开权重本轮追索已按用户要求收束，不自动继续搜寻或启动训练；需要新的权重或训练方案才能开展事件定位效果实验。
+- **当前阶段**：analytics 流式批量入口及两场整场时间线已交付；转播盲审发现明显错误，分类头异常参数与作者公开 ZIP 一致，不能作为可靠 game status → [完整证据](../notes/experiments/temporal_events/2026-12-01-broadcast-status.md)。STES 仍无任务权重，TeX 未取得。
+- **运行中实验**：无；转播运行现场归档于 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_temporal_events_broadcast_status/`。
+- **待人类决策**：审阅上述目录 `review/index.html` 的原始时间线和错误样本；`approval.json` 为 pending，助手初筛不代替人类验收。
+- **下一步**：若继续追求可靠状态，先解决可信 checkpoint/分类头来源，再用冻结样本重评；不把异常权重的输出接入回合边界。未自动训练或修改权重，STES 追索仍按此前决定收束。
 
 ## 推进脉络
 
+- [x] **2026-12-01：完整转播状态实验**：流式批处理、PTS、断点恢复及离线审阅完成；两场整场约 12×/15× 实时。当前权重分类头异常，原路径/FP32 均复现误判，待人类审阅 → [实验记录](../notes/experiments/temporal_events/2026-12-01-broadcast-status.md)。
 - [x] **2026-12-01：确定研究候选**：用户指定 VNL-STES 和 volleyball_analytics；已读取引用聊天并核对官方来源 → [调研提案与资料记录](../notes/proposed/temporal_events/2026-12-01-vnl-stes-volleyball-analytics.md)。
 - [x] **2026-12-01：代码与 PDF 本地准备**：完成克隆、子模块版本核验与 PDF 文本提取；版本、路径及 TeX 检索限制记入上述资料记录。
 - [x] **2026-12-01：最小运行准备**：两个环境、兼容补丁、CPU/GPU 检查及状态分类作者权重推理完成；技术日志与审阅页已归档，尚不代表效果合格 → [实施记录](../notes/implemented/temporal_events/2026-12-01-runtime-bootstrap.md)。

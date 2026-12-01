@@ -9,11 +9,12 @@
 
 ## 当前唯一有效入口
 
-运行入口为 `bash temporal_events/runtime/run.sh spot|analytics ...`，在仓库根执行；参数与环境重建见 [runtime/README.md](runtime/README.md)。调研脉络见[任务记录](../.agents/tasks/temporal-events-research.md)。
+运行入口为 `bash temporal_events/runtime/run.sh spot|analytics|analytics-stream ...`，在仓库根执行；整场状态流式推理用 `analytics-stream`，参数与环境重建见 [runtime/README.md](runtime/README.md)。调研脉络见[任务记录](../.agents/tasks/temporal-events-research.md)。
 
 ## 关键目录与文件
 
 - `runtime/`：最小运行入口、依赖约束、固定版本源码准备及兼容补丁。
+- `runtime/stream_analytics.py`：整场流式批处理、实际 PTS、逐窗概率、CSV、同类连续段和断点恢复；`status_review.py` / `.html` 为离线审阅入口。
 - `runtime/_upstream/`：可重建的第三方运行副本（忽略，不入库）。
 - 隔离环境：`external-data/temporal_events/envs/{spot,analytics}/`，只读继承本机 `hair-gs` 的基础 Python/PyTorch 库。
 - 第三方代码与论文资料：`external-data/temporal_events/`（不入库；来源、版本与获取状态见下方调研记录）。
@@ -23,8 +24,9 @@
 ## 当前已知限制与约束
 
 - 区间切分与瞬间事件定位作为模块内部不同子问题保留，具体技术路线待调研后确定。
-- STES 已通过随机网络 CPU/GPU 前向与反向检查，尚无任务 checkpoint；analytics 作者状态模型已通过 CPU/GPU 短视频推理。
-- 本轮只验证模型运行，不代表质量验收；未完成正式评测、回合边界生成或完整 GUI/训练系统复现。
+- STES 已通过随机网络 CPU/GPU 前向与反向检查，尚无任务 checkpoint。
+- analytics 已跑完两场 VNL 转播，但当前公开权重分类头含异常大参数，明显误判，**不能作为可靠状态标签**；原作者路径和 FP32 同样复现，原文件与作者 ZIP CRC 一致。详见[转播实验](../.agents/notes/experiments/temporal_events/2026-12-01-broadcast-status.md)。
+- 目前只有原始状态时间线与助手盲审初筛，待人类审阅；未完成可靠回合边界生成、完整 GUI/训练系统复现。
 
 ## 关联权威文档
 
