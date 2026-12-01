@@ -16,7 +16,19 @@ task: temporal-events-research.md
 
 下载入口：[fetch_bilibili.py](../../../../data_prep/runtime/fetch_bilibili.py)，使用 `external-data/data_prep/video-tools/bin/python` 执行，参数 `--manifest data_prep/runtime/byebyeace_batch_20261201.json --directory /share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201 --workers 3`。固定普通 1080p H.264 + AAC，免登录直连、断点续传、仅指定分 P、无转码；下载前核对分 P 时长，完成后探测分辨率／时长／帧率及头中尾各 2 秒解码。
 
-当前状态：**下载进行中**。共享目录为 `/share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201/`，每场 `status.json` 描述进度，完成后生成批次 `manifest.json` 和本地浏览 `index.html`；不得将 `.part` 当作完整资产。运行日志暂存 `experiments/20261201_data_prep_byebyeace_batch5/download.log`。只做媒体可读性检查，不代表比赛内容、标注对齐或模型效果验收。
+当前状态：**五场全部下载完成并通过媒体检查**，下载进程退出码 0。共享目录为 `/share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201/`，总计 **10,085,510,570 字节（10.086 GB）**、约 10 小时 37 分钟。已生成批次 `manifest.json`、逐场 `source.json / ffprobe.json / status.json` 和本地浏览 `index.html`，共享根 `README.md` 已登记。目录中恰有五个最终 MP4，没有遗留 `.part` 或合并临时文件。
+
+| 比赛 | 实测时长（秒） | 平均编码 fps（约） | 最终字节数 |
+|---|---|---|---|
+| 美国—日本，2023 女排 VNL | 8146.847 | 29.970 | 2,177,941,458 |
+| 日本—加拿大，2024 男排 VNL | 6905.741 | 25.000 | 1,402,267,127 |
+| 中国—比利时，2024 男排挑战者杯 | 8556.792 | 30.000 | 2,068,169,325 |
+| 意大利—古巴，2023 男排 VNL | 7095.694 | 25.000 | 2,313,938,043 |
+| 克罗地亚—美国，2023 女排 VNL | 7533.994 | 25.000 | 2,123,194,617 |
+
+五场均验证为 1920×1080 H.264 + AAC，时长与冻结分 P 时长相差不超过 3 秒，头、中、尾各 2 秒解码通过。精确帧率有理数保留在逐场 `ffprobe.json`，不能用表中四舍五入值替代时间戳。**媒体可读性检查不代表整场内容完整性、原生摄像机帧率、标注对齐或模型效果验收。** 本地浏览入口为 `/share/XiaoYiFei/volley_data/shared_assets/match_videos/byebyeace_20261201/index.html`，无需另行下载即可复用。
+
+下载日志、资源采样与完成时台账快照归档于 `/share/XiaoYiFei/volley_data/Archived/eval/20261201_data_prep_byebyeace_batch5/`；对应 `experiments/` 运行目录已清理。本次是资产获取与媒体核查，不是正式算法实验，因此不另建实验结论页。普通直连传输成功；共享盘无损封装比网络传输耗时更长。下载入口语法／CLI 检查通过，五场实际下载与媒体检查作为集成验证。
 
 筛选时另外发现：日本—伊朗 `BV1vh4y1G7UN` 是约 6 分钟一段的多 P 录像，不能把 P1 当作全场；泰国—巴西 `BV1hX4y1v7ex` 的 P1 只有 1:35:35，合集总时长含附片。本批已排除这两个初选，不擅自拼接或裁剪。
 
