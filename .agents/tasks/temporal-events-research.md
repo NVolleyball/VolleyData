@@ -5,6 +5,10 @@ updated: 2026-12-01
 
 # 比赛时间结构与事件定位：候选项目调研
 
+## 2026-12-01 Volleylitics 试跑决定（当前新增工作）
+
+用户指定 [GYdevy/Volleylitics](https://github.com/GYdevy/Volleylitics)，要求克隆并尝试跑通仓库自带例子。本轮完成公开权重、四段音频与作者 match27 三分钟回合管线，产出 7 个切片与 11 个不确定区间；不扩展为整场评测或重新训练。详见[试跑记录](../notes/experiments/temporal_events/2026-12-01-volleylitics-smoke.md)。此前 analytics 的停止投入决定继续有效。
+
 ## 2026-12-01 作者示例对照决定（优先于此前下一步）
 
 用户要求利用作者 GitHub 示例继续排查：先检验作者原始视频和固定视角示例，再区分复现/公开权重问题与转播域差异；若固定视角可靠而目标转播失效，可停止投入现成模型。对照已完成，支持适用域不匹配；按用户既定标准停止将当前 analytics checkpoint 作为一般转播候选，不再以大参数为由优先修权重。证据与限制见[作者示例对照](../notes/experiments/temporal_events/2026-12-01-author-examples.md)。
@@ -19,13 +23,15 @@ updated: 2026-12-01
 
 ## 当前状态
 
-- **目标**：研究 VNL-STES 与 volleyball_analytics 对事件定位、有效片段与回合切分的可复用能力。
-- **当前阶段**：作者原始固定视角示例基本正常、目标转播明显失败；新旧预处理均复现该差异，支持域适用性问题，修正此前偏向权重异常的判断 → [作者示例对照](../notes/experiments/temporal_events/2026-12-01-author-examples.md)。STES 仍无任务权重，TeX 未取得。
-- **运行中实验**：无；两批现场均归档于 `/share/XiaoYiFei/volley_data/Archived/eval/`，详见各实验记录。
-- **待人类决策**：核阅 [作者示例与转播失败对照](http://127.0.0.1:18765/r/author-examples/review/index.html)，人工标签与取舍说明可远程保存；`approval.json` 为 pending，助手初筛不代替人类验收。
-- **下一步**：当前 analytics 现成模型不再作为目标转播路线推进；保留代码和证据。若仍研究其训练/适配，须作为新任务明确目标。STES 追索仍按此前决定收束。
+- **目标**：研究 VNL-STES、volleyball_analytics 与 Volleylitics 对事件定位、有效片段与回合切分的可复用能力。
+- **当前阶段**：Volleylitics 基础试跑完成，作者三分钟示例检测与切片已跑通，质量待人工核阅 → [试跑记录](../notes/experiments/temporal_events/2026-12-01-volleylitics-smoke.md)。此前 analytics 已确认固定视角与转播域差异并停止投入；STES 仍无任务权重，TeX 未取得。
+- **运行中实验**：无；已完成现场归档于 `/share/XiaoYiFei/volley_data/Archived/eval/`，详见各实验记录。
+- **待人类决策**：核阅 [Volleylitics 作者示例](http://127.0.0.1:18765/r/volleylitics/review/index.html) 的回合、11 个不确定区间和带通鞋声反例；此前 [analytics 作者示例对照](http://127.0.0.1:18765/r/author-examples/review/index.html) 仍可查看。各 `approval.json` 为 pending，助手初筛不代替人类验收。
+- **下一步**：本轮要求的 Volleylitics 基础试跑已完成；是否投入新视频或正式评测待用户决定。analytics 现成模型不再作为目标转播路线推进，STES 追索仍按此前决定收束。
 
 ## 推进脉络
+
+- [x] **2026-12-01：Volleylitics 基础试跑**：浅克隆与隔离环境、作者 HF 三份权重、3 项自带测试、四段音频、作者 match27 三分钟回合检测和 7 个切片完成；旧 FFmpeg 切片失败现场保留，隔离新版环境恢复成功。11 个不确定区间与带通鞋声误判保留，待人类核阅 → [完整记录](../notes/experiments/temporal_events/2026-12-01-volleylitics-smoke.md)。
 
 - [x] **2026-12-01：补齐作者示例对照**：原始 MP4、三段 README GIF、当前/历史预处理及六个既有转播失败窗全部完成；支持适用域不匹配，按用户标准停止投入当前现成模型。HTTP 审阅与远程保存已验证，待人类核阅 → [完整记录](../notes/experiments/temporal_events/2026-12-01-author-examples.md)。
 

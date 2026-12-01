@@ -28,6 +28,35 @@ bash temporal_events/runtime/run.sh analytics-stream \
 
 ## 环境与源码
 
+### Volleylitics 基础试跑
+
+`bash temporal_events/runtime/setup_volleylitics.sh` 准备独立 `envs/volleylitics` 环境及固定源码 `9d19566408a477fe7f9e372ceae35c301aceade9`，只读继承本机 hair-gs 的 Python/PyTorch。新增依赖固定于 `volleylitics-overlay.freeze.txt`。需要联网时可设置 `PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple`；本机直连该域名明显快于代理下载。
+
+模型复用 `/share/XiaoYiFei/volley_data/shared_assets/temporal_events/volleylitics/models/`，来源为作者 [Hugging Face 模型库](https://huggingface.co/GYdevy/Volleylitics-models)，冻结版本 `fe472c30704e2b12494f466f92ecb395379f7eaa`，来源及文件大小见共享目录 `source.json`。GitHub 仓库本身没有权重；不以随机模型替代。
+
+```bash
+# 四段作者公开音频的 DSP / 真实哨声 CNN 检查
+bash temporal_events/runtime/run.sh volleylitics-smoke \
+  --output experiments/<本轮实验目录>
+
+# 原版回合管线；路径相对于 VolleyData 根，输出必须显式指定实验目录
+bash temporal_events/runtime/run.sh volleylitics \
+  --video /绝对路径/有声比赛视频.mp4 --match-id sample \
+  --calibration /绝对路径/calibration.json \
+  --output-root /绝对路径/experiments/<本轮实验目录>/pipeline \
+  --device gpu --skip-heatmap
+```
+
+`volleylitics` 使用原版源码，可通过 `--whistle-model`、`--rally-model`、`--ball-model` 覆盖默认共享权重。需主机 GPU 权限；CPU 可用 `--device cpu`。`--skip-heatmap` 只跳过落点热图，回合辅助球检测仍运行。原版管线仍会在第三方副本下创建忽略的 `output/.cache`。主输出通过 `--output-root` 隔离。
+
+本机系统 FFmpeg 4.2.7 不支持上游自动选用的 NVENC `-preset p1`。隔离环境使用 `imageio-ffmpeg==0.6.0` 自带的 FFmpeg 7.0.2，通过环境 `bin/ffmpeg` 链接置于 PATH 首位；该二进制不提供 NVENC，上游自然选择 `libx264`，不改系统与作者源码。已有检测结果可追加 `--resume-after-review` 恢复切片；此参数名不意味着已完成人工审批，正式决定仍以审阅 `approval.json` 为准。
+
+球场标定需 `img_pts` 四点及 `net_left_x`、`net_right_x`、`net_y_img`；不能将其他机位标定直接用于新视频。官方 GUI 标定需要桌面，本批由助手基于实际帧图手工标定。音频检查为独立一秒片段分类，不等同整场哨声事件评测。
+
+`python3 temporal_events/runtime/volleylitics_report.py --experiment <目录>` 仅用于本批 `match27-smoke` 的冻结结构：需要 `audio-results.json`、`author-reference.json`、`input.mp4` 链接及完整管线输出；报告按共用审阅入口注册，人工结论存入 `review/approval.json`。不是通用评测器。
+
+### 原有 spot / analytics 环境
+
 - 两个独立虚拟环境：`external-data/temporal_events/envs/spot`、`external-data/temporal_events/envs/analytics`。
 - 当前宿主机只读复用 `/data1/XiaoYiFei/miniconda3/envs/hair-gs` 的 Python 3.10.19、PyTorch 2.7.1+cu118、torchvision 0.22.1+cu118 和基础库；新增依赖写入各自虚拟环境。基础环境删除或升级会影响本入口。
 - 本机环境重建：从仓库根执行 `bash temporal_events/runtime/setup_envs.sh`。需要联网及写入项目临时目录；不会升级基础环境。
