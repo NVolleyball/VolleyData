@@ -8,6 +8,40 @@ task: temporal-events-research.md
 
 # VNL-STES 与 volleyball_analytics 运行准备
 
+## 2026-12-01 后续决议：权重检索收束与完整录像状态
+
+用户要求再查作者是否提供预训练权重，“没有就算了”；随后询问是否保存完整比赛录像。本节优先于下文继续查找 checkpoint 的安排：本轮公开权重检索已收束，结论为**未找到作者公开的 STES 任务权重**，不是断言作者没有训练过模型。完整比赛录像当前**没有下载**。
+
+核查证据：
+
+- [作者仓库](https://github.com/hoangqnguyen/spot) README 提供训练命令和自行指定 checkpoint 的推理示例，没有任务权重下载入口；[Releases](https://github.com/hoangqnguyen/spot/releases) 页面明确没有发布。已克隆的所有分支历史未检出 `.pt/.pth/.ckpt/.safetensors/.onnx` 等模型文件。
+- [项目页](https://hoangqnguyen.github.io/stes/)与作者个人论文页未给出权重入口；Hugging Face API 按 `VNL-STES` 搜索以及按 `hoangqnguyen` 作者名查询均返回空数组（只覆盖该名称，不据此排除作者其他账号）。GitHub API 请求限流，Releases 结论来自公开网页。
+- 本轮直接读取[官方数据链接](https://bit.ly/vnlvolley1)对应 ZIP 的完整中央目录，而非仅查看网页描述：ZIP 名为 `vnl_1.0.zip`，大小 13,024,307,624 字节，内部根目录却为 `vnl_1.5/`。共 253,885 个目录项，文件类型为 251,803 个 JPG、1,028 个 CSV、4 个 JSON、2 个 TXT；**没有视频或权重文件**。获取约 37 MB 目录元数据，没有下载整个数据包。实物计数应与论文统计分开，后续评测需核对版本。
+- 原始机器可读检查结果：`external-data/temporal_events/papers/vnl-stes/data-manifest-check.json`。
+
+### 完整比赛清单与来源线索
+
+论文表 1 列出以下八场源视频；时长按论文保留，不能当作已下载文件的探测结果：
+
+| 对阵 | 赛事／组别 | 论文时长 |
+|---|---|---|
+| 巴西—土耳其 | VNL 2022 女排 | 2:11:34 |
+| 中国—波兰 | VNL 2023 女排 | 1:37:03 |
+| 日本—泰国 | VNL 2022 女排 | 1:18:56 |
+| 美国—日本 | VNL 2023 女排 | 1:58:33 |
+| 波兰—美国 | VNL 2023 男排 | 1:56:42 |
+| 巴西—法国 | VNL 2022 男排 | 1:23:57 |
+| 意大利—法国 | VNL 2022 男排 | 1:16:58 |
+| 日本—巴西 | VNL 2023 男排 | 2:33:05 |
+
+已找到 Volleyball World 官方频道的完整录像候选：
+
+- [日本—泰国，2022 女排预赛](https://www.youtube.com/watch?v=9dtorAWu_hk)。
+- [日本—巴西，2023 男排第二周](https://www.youtube.com/watch?v=oyQWrHuSLmc)。
+- [中国—波兰，2023 女排半决赛](https://www.youtube.com/watch?v=lJdX5Au7mHU)：同年还有其他交手，此链接不能仅凭对阵名称认定为论文所用录像。
+
+上述链接仅确认官方发布的赛事／对阵与完整录像标题，尚未下载、核验帧率时长或对齐论文标注。当前本地演示片段仍仅为另一个项目 GIF 导出的 64 帧片段，不能冒充上述比赛素材。完整录像适合后续研究回合间隔、暂停、回放与整场时间结构；获取后应登记共享资产，并保留原始时间轴。
+
 ## 范围与当前结论
 
 用户于 2026-12-01 要求做好记录并尝试让两个候选项目运行，为后续研究准备。本记录负责环境、适配与可运行边界；研究动机与最初资料来源见[候选调研记录](../../proposed/temporal_events/2026-12-01-vnl-stes-volleyball-analytics.md)。
@@ -50,7 +84,7 @@ task: temporal-events-research.md
 
 ## 未完成与后续边界
 
-- VNL-STES 尚无公开任务 checkpoint；README、项目页与 [Releases](https://github.com/hoangqnguyen/spot/releases) 未提供已确认的权重下载。随机网络可运行不等于已具备排球事件识别能力；下一步需取得训练权重或准备数据后训练。
+- VNL-STES 尚未找到公开任务 checkpoint；本轮复核与停止继续追索的决定见顶部。随机网络可运行不等于已具备排球事件识别能力；未来若继续推进该方法，仍需另行取得权重或准备数据训练。
 - 当前未复现完整训练、统一评测、GUI/数据库及全套检测系统，也未建立从窗口类别到回合边界的可靠规则。
 - 状态分类模型可直接本地推理；下一步应换用干净比赛视频与人工真值，核查帧采样、覆盖图层影响和窗口边界，建立回放过滤与回合切分方案。
 - TeX 原始源码获取仍待新的公开来源或作者提供。
