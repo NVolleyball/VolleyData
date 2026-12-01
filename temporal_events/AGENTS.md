@@ -9,11 +9,12 @@
 
 ## 当前唯一有效入口
 
-当前处于待调研状态，尚未建立代码入口与测试；启动开发后在此登记唯一有效入口。
+当前处于候选项目调研阶段；唯一调研入口为[任务记录](../.agents/tasks/temporal-events-research.md)，尚未建立本模块代码入口与测试。
 
 ## 关键目录与文件
 
 - 暂无代码文件。
+- 第三方代码与论文资料：`external-data/temporal_events/`（不入库；来源、版本与获取状态见下方调研记录）。
 
 ## 当前已知限制与约束
 
@@ -22,3 +23,4 @@
 ## 关联权威文档
 
 - 整体框架与方向职责：[2026-12-01-project-framework.md](../.agents/notes/implemented/2026-12-01-project-framework.md)
+- 候选项目与资料：[VNL-STES 与 volleyball_analytics](../.agents/notes/proposed/temporal_events/2026-12-01-vnl-stes-volleyball-analytics.md)
