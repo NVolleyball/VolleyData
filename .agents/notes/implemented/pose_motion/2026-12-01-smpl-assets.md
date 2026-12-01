@@ -8,7 +8,46 @@ task: volley3d-resource-research.md
 
 # SMPL 获取渠道与 WHAM 资产补充
 
-## 2026-12-01 最新范围
+## 2026-12-01 后续补全（优先于下文 neutral 阶段记录）
+
+用户明确要求继续补齐 male/female，并纠正“neutral 已齐”与“所有 SMPL 变体已齐”易混淆的表述。此前完成的是默认 neutral 路径；本轮继续寻找并下载内容不同的性别模型，不再停留于提供官网入口。
+
+新渠道为 [STAF Colab 托管](https://huggingface.co/camenduru/STAF/tree/122b56115d88ee4185c2cb53c3df17511eeb73f9)。[STAF 官方仓库](https://github.com/yw0208/STAF)致谢并链接 [camenduru/STAF-colab](https://github.com/camenduru/STAF-colab)，该 notebook 直接使用此 HF 托管。它是关联项目的社区托管渠道，不是 SMPL 权利方官网。已固定 revision `122b56115d88ee4185c2cb53c3df17511eeb73f9`。
+
+| 文件 | 来源字节数 | 来源 LFS oid |
+|---|---:|---|
+| `SMPL_MALE.pkl` | 39,056,404 | `0e8c0bbbbc635dcb166ed29c303fb4bef16ea5f623e5a89263495a9e403575bd` |
+| `SMPL_FEMALE.pkl` | 39,056,454 | `a583c1b98e4afc19042641f1bae5cd8a1f712a6724886291a7627ec07acd408d` |
+
+两者来源内容标识不同，且不同于已有 neutral；STAF 的 neutral 内容标识则与已取得的原版 neutral 相同，因此不重复下载 neutral。另查到 `lithiumice/models_hub` 的 300 维 v1.1.0 型号，因当前优先匹配 WHAM 的 10 维配置，本轮不下载该更大版本。来源清单留在 `external-data/volley3d/smpl-sources/*-gender-files.json`。
+
+本轮原版存放 `body_models/original/staf/`；经 Chumpy → NumPy 转换、逐参数比较、SMPL / WHAM 身体模型运行检查后，才挂接至 `body_models/smpl/SMPL_MALE.pkl` 和 `SMPL_FEMALE.pkl`。不覆盖既有 neutral。**两个性别原版已完整下载、转换并验证，三种 SMPL 现已全部补齐。** 统一可复用目录为 `/share/XiaoYiFei/volley_data/shared_assets/volley3d/body_models/smpl/`：
+
+- `SMPL_NEUTRAL.pkl`：保留前次已验证的 HMR2 NumPy 版。
+- `SMPL_MALE.pkl`、`SMPL_FEMALE.pkl`：链接到 `../converted/staf/` 的 NumPy 转换文件；原版在 `original/staf/`，转换来源说明在各 `.source.json`。
+- HMR2 同内容 gender 别名的旧 `.part`、日志与状态已整体移存 `rejected/hmr2_gender_aliases/`，保留失败现场，不与新的运行文件混用。
+
+已执行的验证（工程检查，不是视频精度评测）：
+
+1. 两个文件原版 → NumPy 转换前后，`v_template / shapedirs / posedirs / weights / J_regressor / f / kintree_table` 7 类参数逐项完全相等；不重新训练或估计参数。
+2. 三种模板两两不同，形状基底也不同。模板坐标 RMS 差：neutral–male 为 0.01804 m、neutral–female 为 0.01459 m、male–female 为 0.03263 m；这些是参数差异，不是重建误差或人体性别分类分数。
+3. male/female 均为 6,890 顶点、13,776 面、24 蒙皮关节、10 个形状系数；三角面拓扑与 neutral 一致。
+4. male/female 分别通过 SMPL 与 WHAM 身体封装前向、形状和姿态变化响应、形状梯度有限性检查；WHAM 输出 31 个关节点、4 个足部点。随后从统一 `smpl/` 目录按三种 `gender` 分别加载，三者都得到有限的 `[1,6890,3]` 顶点。
+
+证据位于 `experiments/20261201_pose_motion_smpl_assets/gender-check/`：`result.json`、`male/result.json`、`female/result.json`、`canonical-directory-check.json`。来源标签和文件版本由 STAF Colab 托管确定；没有将“与官网压缩包逐字节比对”列为已完成事实。
+
+本轮可复用入口：
+
+```bash
+python3 pose_motion/runtime/fetch_smpl_assets.py --only-gender
+external-data/volley3d/envs/core/bin/python pose_motion/runtime/prepare_gender_models.py --output experiments/新的性别模型检查目录
+external-data/volley3d/envs/core/bin/python pose_motion/runtime/check_smpl_assets.py --gender male --output experiments/新的male检查目录
+external-data/volley3d/envs/core/bin/python pose_motion/runtime/check_smpl_assets.py --gender female --output experiments/新的female检查目录
+```
+
+**此前的“WHAM 默认 neutral 路径不再缺 SMPL”仍然成立；现在进一步补齐三种模型。SMPL 文件缺失已不再是当前 WHAM 工作的阻碍，后续剩余的是视频前端权重/环境和完整流程验证。**
+
+## 前一阶段：2026-12-01 neutral 获取范围
 
 用户要求寻找互联网上的 SMPL 下载渠道并补充本地资源。本记录补充先前“SMPL 未获取”的结论，具体实际状态以下文验证和共享资产 JSON 为准。原始调研与部件谱系仍见 [Volley3D 资源记录](../2026-12-01-volley3d-resources.md)。
 

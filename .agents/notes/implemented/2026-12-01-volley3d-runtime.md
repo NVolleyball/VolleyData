@@ -19,7 +19,7 @@ task: volley3d-resource-research.md
 | TrackNetV3 / InpaintNet | 随机权重前向、反向、输出形状及梯度有限性通过 | 无 Volley3D 重训的排球 checkpoint；未训练、未做真实排球推理 |
 | PVT / Cream-TinyViT | PVTv2-B0、TinyViT-5M 随机权重 224×224 前向通过 | 只是分类骨干；作者场地关键点头、标注、训练权重未公开 |
 | 独立 YOLOX 仓库 | 仅资料准备；实际推理使用 Deep-EIoU 固定的 vendored YOLOX | 未单独安装第二套重复环境 |
-| WHAM / ViTPose 子模块 | 源码与 WHAM 527,307,587 字节 checkpoint 已齐 | SMPL neutral 与身体辅助数据现已补齐并检查通过（见 [SMPL 记录](pose_motion/2026-12-01-smpl-assets.md)）；尚未配置其旧版 OpenMMLab / SLAM 环境及视频前端，未跑完整人体恢复 |
+| WHAM / ViTPose 子模块 | 源码与 WHAM 527,307,587 字节 checkpoint 已齐 | SMPL neutral/male/female 与身体辅助数据现已补齐并检查通过（见 [SMPL 记录](pose_motion/2026-12-01-smpl-assets.md)）；尚未配置其旧版 OpenMMLab / SLAM 环境及视频前端，未跑完整人体恢复 |
 | Volley3D / PoseConvSpot | 展示仓库可读 | 核心算法尚未发布，无法执行完整论文流程 |
 | SportsMOT / SportsJumpMotion / deep-activity-rec | 数据说明、入口及可得标注已获取 | 不是可直接运行的推理项目；申请数据与完整下载边界见资源记录 |
 | monotrack / tt3d / blurball / ball3d | 代码与方法资料已准备 | 本轮未安装或运行；需要各自数据、几何与模型资产，不能泛称 16 仓库全部跑通 |

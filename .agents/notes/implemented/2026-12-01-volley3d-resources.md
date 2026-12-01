@@ -12,6 +12,10 @@ task: volley3d-resource-research.md
 
 用户要求检查并恢复后台下载、完成后更新记录，并配置已下载仓库环境、尝试跑通。本轮新增运行准备与短片推理验证；运行成功与质量验收继续分开记录。下载状态以共享资产台账与 JSON 为准；运行适配与结果另记对应模块的实施记录。
 
+## 2026-12-01 SMPL 三种模型现已补齐
+
+在前次 neutral 基础上，已从 STAF Colab 托管取得内容不同的 male/female，保留原版并完成无损转换、模型差异和三种身体模型前向检查。统一入口为共享资产 `volley3d/body_models/smpl/`；SMPL 文件缺失已不再构成当前阻碍。最新渠道、结果与边界见 [SMPL 资产记录](pose_motion/2026-12-01-smpl-assets.md) 顶部，优先于下文各先前阶段记录。
+
 ## 2026-12-01 SMPL 下载补充
 
 已从 HMR2 作者公开托管获取 WHAM 所需的原版 neutral 与 NumPy 版，同时补齐 WHAM 官方身体辅助包；两版关键参数完全一致，身体模型前向通过。male/female 托管文件与 neutral 内容标识相同，未作为真实不同性别模型使用。渠道、许可与实测边界以 [SMPL 资产记录](pose_motion/2026-12-01-smpl-assets.md) 为准，优先于下文初次资料准备时“SMPL 未获取”的历史描述。

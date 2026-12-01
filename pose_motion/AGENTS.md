@@ -9,22 +9,23 @@
 
 ## 当前唯一有效入口
 
-当前入口为 `runtime/fetch_smpl_assets.py`，获取已核验的作者公开 SMPL neutral 与 WHAM 辅助包；默认写入共享资产 `volley3d/body_models/`。
+当前获取入口为 `runtime/fetch_smpl_assets.py`，下载 HMR2 neutral、STAF Colab male/female 与 WHAM 辅助包；默认写入共享资产 `volley3d/body_models/`，`--only-gender` 仅补两个性别文件。male/female 原版下载后运行 `runtime/prepare_gender_models.py --output experiments/<运行目录>/gender-check` 转换、验证并挂接。
 
-兼容性检查入口为 `runtime/check_smpl_assets.py --output experiments/<运行目录>/check`，使用 `external-data/volley3d/envs/core/bin/python`（由 `game_state/runtime/setup_env.sh` 配置，含 `smplx==0.1.28`）。
+兼容性检查入口为 `runtime/check_smpl_assets.py --gender neutral|male|female --output experiments/<运行目录>/check`，使用 `external-data/volley3d/envs/core/bin/python`（由 `game_state/runtime/setup_env.sh` 配置，含 `smplx==0.1.28`、`chumpy==0.70`）。
 
 ## 关键目录与文件
 
 - `runtime/fetch_smpl_assets.py`：来源固定、断点续传、辅助包解压；不重复下载托管异常的 gender 别名。
-- `runtime/check_smpl_assets.py`：SMPL neutral 与 WHAM 身体模型封装的数值检查。
+- `runtime/check_smpl_assets.py`：三种性别 SMPL 与 WHAM 身体模型封装的数值检查。
+- `runtime/prepare_gender_models.py`：验证转换无损、三种模板互异及 male/female 前向后启用运行链接；保留原始文件和旧错误来源现场。
 - `runtime/compare_smpl_versions.py`：原版 Chumpy 与 NumPy neutral 的关键参数比较；本次 7 类参数最大绝对差均为 0。
 - [SMPL 渠道、文件对应与验证记录](../.agents/notes/implemented/pose_motion/2026-12-01-smpl-assets.md)。
 
 ## 当前已知限制与约束
 
 - 需兼顾比赛广播画面与个人训练画面两类输入条件，可直接使用个人训练素材先行探索。
-- neutral 已完整下载并通过 SMPL / WHAM 身体封装前向、形状/姿态响应与梯度检查；WHAM 视频全流程、ViTPose、姿态精度与真实 male/female 尚未验证。
-- HF 托管的三种 gender 文件内容标识相同，仅复用经过验证的 neutral；完整 SMPL 模型仍遵循原始模型许可，不随 Git 分发。
+- neutral/male/female 已全部补齐，模板及形状基底两两不同，三种 SMPL / WHAM 身体封装运行检查通过；WHAM 视频全流程、ViTPose 与姿态精度尚未验证。
+- 统一复用共享资产 `volley3d/body_models/smpl/`；旧 HMR2 错误 gender 别名移存 `body_models/rejected/hmr2_gender_aliases/`。完整 SMPL 模型仍遵循原始模型许可，不随 Git 分发。
 
 ## 关联权威文档
 

@@ -1,4 +1,4 @@
-"""获取 HMR2 作者公开托管的 SMPL 文件和 WHAM 官方辅助数据。"""
+"""获取已核验渠道的 SMPL 三种模型和 WHAM 官方辅助数据。"""
 import argparse
 import concurrent.futures
 import json
@@ -10,7 +10,13 @@ from pathlib import Path
 
 REVISION = '84ab028353ca7ab4c38a834657d4d7bd3fc81d65'
 BASE = f'https://huggingface.co/spaces/brjathu/HMR2.0/resolve/{REVISION}/data/smpl'
+GENDER_REVISION = '122b56115d88ee4185c2cb53c3df17511eeb73f9'
+GENDER_BASE = f'https://huggingface.co/camenduru/STAF/resolve/{GENDER_REVISION}'
 DEFAULT = Path('/share/XiaoYiFei/volley_data/shared_assets/volley3d/body_models')
+GENDER_ASSETS = [
+    ('original/staf/SMPL_MALE.pkl', f'{GENDER_BASE}/SMPL_MALE.pkl', 39056404),
+    ('original/staf/SMPL_FEMALE.pkl', f'{GENDER_BASE}/SMPL_FEMALE.pkl', 39056454),
+]
 ASSETS = [
     (f'smpl/{name}', f'{BASE}/{name}', 109007243)
     # 作者清单中 MALE/FEMALE 与 NEUTRAL 的 LFS oid 相同，不能视为真性别模型。
@@ -20,7 +26,7 @@ ASSETS = [
      f'{BASE}/basicModel_neutral_lbs_10_207_0_v1.0.0.pkl', 39001280),
     ('wham_auxiliary.tar.gz',
      'https://drive.google.com/uc?id=1pbmzRbWGgae6noDIyQOnohzaVnX_csUZ&export=download&confirm=t', 963523),
-]
+] + GENDER_ASSETS
 
 
 def fetch(root, asset):
@@ -30,7 +36,7 @@ def fetch(root, asset):
     partial = target.with_name(target.name + '.part')
     status = target.with_name(target.name + '.download.json')
     record = {'source': url, 'path': str(target), 'expected_bytes': expected,
-              'revision': REVISION if 'huggingface' in url else None,
+              'revision': url.split('/resolve/')[1].split('/')[0] if '/resolve/' in url else None,
               'license': 'SMPL 模型遵循其原始模型许可；托管页面公开不改变许可。'}
     def save(state):
         record.update(status=state, updated_unix=time.time(),
@@ -71,10 +77,17 @@ def fetch(root, asset):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--directory', type=Path, default=DEFAULT)
+    ap.add_argument('--only-gender', action='store_true', help='仅补充 STAF 渠道 male/female 原始文件')
     args = ap.parse_args()
     args.directory.mkdir(parents=True, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-        list(pool.map(lambda asset: fetch(args.directory, asset), ASSETS))
+        list(pool.map(lambda asset: fetch(args.directory, asset), GENDER_ASSETS if args.only_gender else ASSETS))
+    if args.only_gender:
+        print('male/female 原始文件下载完成；需转换并验证后再放入运行目录。', flush=True)
+        return
+    if (args.directory / 'wham_auxiliary/body_models/J_regressor_h36m.npy').exists():
+        print('复用已解压辅助包；模型兼容性需另执行检查。', flush=True)
+        return
     with tarfile.open(args.directory / 'wham_auxiliary.tar.gz') as archive:
         for member in archive.getmembers():
             if not (member.isfile() or member.isdir()) or member.name.startswith('/') or '..' in Path(member.name).parts:
