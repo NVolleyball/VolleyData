@@ -15,8 +15,9 @@
 
 - `local`：官方 YOLOv8x → ViTPose-H → HMR2a → WHAM → SMPL 相机坐标恢复与叠加视频。
 - `global`：加入官方 DPVO 相机运动，保存世界坐标参数与官方地面视图；不允许静默降为 local。
-- 默认 neutral、flip evaluation 开启、Temporal SMPLify 关闭。两段完整官方视频已验证两种模式；质量待人工审阅。
+- 默认 neutral、flip evaluation 开启、Temporal SMPLify 关闭。两段完整官方视频已验证两种模式；人工反馈效果差强人意。
 - `runtime/build_wham_review.py --experiment <实验目录>` 生成同步/逐帧对照与远程保存页面并注册 HTTP 报告；[当前官方示例](http://127.0.0.1:18765/r/wham-official/review/index.html)。
+- VNL 批次入口：同一 WHAM Python 运行 `runtime/vnl_wham.py --experiment experiments/<实验> prepare|run|report`；`run` 用 `--gpu <索引>`。沿用已标定的两段主镜头，保留原片帧号、逐帧 MOT 关联与相机坐标手腕；[VNL 审阅](http://127.0.0.1:18765/r/wham-vnl/review/index.html)。
 
 ## 关键目录与文件
 
@@ -35,7 +36,8 @@
 
 - 需兼顾比赛广播画面与个人训练画面两类输入条件，可直接使用个人训练素材先行探索。
 - neutral/male/female 已全部补齐并通过身体模型检查；完整视频使用官方默认 neutral，不能解释为三种性别的视频效果均已验收。
-- WHAM 两段官方视频全流程已通；未做排球场景或带三维真值精度评测。global 是单目估计，不等于球场标定；官方世界视图仅显示最长轨迹且相机随动。
+- WHAM 两段官方视频全流程已通；VNL 两片共 407 帧 local 恢复已交付，质量待人工审阅，见[VNL 实验记录](../.agents/notes/experiments/pose_motion/2026-12-02-wham-vnl.md)。无三维真值精度评测；global 不等于球场标定，官方世界视图仅显示最长轨迹且相机随动。
+- VNL 的 WHAM ID 与 Deep-EIoU ID 独立；逐帧关联拒绝低 IoU/歧义匹配，不自动合并人物或填补缺帧。重投影差异仅是前后端一致性，不能用于证明三维手腕精度。
 - 本机原生扩展使用 CUDA 11.8 / A6000；DPVO 必须使用已验证的 Eigen 3.4.0，系统 3.3.7 编译版曾出现 CUDA 几何运算阻塞。
 - 统一复用共享资产 `volley3d/body_models/smpl/`；旧 HMR2 错误 gender 别名移存 `body_models/rejected/hmr2_gender_aliases/`。完整 SMPL 模型仍遵循原始模型许可，不随 Git 分发。
 - 身体资产维护仍用 `fetch_smpl_assets.py`、`prepare_gender_models.py`、`check_smpl_assets.py`；后两者使用既有 `envs/core/bin/python`，用法见 SMPL 记录。
