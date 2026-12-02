@@ -25,14 +25,15 @@
 - `runtime/court_jump.py --experiment <实验目录>`：消费既有 VNL 视频、MOT 轨迹及人工 `annotations.json`，输出随镜头变化的场地投影、Butterworth 平滑和跳跃物理诊断；输入设置见实验 `plan.json`，不会自动检测起落。`court_jump_review.html` 提供视频、俯视轨迹与跳跃曲线同步审阅。
 - `runtime/landing_ablation.py --experiment <实验目录> prepare|run`：复用冻结的 `clips/` 投影、`source/` 旧协议及根目录复核标注，生成起落裁剪证据和四组落地对照；先隔离腾空观测再平滑，区分边界与接地脚点影响。独立诊断入口，不覆盖旧版结果；用法与输入契约见[落地对照记录](../.agents/notes/experiments/game_state/2026-12-02-vnl-landing-ablation.md)。
 - `runtime/pose_linkage.py --experiment <实验目录> prepare|run`：使用 WHAM 环境；`prepare` 另传 `--landing <D组归档> --wham <MOT人体归档>`。只读复用缓存，输出固定边界的自动踝点/网格足点对照与脚速起落探针；[联动记录](../.agents/notes/experiments/game_state/2026-12-02-pose-game-linkage.md)定义协议及限制。
+- 自动流程：WHAM环境运行 `runtime/auto_grounding.py --experiment <新目录> --source <WHAM-MOT批次> --calibration <标定批次> [--clip <视频ID> --track-id <球员ID>] [--contacts <既有接触缓存>] all`；自动导出接触、识别起落、取点并生成报告。首次重放可传`--gpu`；`--reference`只供事后D/F对照，非推理输入；协议与复现见[自动化记录](../.agents/notes/experiments/game_state/2026-12-02-auto-grounding.md)。
 
 ## 当前已知限制与约束
 
 - 探索期可基于既有公开数据集或外部工作独立验证，具体技术路线待调研后确定。
 - 已完成 120 帧运行检查及 VNL 8 段 / 4,170 帧双模型诊断，已获人类整体认可并归档；轨迹 ID 不代表实名身份。见 [VNL 实验记录](../.agents/notes/experiments/2026-12-01-vnl-dual-baseline.md)。
 - 首轮场地跳跃诊断被人工判为需要改进；三事件落地对照表明腾空滤波污染和女排偏早落地标注是重要原因，第二轮 D 组整体视觉效果已获用户基本认可，但依赖助手人工标注，非自动化能力验收。没有空中三维真值；同一只脚的接地点也不等于身体中心。已开展 `wham-mot` 自动脚点联动，原基线口径见[落地对照](../.agents/notes/experiments/game_state/2026-12-02-vnl-landing-ablation.md)与[2D 联动方案](../.agents/notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
-- 联动1三例已交付[审阅页](http://127.0.0.1:18765/r/vnl-pose-linkage/review/index.html)，待人类判断是否扩测。网格足点仍有换脚/遮挡偏差；脚速启发式出现区间拆分和延迟，不能视为可靠自动跳跃检测。归档未保存WHAM接触概率，完整接触概率方案未实现。
-- 未实现自动球场关键点头、可靠自动跳跃检测、球队/实名身份关联或完整三维比赛状态重建。
+- 联动1固定边界E/F已获初步外观认可；[自动版审阅](http://127.0.0.1:18765/r/vnl-auto-grounding/review/index.html)包含25个候选身份、29个事件（1个端点拒绝），三个原参考事件起落偏差在2帧内。推理不读人工起落/脚点，使用本项目的脚/髋运动拟合＋WHAM接触分数，非PoseConvSpot复现；额外候选、遮挡/换脚和新视频泛化尚待验收。
+- 未实现自动球场关键点头、经新视频验证的可靠自动跳跃检测、球队/实名身份关联或完整三维比赛状态重建；自动流程仍消费已标定主镜头及既有MOT/人体缓存。
 - 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 
 ## 关联权威文档

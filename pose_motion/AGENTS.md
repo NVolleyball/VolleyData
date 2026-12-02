@@ -30,6 +30,7 @@
 - `runtime/fetch_wham_assets.py`：复用/补充共享视频前端权重及官方示例，`--mirror` 支持经内容核验的镜像续传。
 - `runtime/wham_slam.py`：独立 DPVO 预处理；与同视频已完成 tracking 缓存一起用于 global 运行。
 - WHAM 输出保留原始参数、6,890 顶点网格、逐帧 ID、相机坐标关节/手腕/脚踝 NPZ；`run.json` 记录完整性而非精度。
+- `runtime/export_wham_contacts.py --source <WHAM-MOT批次> --output <接触缓存目录>`：WHAM环境重放既有前端特征，补出逐段四足接触分数与相机足点；不重跑检测、姿态前端或渲染。原contact是未限幅回归分数，按官方0.5阈值使用，不能擅自加sigmoid；37段重放网格与旧输出一致，见[自动联动记录](../.agents/notes/experiments/game_state/2026-12-02-auto-grounding.md)。
 - [SMPL 渠道、文件对应与验证记录](../.agents/notes/implemented/pose_motion/2026-12-01-smpl-assets.md)。
 - [WHAM 环境、兼容补丁和复现入口](../.agents/notes/implemented/pose_motion/2026-12-01-wham-video-runtime.md)；[官方示例实验](../.agents/notes/experiments/pose_motion/2026-12-01-wham-official.md)。
 
