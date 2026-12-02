@@ -1,21 +1,23 @@
 ---
-status: active
-updated: 2026-12-02 21:22
+status: needs_human
+updated: 2026-12-02 21:55
 ---
 
 # VNL 人工球场标定、地面轨迹与跳跃修正
 
 ## 当前状态
 
-- **目标**：服务主线 A 的 2D 球场平面球员定位，复用 VNL 球员追踪与 MOT 驱动人体输出，验证动态球场标定、腾空隔离跳跃修正及自动脚点/起落的可用性。
-- **当前阶段**：第二轮 D 组整体视觉效果已获用户基本认可（依赖助手场地锚点、起落复核及 17 帧人工脚点）；上游 `20261202_pose_motion_wham_mot` 已完成并获下游联动认可，已具备开展自动脚点替代验证的条件。
-- **运行中实验**：无；第二轮记录与产物归档 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_game_state_landing_ablation/`，协议 `vnl_landing_ablation_v2`；首轮 `needs_changes` 现场原样保留。
-- **待人类决策**：无；[落地四组对照](http://127.0.0.1:18765/r/vnl-landing-ablation/review/index.html)远程 `approval.json` 已记录 D 组整体视觉认可边界。
-- **下一步**：执行**联动验证 1**——复用 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_pose_motion_wham_mot/` 的自动脚部/网格最低点与 WHAM 脚地接触线索，先固定起落帧替代 D 组人工脚点，再试自动起落检测，检验能否保持 D 组 2D 轨迹效果 → [主线 A 2D 联动方案](../notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
+- **目标**：服务主线 A 的 2D 球场平面球员定位，复用VNL追踪与MOT驱动人体输出，验证动态球场标定、腾空隔离与自动脚点/起落。
+- **当前阶段**：联动1的三例初步对照已完成并交付，固定人工起落下网格足点在男排左侧接近D组，另两例仍有换脚/遮挡偏差；脚速自动起落出现拆分与延迟。归档没有contact概率，完整WHAM接触概率方案未做 → [联动实验记录](../notes/experiments/game_state/2026-12-02-pose-game-linkage.md)。
+- **运行中实验**：无；本批归档 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_game_state_pose_linkage/`，协议`vnl_pose_game_linkage_v1`；原D组与全部失败现场保留。
+- **待人类决策**：[三例同步审阅](http://127.0.0.1:18765/r/vnl-pose-linkage/review/index.html)：判断F网格足点能否接受、是否小规模扩展VNL测试；页面逐例意见与扩测选择保存到远程`review/approval.json`，当前pending。服务端已验证，用户本机体验及质量尚未验收。
+- **下一步**：按人类反馈决定少量新事件的固定边界脚点测试或先修正参考点问题；自动起落须补充contact输出后独立验证，不直接扩用当前脚速探针。原[2D联动方案](../notes/proposed/2026-12-02-mainline-a-2d-linkage.md)中的联动2本轮未开展。
 
 ## 推进脉络
 
 > 严格按 `YYYY-MM-DD HH:MM` 时间倒序排列。
+
+- [x] **2026-12-02 21:55 | 联动1三例交付，等待是否扩测的决定**：复用缓存对照D/E/F，F单脚参考差异0.318/0.119/0.287m；脚速探针把女排及男排右侧事件拆分，男排左侧落地晚6帧。缓存缺contact，未冒充完整自动起落验证。交付同步视频/俯视轨迹、脚点证据与远程扩测决定，浏览器及16项HTTP检查通过 → [实验记录](../notes/experiments/game_state/2026-12-02-pose-game-linkage.md)。
 
 - [x] **2026-12-02 21:22 | 收束主线 A 2D 目标并明确自动脚点联动方案**：用户确认以 2D 球场化为最终交付，上游 `wham-mot` 获下游联动认可；下一步优先复用 `wham-mot` 自动脚点/接触线索替代 D 组人工输入，再推进自动起落 → [联动方案](../notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
 
