@@ -21,9 +21,11 @@ def main():
     ap.add_argument('--tracking-cache',type=Path,help='同一视频的已验证 WHAM tracking_results.pth')
     ap.add_argument('--slam-cache',type=Path,help='wham_slam.py 输出的同一视频 slam_results.pth')
     ap.add_argument('--validate-only',action='store_true',help='仅重新验证既有完整输出，不重跑模型或渲染')
+    ap.add_argument('--mot-input', type=Path, help='冻结的逐帧 MOT 框与目标身份 JSON；替换官方检测追踪前端')
     args = ap.parse_args()
     video, output = args.video.resolve(), args.output.resolve()
     calibration = args.calib.resolve() if args.calib else None
+    mot_input = args.mot_input.resolve() if args.mot_input else None
     output.mkdir(parents=True, exist_ok=True)
     if 'TMPDIR' not in os.environ:
         os.environ['TMPDIR'] = str(Path(os.environ['VOLLEY_TMP_ROOT']) / 'wham-runtime')
@@ -52,11 +54,12 @@ def main():
               'camera_intrinsics':'WHAM 人体投影沿用官方 CLIFF 焦距估计；SLAM 可单独使用给定标定',
               'slam_calibration':str(calibration) if calibration else None,
               'validation_only':args.validate_only,
+              'mot_input':str(mot_input) if mot_input else None,
               'started_unix':time.time(),'status':'running'}
     state = output / 'run.json'
     if state.exists():
         previous = json.loads(state.read_text())
-        if any(previous.get(k) != record[k] for k in ['video','frames','fps','mode']):
+        if any(previous.get(k) != record[k] for k in ['video','frames','fps','mode','mot_input']):
             raise ValueError('输出目录已有不同输入或模式；请换新目录以免混用缓存')
     state.write_text(json.dumps(record, ensure_ascii=False, indent=2),encoding='utf-8')
     if args.tracking_cache or args.slam_cache:
@@ -90,6 +93,10 @@ def main():
     sys.path[:0] = [str(UPSTREAM), str(UPSTREAM / 'third-party/ViTPose')]
     os.chdir(UPSTREAM)
     try:
+        if mot_input:
+            from mot_frontend import make_detector
+            import lib.models.preproc.detector as detector_module
+            detector_module.DetectionModel = make_detector(mot_input, output / 'frontend.json', frames)
         if args.mode == 'global':
             # 不允许官方 demo 的宽泛 except 将 global 请求静默降为 local。
             from lib.models.preproc.slam import SLAMModel
