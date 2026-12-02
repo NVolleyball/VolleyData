@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VNL · 真实球路物理诊断</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#19252f;--line:#354652;--text:#e4edf1;--muted:#a9bcc8;--cyan:#6fe3d2;--orange:#ffc279}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,sans-serif}main{max-width:1500px;margin:auto;padding:28px}h1{font-size:30px;margin:6px 0}h2{font-size:19px;margin:0 0 12px}.eyebrow{letter-spacing:.13em;color:var(--cyan);font-size:12px}.muted{color:var(--muted)}p{margin:8px 0}a{color:var(--cyan)}.notice{border-left:3px solid var(--orange);background:#302c25;padding:14px 18px;margin:20px 0}.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:15px 0}select,button,textarea{font:inherit;border:1px solid var(--line);background:#14212a;color:var(--text);border-radius:5px;padding:8px;max-width:100%}button{cursor:pointer}button:hover{border-color:var(--cyan)}button:disabled{opacity:.5;cursor:default}select{max-width:100%}input[type=range]{accent-color:var(--cyan);width:100%;min-width:0}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.panel{background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:7px;min-width:0}canvas{display:block;width:100%;height:auto;background:#111b23}#video-canvas{aspect-ratio:16/9}#scene{aspect-ratio:16/10}.legend{font-size:13px;color:var(--muted);margin:8px 0}.cyan{color:var(--cyan)}.orange{color:var(--orange)}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.fact{border-top:1px solid var(--line);padding:12px 0}.fact strong{display:block;font-size:23px;font-weight:600}.fact small{color:var(--muted)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:500}tr.selected{background:#24413f}tbody tr{cursor:pointer}textarea{width:100%;min-height:86px}details{margin-top:16px}summary{cursor:pointer}.evidence{display:grid;grid-template-columns:1fr 1fr;gap:12px}.evidence img{width:100%;height:auto}video{width:100%;max-height:540px}.stack{margin-top:18px}.warn{color:var(--orange)}#status{min-height:28px}.small{font-size:13px}.event-button{margin-right:8px}#error{white-space:pre-wrap;color:var(--orange)}@media(max-width:850px){main{padding:16px}.grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.evidence{grid-template-columns:1fr}h1{font-size:25px}}
+</style></head><body><main>
+<div class="eyebrow">VOLLEYDATA / BALL INTERACTION / 2026-12-02</div>
+<h1>VNL 真实球路 · 物理可行性诊断</h1>
+<p class="muted">两段人工辅助飞行区间，检查触球边界、投影一致性与三维歧义。所有像素指标使用 960×540。</p>
+<div class="notice"><strong>本轮没有三维真值；质量尚待人工审阅。</strong><br>两个基准拟合均触及高度下限。男排起球端点落到场地外，与画面中接球位置不符。页面中的球路是待核查假设，投影误差小不代表三维位置准确。焦距变体还会改变场地拟合误差，不能视作同等可信相机。</div>
+<p class="small"><a href="../plan.json">冻结协议</a> · <a href="../annotations.json">人工边界与先验</a> · <a href="../results.json">唯一结果 JSON</a> · <a href="approval.json">远程人工决定</a></p>
+<div id="error" role="alert"></div>
+<div class="toolbar"><label>片段 <select id="segment"></select></label><label>假设 <select id="variant"></select></label></div>
+<div class="facts"><div class="fact"><strong id="coverage">—</strong><small>区间 WASB 候选帧 / 全部帧</small></div><div class="fact"><strong id="holdout">—</strong><small>留出点投影 RMSE / px</small></div><div class="fact"><strong id="difference">—</strong><small>与基准球路之差 / m，非真值误差</small></div><div class="fact"><strong id="heights">—</strong><small>起 / 终点高度 / m</small></div></div>
+<div class="grid"><section class="panel"><h2>原片逐帧对照</h2><canvas id="video-canvas" width="960" height="540"></canvas>
+<p class="legend"><span class="cyan">○ 物理假设投影</span>　<span class="orange">+ WASB 候选</span>　白色 □ 人工边界</p>
+<div class="toolbar"><button id="previous">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><label><input id="overlay" type="checkbox" checked>显示标记</label><span id="frame"></span></div>
+<input id="seek" type="range" step="1" aria-label="视频帧"><p id="frame-status" class="small muted"></p><div id="events"></div>
+<details><summary>完整原视频（包含未拟合区间）</summary><button id="load-video">加载原视频</button><video id="original" controls preload="none"></video></details>
+</section><section class="panel"><h2>三维假设与场地</h2><canvas id="scene" width="800" height="500"></canvas><div class="toolbar"><label>视角 <select id="view"><option value="3d">三维</option><option value="xy">俯视 x / y</option><option value="xz">侧视 x / z</option></select></label><span class="small muted">灰：基准拟合；青：当前假设</span></div><label class="small muted">旋转<input id="rotation" type="range" min="-180" max="180" value="-25"></label><p id="geometry" class="small"></p><p id="flags" class="warn"></p><p class="small muted">球场 x∈[0,18]、y∈[0,9]，z 向上。没有使用球员脚点、手部三维位置或场内约束限制拟合，因此不合理位置会原样显示。</p></section></div>
+<section class="panel stack"><h2>全部假设 · 点击切换</h2><div class="scroll"><table><thead><tr><th>假设</th><th>拟合 / 留出点</th><th>训练 RMSE px</th><th>留出 RMSE px</th><th>高度 m</th><th>与基准差 m</th><th>场地点拟合最大 RMSE px</th><th>状态</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="small muted">偶数帧 WASB 点估计两个端点高度，奇数帧只做留出诊断；端点附近 ±2 帧均不参与拟合。二者来自同一视频与模型，不是独立精度测试。时间变体固定高度与端点像素、改变边界帧并使用该帧相机；高度变体允许超出拟合先验范围，作为压力测试。所有三维差值按共同绝对帧计算。</p></section>
+<section class="panel stack"><h2>边界与漏检证据</h2><p id="boundary-info"></p><p id="missing" class="small"></p><div id="evidence" class="evidence"></div><p class="small muted">上图是助手逐帧读点证据，尚待人类确认。女子一传点为人工补点；其余端点使用经视觉核查的 WASB 点。单目手工点不是三维真值。</p></section>
+<section class="panel stack"><h2>人工审阅 · 保存回远程</h2><p>请核对触球帧、球点和三维端点是否符合画面；可在意见里填写修正帧号。保存意见不会自动改写冻结实验或重算结果。</p>
+<label>当前片段决定 <select id="segment-decision"><option value="pending">待审阅</option><option value="needs_changes">需要修改</option><option value="accepted_diagnostic">认可诊断结论</option></select></label><textarea id="segment-notes" placeholder="当前片段：边界修正或质量意见"></textarea>
+<label>整体决定 <select id="decision"><option value="pending">待审阅</option><option value="needs_changes">需要修改</option><option value="accepted_diagnostic">认可诊断结论（不表示三维准确）</option></select></label><textarea id="notes" placeholder="整体意见及下一步方向"></textarea><button id="save" disabled>保存到远程</button><div id="status" role="status">正在读取远程记录…</div>
+</section><p class="small muted">服务端检查与用户本机验收分开记录。使用项目 18765 SSH 隧道访问；未执行全回合三维恢复，未使用 WHAM 或跳跃修正结果作为端点真值。</p>
+</main><script src="review-client.js"></script><script>
+const $=id=>document.getElementById(id);
+let bundle,current,selected,approval,dirty=false,playing=false,timer=null,loadToken=0;
+const names={prior:'人工高度先验',fitted:'基准：优化端点高度','focal_0.8':'焦距 ×0.8，再拟合','focal_1.2':'焦距 ×1.2，再拟合','time_0_-1':'起点提前 1 帧','time_0_1':'起点推迟 1 帧','time_1_-1':'终点提前 1 帧','time_1_1':'终点推迟 1 帧','height_0_-0.3':'起点高度 −0.3 m','height_0_0.3':'起点高度 +0.3 m','height_1_-0.3':'终点高度 −0.3 m','height_1_0.3':'终点高度 +0.3 m'};
+const num=(n,d=2)=>Number(n).toFixed(d);
+function flags(v){return [v.height_at_bound?'触及高度边界':'',v.height_outside_fit_bounds?'高度超出拟合先验范围':'',v.endpoint_outside_court.some(Boolean)?'端点在场地外':'',!v.optimizer_success?'优化未收敛':''].filter(Boolean).join('；')||'数值完成，质量待审';}
+function remember(){if(approval&&current)approval.segments[current.segment.id]={decision:$('segment-decision').value,notes:$('segment-notes').value};}
+function stop(){playing=false;clearTimeout(timer);$('play').textContent='播放';}
+function populateSegment(){
+ remember();stop();$('original').pause();$('original').removeAttribute('src');$('original').load();
+ current=bundle.segments.find(r=>r.segment.id===$('segment').value);
+ $('variant').replaceChildren(...current.variants.map(v=>new Option(names[v.id]||v.id,v.id)));$('variant').value='fitted';
+ const s=current.segment;$('seek').min=s.start.frame-3;$('seek').max=s.end.frame+3;$('seek').value=s.start.frame;
+ $('coverage').textContent=`${current.candidate_frames} / ${current.total_frames}`;
+ $('events').replaceChildren(...current.boundaries.map(e=>{const b=document.createElement('button');b.className='event-button';b.textContent=`${e.label} f${e.frame} ±${e.uncertainty_frames}`;b.onclick=()=>{stop();$('seek').value=e.frame;drawFrame();};return b;}));
+ $('boundary-info').textContent=current.boundaries.map(e=>`${e.label} f${e.frame}：该帧${e.wasb_at_frame?'有':'无'}候选；±2帧内有候选的帧：${e.wasb_window_frames.join('、')||'无'}`).join('。');
+ $('missing').textContent=`漏候选帧：${current.missing_frames.join('、')||'无'}。最长连续缺口 ${current.longest_gap_frames} 帧。候选覆盖不等于召回率。`;
+ $('evidence').replaceChildren(...s.evidence.map(f=>{const a=document.createElement('a');a.href=`sheets/${f}`;a.target='_blank';const im=document.createElement('img');im.loading='lazy';im.src=a.href;im.alt=f;a.append(im);return a;}));
+ const a=approval?.segments[s.id]||{};$('segment-decision').value=a.decision||'pending';$('segment-notes').value=a.notes||'';
+ populateVariant();
+}
+function populateVariant(){
+ selected=current.variants.find(v=>v.id===$('variant').value);
+ $('holdout').textContent=num(selected.holdout.rmse_px);$('difference').textContent=num(selected.difference_from_fitted_rmse_m,3);$('heights').textContent=selected.heights_m.map(v=>num(v)).join(' / ');
+ $('geometry').textContent=`焦距 ${num(current.focal_px*selected.focal_scale,0)} px；相机高度 ${selected.camera_height_m_range.map(x=>num(x)).join('–')} m；场地点拟合最大 RMSE ${num(selected.ground_fit_rmse_px_max)} px。这里的场地误差仅检验相机与输入单应性的一致性，不是对独立真值的误差。`;
+ $('flags').textContent=flags(selected);
+ $('rows').replaceChildren(...current.variants.map(v=>{const tr=document.createElement('tr');if(v===selected)tr.className='selected';for(const val of [names[v.id],`${v.train.n} / ${v.holdout.n}`,num(v.train.rmse_px),num(v.holdout.rmse_px),v.heights_m.map(x=>num(x)).join(' / '),num(v.difference_from_fitted_rmse_m,3),num(v.ground_fit_rmse_px_max),flags(v)]){const td=document.createElement('td');td.textContent=val;tr.append(td);}tr.onclick=()=>{$('variant').value=v.id;populateVariant();};return tr;}));
+ drawFrame();
+}
+async function drawFrame(){
+ const token=++loadToken,f=Number($('seek').value),id=current.segment.id,variant=selected;
+ $('frame').textContent=`f${f} · ${num(f/current.fps,3)} s`;
+ const im=new Image();im.src=`frames/${id}/${f}.jpg`;
+ try{await im.decode();}catch(e){if(token===loadToken){$('frame-status').textContent='帧图像加载失败，请检查隧道/服务';stop();}return;}
+ if(token!==loadToken)return;
+ const canvas=$('video-canvas'),ctx=canvas.getContext('2d');ctx.drawImage(im,0,0,960,540);
+ const idx=variant.frames.indexOf(f),ob=current.observations.find(o=>o.frame===f);
+ if($('overlay').checked){
+  if(idx>=0){const [x,y]=variant.uv[idx];ctx.strokeStyle='#6fe3d2';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.stroke();}
+  if(ob){const [x,y]=ob.uv;ctx.strokeStyle='#ffc279';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-6,y);ctx.lineTo(x+6,y);ctx.moveTo(x,y-6);ctx.lineTo(x,y+6);ctx.stroke();}
+  for(const e of current.boundaries){if(e.frame===f){ctx.strokeStyle='white';ctx.lineWidth=2;ctx.strokeRect(e.uv[0]-12,e.uv[1]-12,24,24);}}
+ }
+ canvas.dataset.frame=f;canvas.dataset.segment=id;
+ $('frame-status').textContent=`${idx<0?'当前假设区间外，无三维预测。':`当前高度 ${num(variant.xyz[idx][2])} m。`}${ob?`WASB ${ob.split==='train'?'拟合点':ob.split==='holdout'?'留出点':'边界附近参考点'}。`:'当前显示帧无区间内 WASB 观测。'}`;
+ drawScene();
+}
+function drawScene(){
+ if(!selected)return;
+ const c=$('scene'),ctx=c.getContext('2d'),mode=$('view').value,angle=Number($('rotation').value)*Math.PI/180;
+ ctx.fillStyle='#111b23';ctx.fillRect(0,0,c.width,c.height);
+ const map=([x,y,z])=>{if(mode==='xy')return[70+x*35,420-y*35];if(mode==='xz')return[70+x*35,440-z*42];x-=9;y-=4.5;const xx=x*Math.cos(angle)-y*Math.sin(angle),yy=x*Math.sin(angle)+y*Math.cos(angle);return[400+xx*29,330+yy*13-z*31];};
+ function path(points,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();points.forEach((v,i)=>{const [x,y]=map(v);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();}
+ for(let x=0;x<=18;x+=3)path([[x,0,0],[x,9,0]],'#334754');
+ for(let y=0;y<=9;y+=3)path([[0,y,0],[18,y,0]],'#334754');
+ path([[0,0,0],[18,0,0],[18,9,0],[0,9,0],[0,0,0]],'#9aaeb9',2);
+ path([[9,0,0],[9,0,current.segment.clip.startsWith('16121')?2.24:2.43],[9,9,current.segment.clip.startsWith('16121')?2.24:2.43],[9,9,0]],'#617f8f',1);
+ const base=current.variants.find(v=>v.id==='fitted');path(base.xyz,'#657780',2);path(selected.xyz,'#6fe3d2',3);
+ for(const i of [0,selected.xyz.length-1]){const [x,y]=map(selected.xyz[i]);ctx.fillStyle='#ffc279';ctx.fillRect(x-4,y-4,8,8);ctx.fillStyle='#d9e7ed';ctx.font='14px sans-serif';ctx.fillText(i===0?'起点':'终点',x+9,y-4);}
+ const index=selected.frames.indexOf(Number($('seek').value));if(index>=0){const [x,y]=map(selected.xyz[index]);ctx.fillStyle='white';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();}
+ ctx.fillStyle='#adc1cc';ctx.font='14px sans-serif';ctx.fillText(`峰高 ${num(selected.peak_z_m)} m / 初速 ${num(selected.speed0_m_s)} m·s⁻¹`,18,24);
+}
+async function tick(){if(!playing)return;let f=Number($('seek').value)+1;if(f>Number($('seek').max)){stop();return;}$('seek').value=f;await drawFrame();if(playing)timer=setTimeout(tick,1000/current.fps);}
+$('segment').onchange=populateSegment;$('variant').onchange=populateVariant;
+$('seek').oninput=()=>{stop();drawFrame();};$('previous').onclick=()=>{stop();$('seek').value=Math.max(Number($('seek').min),Number($('seek').value)-1);drawFrame();};$('next').onclick=()=>{stop();$('seek').value=Math.min(Number($('seek').max),Number($('seek').value)+1);drawFrame();};
+$('play').onclick=()=>{if(playing){stop();return;}if(Number($('seek').value)>=Number($('seek').max))$('seek').value=$('seek').min;playing=true;$('play').textContent='暂停';tick();};
+$('overlay').onchange=drawFrame;$('view').onchange=drawScene;$('rotation').oninput=drawScene;
+$('load-video').onclick=()=>{$('original').src=`../clips/${current.segment.clip}/input.mp4`;$('original').load();};
+for(const id of ['decision','notes','segment-decision','segment-notes'])$(id).addEventListener('input',()=>{dirty=true;$('status').textContent='有未保存修改';});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+$('save').onclick=async()=>{remember();approval.status=$('decision').value;approval.notes=$('notes').value;approval.human_approved=approval.status==='accepted_diagnostic';approval.approval_scope='诊断结论；不表示真实三维精度通过';approval.reviewer='human';approval.reviewed_at=new Date().toISOString();$('save').disabled=true;try{approval=await VolleyReview.save(approval);dirty=false;$('status').textContent='已保存到远程';}catch(e){$('status').textContent=`保存失败：${e.message}。页面修改仍保留；如版本冲突，请先复制意见再刷新。`;}finally{$('save').disabled=false;}};
+(async()=>{try{const res=await fetch('../results.json');if(!res.ok)throw Error(`结果 HTTP ${res.status}`);bundle=await res.json();$('segment').replaceChildren(...bundle.segments.map(r=>new Option(r.segment.label,r.segment.id)));try{approval=await VolleyReview.load();approval.segments||={};$('decision').value=approval.status||'pending';$('notes').value=approval.notes||'';$('save').disabled=false;$('status').textContent='远程记录已读取';}catch(e){$('status').textContent=`远程记录读取失败：${e.message}；保存已禁用`;}$('segment').value=bundle.segments[0].segment.id;populateSegment();}catch(e){$('error').textContent=`加载失败：${e.message}`;}})();
+</script></body></html>

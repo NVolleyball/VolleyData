@@ -15,20 +15,24 @@
 
 三维物理边界实验入口为 `runtime/physics_oracle.py --experiment experiments/<运行目录> run|report`，读取已冻结的 `plan.json`；复用上述 Python 环境。给定两个三维接触点与时间的求解函数为 `runtime/physics_solver.py::fit_flight`；不负责从视频估计这些输入。具体复现、缓存路径与协议见 [物理实验记录](../.agents/notes/experiments/ball_interaction/2026-12-01-physics-oracle.md)。
 
+VNL 人工辅助诊断入口为 `runtime/vnl_physics.py --experiment experiments/<运行目录> run|report`，消费冻结的 `plan.json`、`annotations.json`、既有逐帧场地单应性及 WASB 候选。先运行 `run` 再 `report`；已有完整结果时跳过计算。它通过相机假设与重投影估计端点高度，不是自动触球检测或完整 Volley3D 复现。配置与边界见 [VNL 球路诊断](../.agents/notes/experiments/ball_interaction/2026-12-02-vnl-physics-diagnostic.md)。
+
 ## 关键目录与文件
 
 - `runtime/run.py`：输出逐帧 CSV、所有候选点、结果 JSON 与叠加视频。
 - `runtime/check_tracknet.py`：TrackNetV3 / InpaintNet 随机权重前向、反向检查，参数 `--output experiments/<运行目录>/tracknet`。
 - `runtime/physics_review.html`：三维球路、误差敏感性及远程审批模板；测试为 `test_physics_solver.py` 和隔离浏览器脚本 `test_physics_review.cjs`。
+- `runtime/vnl_physics_review.html`：VNL 逐帧投影、三维假设、完整变体与远程审阅；测试为 `test_vnl_physics.py`、`test_vnl_physics_review.cjs`。
 - [运行记录与复现命令](../.agents/notes/implemented/2026-12-01-volley3d-runtime.md)。
 - VNL 双模型批次复用本模块入口；编排与三路审阅模板位于 `../game_state/runtime/vnl_batch.py`、`vnl_review.html`，参数及选片冻结在实验 `plan.json`，不改动 WASB 默认阈值。
 
 ## 当前已知限制与约束
 
 - 二维追踪、三维轨迹恢复与人球交互理解作为模块内部不同子问题保留，具体技术路线待调研后确定。
-- WASB 已完成 VNL 8 段 / 4,170 帧诊断，存在明确有效球漏检；候选覆盖不是召回率，人工审阅 pending。配置、完整输出和 HTTP 审阅见 [VNL 实验记录](../.agents/notes/experiments/2026-12-01-vnl-dual-baseline.md)。
+- WASB 已完成 VNL 8 段 / 4,170 帧诊断，已获人类整体认可并归档，仍存在明确有效球漏检；候选覆盖不是召回率。配置、完整输出和 HTTP 审阅见 [VNL 实验记录](../.agents/notes/experiments/2026-12-01-vnl-dual-baseline.md)。
 - 未取得 Volley3D 重训的 TrackNetV3 排球权重；随机权重检查不表示球检测能力。未实现视频到三维球路的完整恢复或触球归属。
-- 物理边界求解已完成 1,484 组受控合成条件验证；触球时间和漏分段会显著影响轨迹。仅证明同物理模型下的实现与敏感性，不证明真实球路精度或 WASB 足够可用，人工审批 pending。
+- 物理边界求解已完成 1,484 组受控合成条件验证，已获人类认可并归档；触球时间和漏分段会显著影响轨迹。仅证明同物理模型下的实现与敏感性，不证明真实球路精度或 WASB 足够可用。
+- 两段 VNL 自由飞行区间已完成 24 个物理假设与 HTTP 交付，人工审批 pending。两个基准拟合均触及高度下限，男排端点偏出场地；低重投影误差不能证明三维准确，未完成全回合恢复或自动三维端点估计。
 - 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 
 ## 关联权威文档
