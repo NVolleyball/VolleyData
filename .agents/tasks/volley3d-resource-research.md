@@ -1,6 +1,6 @@
 ---
-status: active
-updated: 2026-12-02 21:22
+status: needs_human
+updated: 2026-12-02 22:04
 ---
 
 # Volley3D 跨模块资料与资源准备
@@ -8,14 +8,16 @@ updated: 2026-12-02 21:22
 ## 当前状态
 
 - **目标**：围绕 Volley3D 论文路线，完成 `game_state`、`ball_interaction`、`pose_motion` 可复用资产准备，并在主线 A **2D 球场化**口径下验证球员与球的平面还原链路。
-- **当前阶段**：核心论文、4 组权重、SMPL 三性别模型及运行环境均已齐备；Deep-EIoU / WASB、VNL 八回合双模型与球路物理 Oracle 已通过审阅并归档；VNL 球路首轮纯重投影拟合诊断（`needs_changes`）已原样归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_ball_interaction_vnl_physics/`（本地 `experiments/` 已清空）。`VolliQ` 全量包已完成（55.79 GB）；`Volleyball` 8 线程续传运行中（2026-12-02 21:23 采样 **78.184%**，48.49 / 62.02 GB）。
-- **运行中实验**：无运行中模型实验；[失败批次审阅入口](http://127.0.0.1:18765/r/vnl-ball-physics/review/index.html)已切换指向归档目录并保留 `needs_changes` 现场。后台下载进度见 `${VOLLEY_DATA_ROOT}/shared_assets/volley3d/datasets/volleyball_.zip.status.json`。
-- **待人类决策**：无；已明确主线 A 以 2D 球场平面还原为目标、3D/物理求解作消偏中间件（基于名单的实名身份关联仍由用户后续自行调研启动）。
-- **下一步**：1）执行**联动验证 2**——在两段已标定 VNL 片段上，用触球球员的球场地面 `(x, y)` 坐标 + `wham-mot` 提供的手部相对高度 `z` 替代单纯重投影高度拟合，重测 2D 球场投影球路 → [主线 A 2D 联动方案](../notes/proposed/2026-12-02-mainline-a-2d-linkage.md)；2）跟踪 `Volleyball` 下载终态并核对两个数据包结构；3）关联子任务见 [VNL 场地与跳跃诊断](vnl-court-jump-validation.md) 与 [WHAM 视频恢复](wham-video-runtime.md)。
+- **当前阶段**：联动验证 2 已完成两个初步示例，每段四种方法与八种扰动；男排起点从旧版场外回到场内邻近球员区域，仍存在端点贴合与人体尺度误差，女排投影一致性未优于旧版。结果已归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_ball_interaction_human_linkage/`，质量待人工审阅 → [实验记录](../notes/experiments/ball_interaction/2026-12-02-human-linkage.md)。前版失败现场保留；核心模型资源齐备。`VolliQ` 全量包已完成；`Volleyball` 最后记录为 2026-12-02 21:23 的 78.184%，本轮未核查下载状态。
+- **运行中实验**：无本任务模型实验；人手联动批次已建档、归档并更新 HTTP 注册，服务端检查完成，正式审批为 `pending`。
+- **待人类决策**：审阅[人手联动两段示例](http://127.0.0.1:18765/r/vnl-human-linkage/review/index.html)，分别判断触球位置、平面走向及当前残余偏差是否可接受；页面意见保存回远程。
+- **下一步**：根据审阅分离地面支撑点定义、人体尺度/相机朝向和触球时间误差，重点解释男排二传端点冲突；更改拟合口径须升级协议并完整重评。后续核对 `Volleyball` 下载终态与数据包结构；关联任务见 [VNL 场地与跳跃诊断](vnl-court-jump-validation.md) 与 [WHAM 视频恢复](wham-video-runtime.md)。
 
 ## 推进脉络
 
 > 严格按 `YYYY-MM-DD HH:MM` 时间倒序排列。
+
+- [x] **2026-12-02 22:04 | 人手约束联动两段示例交付，待审阅**：复用既有缓存接通球场位置、相机坐标人体与球路；补充女排二传人工起落，保留直接人体/射线融合/中段约束与旧版对照。13 项数值测试、隔离浏览器交互及归档后 120 项 HTTP 检查通过；正式审批 `pending`，不将运行通过视为质量通过 → [实验记录](../notes/experiments/ball_interaction/2026-12-02-human-linkage.md)。
 
 - [x] **2026-12-02 21:22 | 球路失败批次归档、口径收束与联动方案落盘**：将 `20261202_ball_interaction_vnl_physics`（`needs_changes`）原样归档并同步内部软链与 HTTP 注册表，清空本地 `experiments/`；同步 `Volleyball` 续传至 78.184%；用户确认主线 A 2D 球场化口径，下轮接入球员球场 `(x, y)` 与 `wham-mot` 手部高度约束重测 → [球路诊断记录](../notes/experiments/ball_interaction/2026-12-02-vnl-physics-diagnostic.md) / [联动方案](../notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
 
