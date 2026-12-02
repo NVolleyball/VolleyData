@@ -29,7 +29,7 @@
 
 - 探索期可基于既有公开数据集或外部工作独立验证，具体技术路线待调研后确定。
 - 已完成 120 帧运行检查及 VNL 8 段 / 4,170 帧双模型诊断，质量审阅 pending；轨迹 ID 不代表实名身份。见 [VNL 实验记录](../.agents/notes/experiments/2026-12-01-vnl-dual-baseline.md)。
-- 首轮场地跳跃诊断被人工判为需要改进；三事件落地对照表明腾空滤波污染和女排偏早落地标注是重要原因，第二轮待人工验收。没有空中三维真值；同一只脚的接地点也不等于身体中心。见[首轮实验](../.agents/notes/experiments/game_state/2026-12-01-vnl-court-jump.md)与[落地对照](../.agents/notes/experiments/game_state/2026-12-02-vnl-landing-ablation.md)。
+- 首轮场地跳跃诊断被人工判为需要改进；三事件落地对照表明腾空滤波污染和女排偏早落地标注是重要原因，第二轮 D 组整体视觉效果已获用户基本认可，但依赖助手人工标注，非自动化能力验收。没有空中三维真值；同一只脚的接地点也不等于身体中心。见[首轮实验](../.agents/notes/experiments/game_state/2026-12-01-vnl-court-jump.md)与[落地对照](../.agents/notes/experiments/game_state/2026-12-02-vnl-landing-ablation.md)。
 - 未实现自动球场关键点头、自动跳跃检测、球队/实名身份关联或完整三维比赛状态重建。
 - 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 
