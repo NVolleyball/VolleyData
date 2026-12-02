@@ -1,6 +1,6 @@
 ---
 status: needs_human
-updated: 2026-12-02 22:04
+updated: 2026-12-02 23:57
 ---
 
 # Volley3D 跨模块资料与资源准备
@@ -8,14 +8,18 @@ updated: 2026-12-02 22:04
 ## 当前状态
 
 - **目标**：围绕 Volley3D 论文路线，完成 `game_state`、`ball_interaction`、`pose_motion` 可复用资产准备，并在主线 A **2D 球场化**口径下验证球员与球的平面还原链路。
-- **当前阶段**：联动验证 2 已完成两个初步示例，每段四种方法与八种扰动；男排起点从旧版场外回到场内邻近球员区域，仍存在端点贴合与人体尺度误差，女排投影一致性未优于旧版。结果已归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_ball_interaction_human_linkage/`，质量待人工审阅 → [实验记录](../notes/experiments/ball_interaction/2026-12-02-human-linkage.md)。前版失败现场保留；核心模型资源齐备。`VolliQ` 全量包已完成；`Volleyball` 最后记录为 2026-12-02 21:23 的 78.184%，本轮未核查下载状态。
-- **运行中实验**：无本任务模型实验；人手联动批次已建档、归档并更新 HTTP 注册，服务端检查完成，正式审批为 `pending`。
-- **待人类决策**：审阅[人手联动两段示例](http://127.0.0.1:18765/r/vnl-human-linkage/review/index.html)，分别判断触球位置、平面走向及当前残余偏差是否可接受；页面意见保存回远程。
-- **下一步**：根据审阅分离地面支撑点定义、人体尺度/相机朝向和触球时间误差，重点解释男排二传端点冲突；更改拟合口径须升级协议并完整重评。后续核对 `Volleyball` 下载终态与数据包结构；关联任务见 [VNL 场地与跳跃诊断](vnl-court-jump-validation.md) 与 [WHAM 视频恢复](wham-video-runtime.md)。
+- **当前阶段**：联动验证 2 已从获用户初步认可的两段扩展至四个连续回合，37 个节点 / 33 段球路，连续播放与远程保存已验证，质量待审阅。女排大残差、男排极短网口异常速度和人体降级原样披露 → [连续回合实验记录](../notes/experiments/ball_interaction/2026-12-02-rally-linkage.md)。前版失败现场保留；核心模型资源齐备。`VolliQ` 全量包已完成；`Volleyball` 最后记录为 2026-12-02 21:23 的 78.184%，本轮未核查下载状态。
+- **运行中实验**：本任务暂无；四回合结果归档到 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_ball_interaction_rally_linkage/`，新增两例人体输出登记共享资产供后续复用。前轮两段审批 `approved`，本批 `pending`。
+- **待人类决策**：审阅[四回合连续人球联动](http://127.0.0.1:18765/r/vnl-rally-linkage/review/index.html)，确认连续攻防整体效果与优先改进的具体片段；页面支持逐回合及总体意见保存。
+- **下一步**：按视觉反馈优先诊断网口极短分段、人体端点冲突与新增女排大残差，修改协议后完整重评。后续核对 `Volleyball` 下载终态与数据包结构；关联任务见 [VNL 场地与跳跃诊断](vnl-court-jump-validation.md) 与 [WHAM 视频恢复](wham-video-runtime.md)。
 
 ## 推进脉络
 
 > 严格按 `YYYY-MM-DD HH:MM` 时间倒序排列。
+
+- [ ] **2026-12-02 23:57 | 四回合连续联动交付，待视觉验收**：接续中断工作，完成复核、归档与人体共享资产登记。四例全部保留，16 项数值测试与隔离浏览器播放/保存检查通过；披露女排大残差、男排约 76.85 m/s 异常网口段，正式审批仍 `pending` → [连续回合记录](../notes/experiments/ball_interaction/2026-12-02-rally-linkage.md)。
+
+- [x] **2026-12-02 22:18 | 获初步视觉认可，启动连续回合扩展**：用户反馈“看起来效果不错”，要求更多样本与整个来回球；前轮两段审批记为 `approved`，范围为初步整体视觉。新批次固定原两例及女排第49、男排第35回合，复用检测缓存并补充新片人体推理 → [前轮记录](../notes/experiments/ball_interaction/2026-12-02-human-linkage.md)。
 
 - [x] **2026-12-02 22:04 | 人手约束联动两段示例交付，待审阅**：复用既有缓存接通球场位置、相机坐标人体与球路；补充女排二传人工起落，保留直接人体/射线融合/中段约束与旧版对照。13 项数值测试、隔离浏览器交互及归档后 120 项 HTTP 检查通过；正式审批 `pending`，不将运行通过视为质量通过 → [实验记录](../notes/experiments/ball_interaction/2026-12-02-human-linkage.md)。
 
