@@ -1,6 +1,6 @@
 ---
 status: needs_human
-updated: 2026-12-02 23:38
+updated: 2026-12-03 00:35
 ---
 
 # VNL 人工球场标定、地面轨迹与跳跃修正
@@ -8,14 +8,16 @@ updated: 2026-12-02 23:38
 ## 当前状态
 
 - **目标**：完整小分内保持双方真实球员身份并恢复可靠2D轨迹；逐帧区分观测、估计和未知。
-- **当前阶段**：用户判定男排全员版有明显问题，审批`needs_changes`；已定位L2/D8、L3/D9的原MOT串人、漏检切段、偏后起落和错误接地端点。12个编号持续存在不等于12人身份持续正确 → [整分记录及顶部纠偏](../notes/experiments/game_state/2026-12-02-rally-tracking.md)。
-- **运行中实验**：无；原结果保留，原因排查证据追加在归档`${VOLLEY_DATA_ROOT}/Archived/eval/20261202_game_state_rally_tracking/review/feedback/`，本轮未修改算法输出。
-- **待人类决策**：讨论下一轮修复路线；[诊断对照](http://127.0.0.1:18765/r/vnl-rally-tracking/review/feedback/index.html)显示原框混淆及时间段，不把短缺口补齐视为身份正确。
-- **下一步**：优先检查遮挡前后身份关联、同框骨架可靠性和跨缺口跳跃边界，再重算可信接地端点；暂不扩大样本数量。
+- **当前阶段**：用户判定男排全员版有明显问题，审批 `needs_changes`；已定位 L2/D8、L3/D9 的原 MOT 串人、漏检切段、偏后起落和错误接地端点，并核实追踪前端已接入 Volley3D 同款组件（YOLOX + Deep-EIoU + OSNet）且原论文未提供专门的网前 ID 交换纠错模块；起落检测仍为本项目替代基线（未复现 PoseConvSpot）。12 个编号持续存在不等于 12 人身份持续正确 → [整分记录及顶部纠偏](../notes/experiments/game_state/2026-12-02-rally-tracking.md)。
+- **运行中实验**：无；原结果保留，原因排查证据追加在归档 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_game_state_rally_tracking/review/feedback/`，本轮未修改算法输出。
+- **待人类决策**：拍板下一轮修复切入点与身份纠错方向——先落地“重叠区拒止 + 跨短缺口起落 + 硬接地门控”，并决策网前 ID 交换纠错采用球衣号 OCR 稀疏锚点、高重叠打断后全局重连，还是局部强跟踪；[诊断对照](http://127.0.0.1:18765/r/vnl-rally-tracking/review/feedback/index.html)保留原框混淆现场。
+- **下一步**：待人类拍板推进顺序（与 [Volley3D 联动 2](volley3d-resource-research.md) 统筹）；先补高重叠不可信区拒止、跨 3–5 帧缺口起落扫描与身份/接地硬门控，再按选定路线攻克网前 ID 交换；暂不扩大样本数量。
 
 ## 推进脉络
 
 > 严格按 `YYYY-MM-DD HH:MM` 时间倒序排列。
+
+- [x] **2026-12-03 00:35 | 核实 Volley3D 追踪边界并收束下轮两层修复路线**：确认追踪链路已启用 Volley3D 主要组件（YOLOX + Deep-EIoU + OSNet）且原方法无专门网前 ID 交换纠错，起落检测仍为替代基线；收束下轮为“重叠拒止/跨短缺口/硬接地门控”与“球衣号 OCR 锚点或全局重连”两层候选，等待与联动 2 统筹拍板 → [2D 联动方案进展](../notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
 
 - [x] **2026-12-02 23:38 | 男排全员版反馈需要改进，定位遮挡级联错误**：用户指出L2/L3漂移与交换。原MOT框已混淆，D8漏检切断起落扫描，D9落地端点落在错配区；直接复用脚点与前版相同，单人成功未覆盖这两例。仅诊断未修复 → [记录纠偏](../notes/experiments/game_state/2026-12-02-rally-tracking.md)。
 
