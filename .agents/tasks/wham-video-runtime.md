@@ -1,21 +1,23 @@
 ---
-status: needs_human
-updated: 2026-12-02 20:41
+status: active
+updated: 2026-12-02 21:22
 ---
 
 # WHAM 完整视频推理与 VNL 人体恢复验证
 
 ## 当前状态
 
-- **目标**：先解决真实比赛中模型身份漂移、遮挡后丢人和场边干扰；姿态精度后置。
-- **当前阶段**：MOT身份/框驱动WHAM的两片407帧对照已完成，覆盖改善、场边模型减少；女排D2/D5与男排D8/D11重叠时仍有姿态指向同一人体的疑点。工程交付完成，未宣称遮挡问题解决。
-- **运行中实验**：无；对照归档 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_pose_motion_wham_mot/`；原WHAM基线保留。
-- **待人类决策**：在[MOT前端对照](http://127.0.0.1:18765/r/wham-mot/review/index.html)确认球员覆盖与剩余漂移；重点女排164–168、男排146/151及250/251帧。两份正式审批保持pending，球员名单仍为助手候选。
-- **下一步**：针对重叠框内姿态归属做歧义检测和待修复标记，验证轨迹碎片重关联；暂不推进三维精度与球场融合。不以MOT绑定覆盖代替身份准确率。
+- **目标**：为主线 A（2D 球场化比赛状态重建）提供稳定跟人、可追溯的脚部/接地与手部相对高度线索；近景精细三维姿态精度解耦至主线 B 后续推进。
+- **当前阶段**：MOT 身份/框驱动 WHAM 的两片 407 帧对照（`20261202_pose_motion_wham_mot`）已获人类阶段性认可（两段 `approval.json` 记为 `approved`，范围限定为主线 A 下游联动）；暂缓死磕极少数网口重叠帧的姿态串人。原原生前端 VNL 基线（`20261202_pose_motion_wham_vnl`）已按 20:15 反馈记为 `needs_changes`。
+- **运行中实验**：无；全部实验已归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_pose_motion_wham_mot/`（及原基线 `20261202_pose_motion_wham_vnl/`）。
+- **待人类决策**：无；[MOT前端对照](http://127.0.0.1:18765/r/wham-mot/review/index.html)两段远程审批均已落盘 `approved`。
+- **下一步**：直接复用已归档 `wham-mot` 输出推进跨模块 2D 联动（向 `game_state` 供给自动脚点/接触线索、向 `ball_interaction` 供给手部相对高度线索）；自动球员名单筛选、重叠低置信帧标记与主线 B 近景姿态精度留待联动验证后按需推进 → [主线 A 2D 联动方案](../notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
 
 ## 推进脉络
 
 > 严格按 `YYYY-MM-DD HH:MM` 时间倒序排列。
+
+- [x] **2026-12-02 21:22 | MOT前端获下游联动认可，转入跨模块 2D 联调**：用户确认 `wham-mot` 当前效果对下游联动已够用，并明确主线 A 以 2D 球场化为最终目标、暂缓深挖少数重叠姿态串人；两段 `approval.json` 更新为 `approved`（原 `wham-vnl` 记 `needs_changes`），沉淀跨线联动方案 → [对照记录](../notes/experiments/pose_motion/2026-12-02-wham-mot-frontend.md) / [联动方案](../notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
 
 - [x] **2026-12-02 20:41 | MOT前端对照完成，重叠姿态仍待修复**：两片输出1986/1987、2806/2809个既有MOT观测；三个起落区间输出完整，但女排D2/D5、男排D8/D11仍有重复姿态疑点。交付旧/新/原片同步页面、疑点跳转与远程审批，浏览器及24项HTTP检查通过，待人工视觉验收 → [对照记录](../notes/experiments/pose_motion/2026-12-02-wham-mot-frontend.md)。
 - [x] **2026-12-02 20:28 | 接续身份与遮挡优先路线**：用户要求在引用会话基础上推进；保持WHAM主体，改用MOT前端、候选球员集合与缺帧拆段。冻结两片输入、组合配置和源码，启动运行 → [对照记录](../notes/experiments/pose_motion/2026-12-02-wham-mot-frontend.md)。

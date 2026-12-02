@@ -7,6 +7,8 @@ task: volley3d-resource-research.md
 
 # VNL 人工边界辅助的三维球路物理诊断
 
+> **2026-12-02 21:22 归档与方向更新**：本批失败现场已按原样归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_ball_interaction_vnl_physics/`（内部 `browser-test/site/` 软链与 `review_tools` 注册表已同步更新，HTTP 审阅入口不变，`needs_changes` 状态原样保留）。后续按主线 A 2D 球场化口径推进跨模块联动：接入球员球场 `(x, y)` 位置与 `wham-mot` 手部相对高度约束重测 → [联动方案](../../proposed/2026-12-02-mainline-a-2d-linkage.md)。
+
 > **2026-12-02 19:26 人类审阅反馈**：用户反馈“看起来非常不准确”，本批质量未通过，`review/approval.json` 标记 `needs_changes`。用户进一步询问原版 Volley3D 对触球的依赖；核对论文确认原版需要触球分段、碰撞球员/手部关联及世界坐标中的三维接触端点。本批使用人工事件帧、相机假设与重投影高度拟合替代三维手部端点，其结果不能代表原版 Volley3D 的恢复效果。原始结果与失败现场保留；后续方向仍在讨论，未启动新实验。
 
 ## 问题与结论

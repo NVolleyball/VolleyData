@@ -37,10 +37,10 @@
 
 - 需兼顾比赛广播画面与个人训练画面两类输入条件，可直接使用个人训练素材先行探索。
 - neutral/male/female 已全部补齐并通过身体模型检查；完整视频使用官方默认 neutral，不能解释为三种性别的视频效果均已验收。
-- WHAM 两段官方视频全流程已通；VNL 两片共 407 帧 local 恢复已交付，质量待人工审阅，见[VNL 实验记录](../.agents/notes/experiments/pose_motion/2026-12-02-wham-vnl.md)。无三维真值精度评测；global 不等于球场标定，官方世界视图仅显示最长轨迹且相机随动。
+- WHAM 两段官方视频全流程已通；VNL 两片共 407 帧原生 local 恢复已归档，因遮挡漂移与场边干扰审阅记 `needs_changes`，见[VNL 实验记录](../.agents/notes/experiments/pose_motion/2026-12-02-wham-vnl.md)。无三维真值精度评测；global 不等于球场标定，官方世界视图仅显示最长轨迹且相机随动。
 - VNL 的 WHAM ID 与 Deep-EIoU ID 独立；逐帧关联拒绝低 IoU/歧义匹配，不自动合并人物或填补缺帧。重投影差异仅是前后端一致性，不能用于证明三维手腕精度。
 - MOT 对照通过 `frontend.json` 映射连续段到原MOT身份；任意缺帧拆段，少于2帧的孤立段拒绝。球员集合为助手候选，输入MOT与框内姿态仍可能串人；不将绑定覆盖当作身份准确率，不自动补遮挡动作。
-- [MOT对照审阅](http://127.0.0.1:18765/r/wham-mot/review/index.html)已完成两片407帧交付；可见球员覆盖改善，但女排D2/D5与男排D8/D11有重叠姿态疑点，待人工验收。源与结果归档路径见对照记录。
+- [MOT对照审阅](http://127.0.0.1:18765/r/wham-mot/review/index.html)已完成两片 407 帧交付并获主线 A 下游 2D 联动阶段性认可（两段 `approval.json` 记 `approved`），暂缓死磕少数重叠帧姿态串人；源与结果归档路径见对照记录，后续联动见[2D 联动方案](../.agents/notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
 - 本机原生扩展使用 CUDA 11.8 / A6000；DPVO 必须使用已验证的 Eigen 3.4.0，系统 3.3.7 编译版曾出现 CUDA 几何运算阻塞。
 - 统一复用共享资产 `volley3d/body_models/smpl/`；旧 HMR2 错误 gender 别名移存 `body_models/rejected/hmr2_gender_aliases/`。完整 SMPL 模型仍遵循原始模型许可，不随 Git 分发。
 - 身体资产维护仍用 `fetch_smpl_assets.py`、`prepare_gender_models.py`、`check_smpl_assets.py`；后两者使用既有 `envs/core/bin/python`，用法见 SMPL 记录。

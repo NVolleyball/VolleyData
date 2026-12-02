@@ -1,21 +1,23 @@
 ---
 status: active
-updated: 2026-12-02 19:26
+updated: 2026-12-02 21:22
 ---
 
 # Volley3D 跨模块资料与资源准备
 
 ## 当前状态
 
-- **目标**：围绕 Volley3D 论文路线，完成 `game_state`、`ball_interaction`、`pose_motion` 可复用代码/数据/权重资产准备及核心基线验证。
-- **当前阶段**：论文、4 个核心权重、SMPL 三种性别模型（neutral/male/female）及工程运行环境均已齐备；Deep-EIoU / WASB 冒烟、VNL 八回合双模型与 3D 球路物理 Oracle 均已**通过人类审阅并归档**；VolliQ 全量包已于 12 月 2 日 10:10 下载完成（55,791,917,380 字节、199,254 个 ZIP 条目，尚未逐文件解压验收）；Volleyball 在 SSL 异常中断后已于 12 月 2 日 18:34 恢复 8 线程断点续传（2026-12-02 18:35 采样 61.527%）。
-- **运行中实验**：本任务无运行中的模型实验；VNL 球路两段人工辅助诊断（24 个假设）已获人类反馈“看起来非常不准确”，质量未通过，`review/approval.json` 为 `needs_changes`；失败现场保留在 `experiments/20261202_ball_interaction_vnl_physics/`。后台大包下载见 `${VOLLEY_DATA_ROOT}/shared_assets/volley3d/datasets/{volliq,volleyball_}.zip.status.json`（进度以 `.status.json` 和 `.ranges.json` 为准，不看稀疏 `.part` 大小）；此前批次已归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/`。
-- **待人类决策**：无即时审批项；正在讨论原版 Volley3D 的触球分段、球员/手部关联及三维端点依赖，尚未确定下一轮方案。本批用重投影高度拟合替代三维手部端点，不能代表原版效果。[失败批次审阅入口](http://127.0.0.1:18765/r/vnl-ball-physics/review/index.html) 保留。基于名单的实名身份关联仍由用户后续自行调研启动。
-- **下一步**：1）依据本批审阅补强接触位置/高度与相机的独立约束，再按新版本协议验证真实球路，暂不扩大为全回合自动恢复；2）跟踪 Volleyball 下载终态，并核对两个数据包的数据结构；3）关联子任务见 [VNL 场地与跳跃诊断](vnl-court-jump-validation.md) 与 [WHAM 视频恢复](wham-video-runtime.md)。
+- **目标**：围绕 Volley3D 论文路线，完成 `game_state`、`ball_interaction`、`pose_motion` 可复用资产准备，并在主线 A **2D 球场化**口径下验证球员与球的平面还原链路。
+- **当前阶段**：核心论文、4 组权重、SMPL 三性别模型及运行环境均已齐备；Deep-EIoU / WASB、VNL 八回合双模型与球路物理 Oracle 已通过审阅并归档；VNL 球路首轮纯重投影拟合诊断（`needs_changes`）已原样归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_ball_interaction_vnl_physics/`（本地 `experiments/` 已清空）。`VolliQ` 全量包已完成（55.79 GB）；`Volleyball` 8 线程续传运行中（2026-12-02 21:23 采样 **78.184%**，48.49 / 62.02 GB）。
+- **运行中实验**：无运行中模型实验；[失败批次审阅入口](http://127.0.0.1:18765/r/vnl-ball-physics/review/index.html)已切换指向归档目录并保留 `needs_changes` 现场。后台下载进度见 `${VOLLEY_DATA_ROOT}/shared_assets/volley3d/datasets/volleyball_.zip.status.json`。
+- **待人类决策**：无；已明确主线 A 以 2D 球场平面还原为目标、3D/物理求解作消偏中间件（基于名单的实名身份关联仍由用户后续自行调研启动）。
+- **下一步**：1）执行**联动验证 2**——在两段已标定 VNL 片段上，用触球球员的球场地面 `(x, y)` 坐标 + `wham-mot` 提供的手部相对高度 `z` 替代单纯重投影高度拟合，重测 2D 球场投影球路 → [主线 A 2D 联动方案](../notes/proposed/2026-12-02-mainline-a-2d-linkage.md)；2）跟踪 `Volleyball` 下载终态并核对两个数据包结构；3）关联子任务见 [VNL 场地与跳跃诊断](vnl-court-jump-validation.md) 与 [WHAM 视频恢复](wham-video-runtime.md)。
 
 ## 推进脉络
 
 > 严格按 `YYYY-MM-DD HH:MM` 时间倒序排列。
+
+- [x] **2026-12-02 21:22 | 球路失败批次归档、口径收束与联动方案落盘**：将 `20261202_ball_interaction_vnl_physics`（`needs_changes`）原样归档并同步内部软链与 HTTP 注册表，清空本地 `experiments/`；同步 `Volleyball` 续传至 78.184%；用户确认主线 A 2D 球场化口径，下轮接入球员球场 `(x, y)` 与 `wham-mot` 手部高度约束重测 → [球路诊断记录](../notes/experiments/ball_interaction/2026-12-02-vnl-physics-diagnostic.md) / [联动方案](../notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
 
 - [-] **2026-12-02 19:26 | VNL 球路人类质量未通过**：用户反馈“看起来非常不准确”，正式审批记为 `needs_changes`；核对原版依赖，确认本批缺少可靠三维手部触球端点，不能用其效果评判原版 Volley3D。保留失败结果并继续讨论，未启动新实验 → [本批实验记录](../notes/experiments/ball_interaction/2026-12-02-vnl-physics-diagnostic.md)。
 
