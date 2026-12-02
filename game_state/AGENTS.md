@@ -27,12 +27,15 @@
 - `runtime/pose_linkage.py --experiment <实验目录> prepare|run`：使用 WHAM 环境；`prepare` 另传 `--landing <D组归档> --wham <MOT人体归档>`。只读复用缓存，输出固定边界的自动踝点/网格足点对照与脚速起落探针；[联动记录](../.agents/notes/experiments/game_state/2026-12-02-pose-game-linkage.md)定义协议及限制。
 - 自动流程：WHAM环境运行 `runtime/auto_grounding.py --experiment <新目录> --source <WHAM-MOT批次> --calibration <标定批次> [--clip <视频ID> --track-id <球员ID>] [--contacts <既有接触缓存>] all`；自动导出接触、识别起落、取点并生成报告。首次重放可传`--gpu`；`--reference`只供事后D/F对照，非推理输入；协议与复现见[自动化记录](../.agents/notes/experiments/game_state/2026-12-02-auto-grounding.md)。
 
+- 整分全员入口：WHAM环境运行 `runtime/rally_tracking.py --experiment <新目录> --source <标定批次> --grounding <自动脚点批次> prepare`，再依次`run`、`report`；自动选每侧6身份、同镜头标定扩展、碎片关联与状态化缺口，复用前端缓存，无需GPU。见[整分记录](../.agents/notes/experiments/game_state/2026-12-02-rally-tracking.md)及[全员审阅](http://127.0.0.1:18765/r/vnl-rally-tracking/review/index.html)。
+
 ## 当前已知限制与约束
 
 - 探索期可基于既有公开数据集或外部工作独立验证，具体技术路线待调研后确定。
 - 已完成 120 帧运行检查及 VNL 8 段 / 4,170 帧双模型诊断，已获人类整体认可并归档；轨迹 ID 不代表实名身份。见 [VNL 实验记录](../.agents/notes/experiments/2026-12-01-vnl-dual-baseline.md)。
 - 首轮场地跳跃诊断被人工判为需要改进；三事件落地对照表明腾空滤波污染和女排偏早落地标注是重要原因，第二轮 D 组整体视觉效果已获用户基本认可，但依赖助手人工标注，非自动化能力验收。没有空中三维真值；同一只脚的接地点也不等于身体中心。已开展 `wham-mot` 自动脚点联动，原基线口径见[落地对照](../.agents/notes/experiments/game_state/2026-12-02-vnl-landing-ablation.md)与[2D 联动方案](../.agents/notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
 - 联动1固定边界E/F已获初步外观认可；[自动版审阅](http://127.0.0.1:18765/r/vnl-auto-grounding/review/index.html)包含25个候选身份、29个事件（1个端点拒绝），三个原参考事件起落偏差在2帧内。推理不读人工起落/脚点，使用本项目的脚/髋运动拟合＋WHAM接触分数，非PoseConvSpot复现；额外候选、遮挡/换脚和新视频泛化尚待验收。
+- 整分版两例各12个持续身份，主镜头有框人帧覆盖99.72%/96.78%，非身份或位置准确率；男排仍有49个人帧位置未知和16个人帧落地拒绝，缓存外回退框底，切镜不虚构全场位置。
 - 未实现自动球场关键点头、经新视频验证的可靠自动跳跃检测、球队/实名身份关联或完整三维比赛状态重建；自动流程仍消费已标定主镜头及既有MOT/人体缓存。
 - 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 

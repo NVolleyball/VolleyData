@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>完整一分 · 全员连续追踪</title>
+<style>
+:root{color-scheme:dark;--bg:#111a21;--panel:#192630;--ink:#edf3f6;--muted:#a9bac5;--left:#ffbd66;--right:#65cce8;--line:#344650}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,sans-serif}main{max-width:1580px;padding:24px;margin:auto}h1{font-size:26px;margin:6px 0}h2{font-size:18px}p{margin:8px 0}a{color:var(--right)}.muted{color:var(--muted)}.top,.controls,.stats{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.top{justify-content:space-between}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:15px;margin-top:16px}select,button,textarea{font:inherit;color:inherit;background:#253643;border:1px solid #536571;border-radius:5px;padding:6px 10px}button{cursor:pointer}button:disabled,select:disabled,textarea:disabled{opacity:.5;cursor:default}select{max-width:100%}textarea{width:100%;min-height:75px}button:hover{border-color:#dbe4e9}.stats>div{flex:1;min-width:145px}.stats strong{font-size:23px;display:block}.viewer{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(340px,1fr);gap:16px;align-items:start}.movie{position:relative;width:100%;aspect-ratio:16/9;background:#080e12}video,.movie canvas{position:absolute;width:100%;height:100%;top:0;left:0}.movie canvas{pointer-events:none}.court{width:100%;display:block;background:#101b22;border-radius:6px}#seek{width:100%}.roster{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.player{border-top:3px solid var(--left);padding:5px;min-width:0;font-size:12px}.player.right{border-color:var(--right)}.player.active{background:#405260}.player strong{font-size:17px}.player .state{display:block;color:var(--muted)}.timeline{width:100%;height:110px;cursor:pointer}.warning{color:#ffd58b}.small{font-size:13px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:7px;border-bottom:1px solid var(--line)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}details{margin-top:12px}summary{cursor:pointer}.error{color:#ffb4a9;white-space:pre-wrap}#frame{font-variant-numeric:tabular-nums}label{display:inline-flex;align-items:center;gap:5px}input[type=checkbox]{accent-color:#65cce8}@media(max-width:1000px){.viewer,.grid{grid-template-columns:1fr}.roster{grid-template-columns:repeat(6,1fr)}}@media(max-width:600px){main{padding:10px}.roster{grid-template-columns:repeat(3,1fr)}h1{font-size:22px}.controls{gap:7px}}
+</style></head><body><main>
+<div class="top"><div><div class="muted small">VolleyData / 整分全员诊断</div><h1>完整一分 · 全员连续追踪</h1></div><select id="clip" aria-label="选择回合"></select></div>
+<p>同一画面同步查看双方各 6 个持续身份。<b>L / R 编号是本回合身份，不是球衣号码。</b>实体圆点表示有视频框观测，空心圆表示短缺口估计；未知位置保留空缺。</p>
+<div class="stats panel" id="stats"></div>
+<div class="panel">
+<div class="viewer"><div><div class="movie"><video id="video" preload="metadata" playsinline muted></video><canvas id="overlay" width="960" height="540"></canvas></div><p id="frame"></p></div><div><canvas class="court" id="court" width="560" height="360"></canvas><p class="muted small" id="current"></p><p class="small">橙色＝左侧球队，青色＝右侧球队。轨迹尾长 1 秒。叉号＝地面投影；腾空时不应贴在鞋底。</p></div></div>
+<div class="controls"><button id="play">播放</button><button id="prev">−1帧</button><button id="next">+1帧</button><button id="main">主镜头开始</button><button id="serve">发球附近</button><button id="tail">主镜头结束</button><select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input id="boxes" type="checkbox" checked>人物框</label><label><input id="feet" type="checkbox" checked>地面投影</label><label><input id="trails" type="checkbox" checked>轨迹尾迹</label></div>
+<input id="seek" type="range" min="0" value="0" step="1" aria-label="视频帧">
+<div id="media" class="error" role="status"></div>
+<div class="roster" id="roster"></div>
+<p class="small muted">点击身份可高亮跟踪，再次点击恢复全员。短缺口插值、自动腾空修正、框底回退与位置拒绝分别标出；没有把“固定12个身份”当作“逐帧观测到12人”。</p>
+<canvas class="timeline" id="timeline" width="1200" height="110" aria-label="全片覆盖时间线"></canvas>
+<p class="small muted">覆盖时间线：上排是原框观测人数，下排是有2D位置的人数（含估计）；灰色为非主镜头。点击可跳转。原视频前后特写保留，场地位置不跨切镜外推。</p>
+</div>
+<div class="grid"><div class="panel"><h2>这段的检查入口</h2><div id="checks"></div><p id="scope" class="small muted"></p><p><a id="movie-link">打开带全场图的完整叠加视频</a> · <a id="json-link">原始逐帧结果</a></p></div>
+<div class="panel"><h2>远程保存审阅意见</h2><p class="small muted">仅保存当前回合的人工意见；程序验证通过不等于效果验收。</p><select id="decision" disabled><option value="pending">待审阅</option><option value="approved">该回合可接受</option><option value="needs_changes">需要改进</option></select><textarea id="notes" disabled placeholder="例如：某个身份在第几帧串人、位置偏移或缺失"></textarea><button id="save" disabled>保存到远程</button><span id="save-state" role="status">正在加载远程记录</span></div></div>
+<div class="panel"><h2>身份、连续性与方法来源</h2><div class="scroll"><table><thead><tr><th>持续身份</th><th>原MOT身份</th><th>有框帧数</th><th>估计帧数</th><th>位置缺失/拒绝</th><th>自动腾空候选</th><th>脚点 / 框底帧数</th></tr></thead><tbody id="table"></tbody></table></div><p id="links" class="warning small"></p>
+<details><summary>范围与失败边界</summary><p>复用上一批MOT、WHAM和自动起落缓存，自动选双方各6个名额；在原标定范围外沿同一镜头传播相机几何，人体缓存外自动回退到框底并标记。没有逐帧身份或位置真值，覆盖比例不是准确率。场地原标定仍依赖人工锚点。</p><p>相同MOT身份内部仍可能串人；网口重叠时人体足点可能偏向邻人。短缺口插值是离线估计，不是看到被遮挡的人；跨ID关联也仍需审阅。地面修正被拒绝时有框而无场地位置。未执行跨特写镜头身份重识别。</p></details></div>
+<p id="error" class="error"></p>
+</main><script src="client.js"></script><script>
+const $=id=>document.getElementById(id),video=$('video');let data,c,frame=0,selected=null,approval=null,dirty=false,loading=false;
+const colors={L:'#ffbd66',R:'#65cce8'};
+const statusNames={observed:'观测',interpolated:'遮挡估计',offscreen_estimate:'画外估计',missing:'位置未知',ground_rejected:'落地拒绝',outside_main_shot:'非主镜头'};
+const methodNames={pose:'自动脚点',air:'腾空修正',bbox:'框底回退',ground_rejected:'位置拒绝',interpolated:'插值',unavailable:'未知'};
+function saveDraft(){if(!approval||!c)return;approval.clips[c.id]={decision:$('decision').value,notes:$('notes').value};}
+function form(){const a=approval?.clips?.[c.id]||{};$('decision').value=a.decision||'pending';$('notes').value=a.notes||'';}
+function seek(f){if(!c)return;video.pause();frame=Math.max(0,Math.min(c.frames-1,Math.round(f)));video.currentTime=(frame+.05)/c.fps;draw();}
+function finite(p){return p&&p[0]!==null&&p[1]!==null;}
+function line(ctx,a,b){ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();}
+function draw(){if(!c)return;frame=Math.max(0,Math.min(c.frames-1,Math.floor(video.currentTime*c.fps+1e-4)));$('seek').value=frame;$('play').textContent=video.paused?'播放':'暂停';
+const count=c.counts[frame],visible=(count.observed||0)+(count.ground_rejected||0),estimated=(count.interpolated||0)+(count.offscreen_estimate||0),inShot=frame>=c.main_shot[0]&&frame<=c.main_shot[1];
+$('frame').textContent=`第 ${frame} / ${c.frames-1} 帧 · ${(frame/c.fps).toFixed(2)} 秒 · ${inShot?'主镜头':'非主镜头，全场位置未知'}`;
+$('current').textContent=`12 个持续身份：${visible} 人有框观测 · ${estimated} 人位置估计 · ${(count.missing||0)+(count.ground_rejected||0)+(count.outside_main_shot||0)} 人位置未知/拒绝`;
+const ov=$('overlay').getContext('2d');ov.clearRect(0,0,960,540);ov.font='bold 17px sans-serif';
+const ct=$('court').getContext('2d');ct.clearRect(0,0,560,360);const pos=p=>[42+(p[0]+2)*22,286-(p[1]+2)*22];ct.fillStyle='#283e42';const a=pos([0,9]),b=pos([18,0]);ct.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);ct.strokeStyle='#cbd8db';ct.lineWidth=1.5;ct.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);for(const x of [6,9,12]){ct.strokeStyle=x===9?'#edf3f6':'#6a8288';ct.lineWidth=x===9?2:1;line(ct,pos([x,0]),pos([x,9]));}ct.font='13px sans-serif';ct.fillStyle='#a9bac5';ct.fillText('左侧 L · 6 人',50,320);ct.fillText('右侧 R · 6 人',370,320);
+if(!inShot){ct.fillStyle='#ffd58b';ct.font='18px sans-serif';ct.fillText('非全场镜头：12 人位置未知',135,155);}
+for(const p of c.players){const s=p.states[frame],color=colors[p.side],alpha=selected && selected!==p.id ? .25 : 1;ov.globalAlpha=alpha;ct.globalAlpha=alpha;ov.strokeStyle=color;ov.fillStyle=color;ov.lineWidth=p.id===selected?3:1.5;
+ if($('boxes').checked&&s.bbox){const[x,y,w,h]=s.bbox;ov.strokeRect(x,y,w,h);ov.fillStyle='#111a21';ov.fillRect(x,y-22,32,21);ov.fillStyle=color;ov.fillText(p.id,x+3,y-6);}
+ if($('feet').checked&&finite(s.image_ground)){let[x,y]=s.image_ground;line(ov,[x-6,y],[x+6,y]);line(ov,[x,y-6],[x,y+6]);}
+ if(finite(s.xy)){
+  ct.strokeStyle=color;ct.fillStyle=color;ct.lineWidth=p.id===selected?2.5:1.3;
+  if($('trails').checked){for(let f=Math.max(c.main_shot[0],frame-Math.round(c.fps));f<frame;f++){const u=p.states[f].xy,v=p.states[f+1].xy;if(finite(u)&&finite(v))line(ct,pos(u),pos(v));}}
+  const[x,y]=pos(s.xy);ct.beginPath();ct.arc(x,y,p.id===selected?7:5,0,Math.PI*2);s.status==='observed'?ct.fill():ct.stroke();ct.font='bold 13px sans-serif';ct.fillText(p.id,x+7,y-7);
+ }
+ const card=$('p-'+p.id);card.classList.toggle('active',p.id===selected);card.querySelector('.state').textContent=`${statusNames[s.status]} · ${methodNames[s.method]}`;
+}
+ov.globalAlpha=ct.globalAlpha=1;drawTimeline();}
+function drawTimeline(){const el=$('timeline'),ctx=el.getContext('2d'),w=el.width;ctx.clearRect(0,0,w,110);ctx.fillStyle='#101b22';ctx.fillRect(0,0,w,110);const sx=f=>f/(c.frames-1)*w;
+for(let f=0;f<c.frames;f++){const a=c.counts[f],obs=(a.observed||0)+(a.ground_rejected||0),ground=c.players.filter(p=>finite(p.states[f].xy)).length;ctx.fillStyle=f<c.main_shot[0]||f>c.main_shot[1]?'#45515b':'#ffbd66';ctx.fillRect(sx(f),46-obs/12*30,Math.max(1,w/c.frames),obs/12*30||2);ctx.fillStyle='#65cce8';ctx.fillRect(sx(f),91-ground/12*30,Math.max(1,w/c.frames),ground/12*30||2);}
+ctx.strokeStyle='#fff';line(ctx,[sx(frame),0],[sx(frame),110]);ctx.fillStyle='#d5e0e5';ctx.font='12px sans-serif';ctx.fillText('观测人数 0–12',8,12);ctx.fillText('含估计的2D位置 0–12',8,59);}
+function selectClip(id,initialFrame){saveDraft();c=data.clips.find(x=>x.id===id);selected=null;$('clip').value=id;const s=c.summary;$('seek').max=c.frames-1;
+$('stats').innerHTML=`<div><strong>6 + 6</strong>持续身份名额</div><div><strong>${s.main_frames} 帧</strong>完整主镜头 / ${(s.main_frames/c.fps).toFixed(2)} 秒</div><div><strong>${(s.observed_fraction*100).toFixed(1)}%</strong>人帧有框覆盖，非准确率</div><div><strong>${s.all_12_observed_frames} 帧</strong>同时观测到全部12人</div>`;
+$('roster').innerHTML=c.players.map(p=>`<button id="p-${p.id}" class="player ${p.side==='R'?'right':''}"><strong>${p.id}</strong> <span>D${p.aliases.join(' / D')}</span><span class="state"></span></button>`).join('');for(const p of c.players)$('p-'+p.id).onclick=()=>{selected=selected===p.id?null:p.id;draw();};
+$('table').innerHTML=c.players.map(p=>{const n=p.counts,m=p.methods;return `<tr><td>${p.id}</td><td>${p.aliases.join(' → ')}</td><td>${(n.observed||0)+(n.ground_rejected||0)}</td><td>${(n.interpolated||0)+(n.offscreen_estimate||0)}</td><td>${(n.missing||0)+(n.ground_rejected||0)}</td><td>${p.events.length}</td><td>${(m.pose||0)+(m.air||0)} / ${m.bbox||0}</td></tr>`;}).join('');
+const links=c.players.flatMap(p=>p.links.map(l=>`${p.id}：D${l.from} → D${l.to}，缺口${l.gap_frames}帧、端点距离${l.distance_m.toFixed(2)}m；自动关联，未人工确认`));$('links').textContent=links.length?links.join('；'):'本片未合并不同MOT身份；已剔除不符合持续名额的短碎片。';
+$('scope').textContent=`原片${c.frames}帧全部保留。主镜头${c.main_shot.join('–')}；原人体缓存范围${c.camera.inherited_frames.join('–')}，边缘回退框底。${c.excluded_tracklets.length}条未纳入名额的轨迹仍在结果JSON保留。`;
+$('movie-link').href=`${c.id}-all.mp4`;$('json-link').href=`../clips/${c.id}/result.json`;
+const checks=[['主镜头开始',c.main_shot[0]],['全员运动中段',Math.round((c.main_shot[0]+c.main_shot[1])/2)],['主镜头尾部',c.main_shot[1]]];
+for(const p of c.players){for(const l of p.links){const f=p.states.find(s=>s.mot_id===l.to)?.frame;if(f!==undefined)checks.push([`${p.id} 跨ID接续`,f]);}const rej=p.events.find(e=>e.status!=='corrected');if(rej)checks.push([`${p.id} 自动落地拒绝`,rej.takeoff]);}
+const min=c.counts.slice(c.main_shot[0],c.main_shot[1]+1).map((x,i)=>({f:i+c.main_shot[0],n:(x.observed||0)+(x.ground_rejected||0)})).sort((a,b)=>a.n-b.n)[0];checks.push([`最低观测：${min.n}/12人`,min.f]);
+$('checks').innerHTML='';for(const[label,f]of checks){const b=document.createElement('button');b.textContent=`${label} · f${f}`;b.style.margin='4px';b.onclick=()=>seek(f);$('checks').append(b);}form();
+video.pause();video.src=`../clips/${c.id}/input.mp4`;$('media').textContent='';video.onloadedmetadata=()=>seek(initialFrame??c.main_shot[0]);video.load();}
+$('clip').onchange=()=>selectClip($('clip').value);$('play').onclick=()=>video.paused?video.play().catch(e=>$('media').textContent=e.message):video.pause();$('prev').onclick=()=>seek(frame-1);$('next').onclick=()=>seek(frame+1);$('main').onclick=()=>seek(c.main_shot[0]);$('serve').onclick=()=>seek(c.serve_frame_interval[0]);$('tail').onclick=()=>seek(c.main_shot[1]);$('seek').oninput=e=>seek(+e.target.value);$('rate').onchange=()=>video.playbackRate=+$('rate').value;
+for(const id of ['boxes','feet','trails'])$(id).onchange=draw;
+$('timeline').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width*(c.frames-1));};
+video.onseeked=draw;video.onpause=draw;video.onerror=()=>$('media').textContent='视频加载失败，请检查SSH隧道或刷新重试';
+function tick(){if(!video.paused)draw();requestAnimationFrame(tick);}requestAnimationFrame(tick);
+for(const id of ['decision','notes'])$(id).oninput=()=>{dirty=true;saveDraft();$('save-state').textContent='有未保存修改';};
+$('save').onclick=async()=>{saveDraft();$('save').disabled=true;try{approval.status='in_review';approval.quality_approved=false;approval.updated_at=new Date().toISOString();approval=await VolleyReview.save(approval);dirty=false;$('save-state').textContent='已保存到远程';}catch(e){$('save-state').textContent=`保存失败：${e.message}；修改仍保留`;}finally{$('save').disabled=false;}};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+(async()=>{try{const r=await fetch('../results.json');if(!r.ok)throw Error(`结果加载失败 ${r.status}`);data=await r.json();$('clip').innerHTML=data.clips.map(x=>`<option value="${x.id}">${x.title} · ${x.id}</option>`).join('');const query=new URLSearchParams(location.search),requested=query.get('clip'),f=query.has('frame')?Number(query.get('frame')):undefined;selectClip(data.clips.some(x=>x.id===requested)?requested:data.clips[0].id,Number.isFinite(f)?f:undefined);try{approval=await VolleyReview.load();approval.clips??={};form();for(const id of ['decision','notes','save'])$(id).disabled=false;$('save-state').textContent='已加载远程记录';}catch(e){$('save-state').textContent=`远程记录不可用：${e.message}`;}}catch(e){$('error').textContent=e.stack;}})();
+</script></body></html>
