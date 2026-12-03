@@ -10,7 +10,7 @@ const {chromium} = require(modulePath);
     executablePath, headless: true, args: ['--no-sandbox','--disable-dev-shm-usage'],
     viewport: {width: 1300, height: 900}, downloadsPath: work
   });
-  const errors = [], checked = [];
+  const errors = [], checked = [], compared=[];
   try {
     const page = await browser.newPage();
     page.on('pageerror', e => errors.push(String(e)));
@@ -24,6 +24,30 @@ const {chromium} = require(modulePath);
       await page.waitForFunction(() => document.querySelector('video').readyState >= 1);
       await page.selectOption('#mode','offset');
       assert(await page.locator('svg circle').count() > 0);
+      if(await page.locator('#start-review:visible').count()){
+        await page.waitForFunction(id=>current.id===id && currentRallies===rallyCache.get(id),id);
+        await page.uncheck('#follow');
+        const row=page.locator('.rally-row').nth(2);
+        await row.click();
+        const expected=await page.evaluate(()=>currentRallies.find(r=>r.rally===selectedRallyNo).recommended_clip);
+        for(const [mode,pts] of [['new',expected.start],['old',expected.serve_pred]]){
+          const button=page.locator('[data-compare="'+mode+'"]');
+          assert.equal(Number(await button.getAttribute('data-play')),pts);
+          await button.click();
+          await page.waitForFunction(t=>{
+            const v=document.querySelector('video');
+            return !v.paused && !v.seeking && v.currentTime>t+.1 && v.currentTime<t+2;
+          },pts);
+          await page.evaluate(()=>document.querySelector('video').pause());
+        }
+        await page.locator('#start-review summary').click();
+        assert(await page.locator('#whistles svg').count()>0);
+        await page.locator('#start-review summary').click();
+        await page.setViewportSize({width:390,height:844});
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        await page.setViewportSize({width:1300,height:900});
+        compared.push(id);
+      }
       const target = page.locator('figure button').first();
       const t = Number(await target.getAttribute('data-pts'));
       await target.click();
@@ -44,16 +68,24 @@ const {chromium} = require(modulePath);
     await ready();
     assert.equal(await page.inputValue('#notes'),'隔离浏览器往返验证');
     assert.equal(await page.inputValue('#decision'),'changes_requested');
-    await page.route('**/api/programmatic-test/approval',route=>route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'版本冲突'})}));
+    const concurrent=await browser.newPage();
+    await concurrent.goto(url);
+    await concurrent.waitForFunction(()=>!document.querySelector('#save').disabled);
+    await concurrent.selectOption('#decision','pending');
+    await concurrent.click('#save');
+    await concurrent.waitForFunction(()=>document.querySelector('#message').textContent==='已保存到远程');
+    await concurrent.close();
+    const conflict=page.waitForResponse(r=>r.url().endsWith('/api/programmatic-test/approval') && r.status()===409);
     await page.fill('#notes','保留编辑');
     await page.click('#save');
     await page.waitForFunction(() => document.querySelector('#message').textContent.includes('保存失败'));
+    await conflict;
     assert.equal(await page.inputValue('#notes'),'保留编辑');
     await page.setViewportSize({width:390,height:844});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(errors,[]);
     fs.writeFileSync(path.join(work,'browser.json'),JSON.stringify({
-      switched_played_and_sought:checked,saved_and_reloaded:true,failed_save_retains_edits:true,
+      switched_played_and_sought:checked,new_old_seek_and_play:compared,real_revision_conflict:true,saved_and_reloaded:true,failed_save_retains_edits:true,
       mobile_no_overflow:true,errors
     },null,2));
   } finally {await browser.close();}

@@ -14,7 +14,9 @@ class AuxiliarySignal(Protocol):
 def build_products(output,rallies,summary,states,obs,duration,wide,signals=()):
     groups,changes=summarize(states,obs)
     incidents=anomalies(states,obs)
-    queue=list(incidents)
+    transients=[s for s in incidents if s['kind']=='transient_animation']
+    queue=[s for s in incidents if s['kind']!='transient_animation']
+    display_segments=list(queue)
     aligned=[]
     usable=[]
     for i,state in enumerate(states):
@@ -79,7 +81,7 @@ def build_products(output,rallies,summary,states,obs,duration,wide,signals=()):
     save(output/'clock_diagnostics.json',diag)
     save(output/'action_windows.json',dict(semantics='动作级粗检索窗（秒）',refinement_hooks=bool(signals),actions=actions))
     save(output/'review_queue.json',queue)
-    save(output/'anomalies.json',dict(display_segments=incidents,lineup_warnings=warnings))
+    save(output/'anomalies.json',dict(display_segments=display_segments,transient_segments=transients,lineup_warnings=warnings))
 
 
 def seconds(ms):

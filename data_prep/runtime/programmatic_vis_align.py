@@ -17,7 +17,7 @@ def observe(reader, output, directory, frames):
                  frame=str((directory/f['frame']).relative_to(output))) for f in frames]
 
 
-def run(video, raw, output, layout):
+def run(video, raw, output, layout, camera=False):
     cv2.setNumThreads(1)
     output.mkdir(parents=True,exist_ok=True)
     profile=load(layout)
@@ -50,6 +50,9 @@ def run(video, raw, output, layout):
     save(output/'states.json',states)
     from vis_products import build_products
     build_products(output,rallies,summary,states,obs,duration,profile['wide_seconds'])
+    if camera:
+        from vis_camera import refine_products
+        refine_products(video,output,duration)
 
 
 if __name__=='__main__':
@@ -57,5 +60,6 @@ if __name__=='__main__':
     for name in ['video','raw','output']:
         p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--layout',type=Path,default=Path(__file__).with_name('layouts')/'vnl_2023_2024_bottom.json')
+    p.add_argument('--camera',action='store_true',help='启用全场自学习主镜头和窄窗起点精修')
     args=p.parse_args()
-    run(args.video,args.raw,args.output,args.layout)
+    run(args.video,args.raw,args.output,args.layout,args.camera)

@@ -80,5 +80,6 @@ task: official-match-alignment.md
   1. **预测发球系统性偏晚（1–2.5 s）**：因 `Action` 时钟由“末动作 → 画面跳分”拟合，包含导播切分延迟，导致偶有发球开头未完整截入；下游切小分应采用非对称窗口（如 `[预测发球 - 5~6s, 跳分 + 1s]`），并在后续接入主镜头切入、局部哨声或球/人体检测信号（`AuxiliarySignal`）精修发球起点并做全场消偏。
   2. **单帧动画复核降噪**：局末收起或翻牌叠加单帧会触发保守 `low_confidence` 提醒，后续可按需过滤以精简人工复核队列。
 - **关联实验记录**：
+  - 轻量主镜头起点精修、单帧复核降噪与窄窗哨声探真（2026-12-03 15:30 验收通过并归档）：[2026-12-03-rally-start-refinement.md](../../experiments/data_prep/2026-12-03-rally-start-refinement.md)（归档于 `${VOLLEY_DATA_ROOT}/Archived/eval/20261203_data_prep_rally_start_refinement/`；补齐 `vis_camera.py` 主广角镜头切入精修与瞬态单帧降噪，21 个发球真值点覆盖 `21/21`，确认窄窗哨声不适合作全自动消偏，死球与中间触球帧级精修留待下游人球联动）
   - 四场通用纯程序化验证：[2026-12-03-programmatic-vis-alignment.md](../../experiments/data_prep/2026-12-03-programmatic-vis-alignment.md)（归档于 `${VOLLEY_DATA_ROOT}/Archived/eval/20261203_data_prep_programmatic_vis_align/`）
   - 先导基线对照：[2026-12-01-vis-mapping-alignment.md](../../experiments/data_prep/2026-12-01-vis-mapping-alignment.md)

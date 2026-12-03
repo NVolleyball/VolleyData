@@ -42,6 +42,54 @@ class Alignment(unittest.TestCase):
         result=windows(self.states,self.obs,150)
         for t in (8,25,60,130):
             self.assertTrue(any(a<=t<=b for a,b in result))
+    def animation(self, right=2, distance=3):
+        self.obs=[]
+        self.add(0,[1,0])
+        self.obs.append(dict(pts=1,points=None,fields=dict(left_team='ITA',right_team='USA'),
+                             status='uncertain',frame='animation'))
+        self.add(distance,self.states[right]['points'])
+        match_path(self.states,self.obs)
+        return anomalies(self.states,self.obs)
+
+    def test_animation_context(self):
+        for state in [1,2]:
+            event,=self.animation(state)
+            self.assertEqual(event['kind'],'transient_animation')
+            self.assertIn('animation',[e['frame'] for e in event['evidence']])
+        for state,dt in [(2,9),(3,3)]:
+            self.assertEqual(self.animation(state,dt)[0]['kind'],'low_confidence')
+
+    def test_adjacent_conflict_blocks_animation_filter(self):
+        self.animation()
+        self.obs.insert(2,dict(pts=1.5,points=[9,9],sets=[0,0],quality=.98,status='read',frame='conflict'))
+        events=anomalies(self.states,self.obs)
+        self.assertEqual([e['kind'] for e in events],['low_confidence','non_official'])
+
+    def test_camera_entry_and_fallback(self):
+        from vis_camera import classify
+        pts=np.arange(8)/3
+        def result(dist):
+            return classify(pts,np.array(dist),10,[0,pts[-1]])
+        self.assertEqual(result([20,20,12,4,4,4,4,4])[:2],('cut_to_main_cam',1))
+        self.assertEqual(result([4]*8)[:2],('already_main_cam',None))
+        for distances in [[12]*8,[20]*6+[4,4],[20,20,4,4,4,4,4,20]]:
+            self.assertEqual(result(distances)[0],'uncertain_camera')
+
+    def test_guard_clamps_fallback_and_missing_serve(self):
+        from vis_camera import recommend
+        class Empty:
+            def refine(self,row,window):
+                return dict(signal='main_camera',mode='uncertain_camera',main_cam_entry=None,
+                            reason='insufficient_samples',window=window)
+        def row(lo,hi,t):
+            return dict(video_pts=dict(bracket=dict(lo=lo,hi=hi)),official_action_timeline=dict(actions=[]),
+                        official_rally_timeline=dict(rally_start=t,rally_end=hi))
+        current=row(18,19,12)
+        recommend(Empty(),current,row(9,10,7),100)
+        self.assertEqual(current['recommended_clip']['start'],10.5)
+        self.assertEqual(current['refinements'][0]['window'],[10,13.5])
+        self.assertEqual(current['recommended_clip']['prediction_source'],'mapped_rally_start')
+
     def test_swapped_orientation_and_icon(self):
         from pathlib import Path
         from PIL import Image,ImageFont,ImageDraw

@@ -78,6 +78,7 @@ def summarize(states, observations):
 
 def anomalies(states, observations):
     incidents=[]
+    candidates=[]
     before=None
     run=[]
     def finish(after):
@@ -96,6 +97,11 @@ def anomalies(states, observations):
                               rally=official.get('rally') or prev.get('rally'),display=points,
                               lo=first['pts'],hi=last['pts'],frames=len(run),before=prev,after=official,
                               evidence=[{'pts':o['pts'],'frame':o['frame']} for o in context]))
+        if (incidents[-1]['kind']=='low_confidence' and last['pts']-first['pts']<.5
+                and before and after and after['pts']-before['pts']<=8
+                and min(before['quality'],after['quality'])>=.72
+                and prev['set']==official['set'] and after['state']-before['state'] in (0,1)):
+            candidates.append((incidents[-1], before['pts'], after['pts']))
         run.clear()
     following=[None]*len(observations)
     next_match=None
@@ -113,6 +119,10 @@ def anomalies(states, observations):
                 finish(following[i])
             run.append(o)
     finish(None)
+    conflicts=[a for a in incidents if a['kind'] in ('possible_score_correction','non_official')]
+    for incident, left, right in candidates:
+        if not any(a['hi']>=left and a['lo']<=right for a in conflicts):
+            incident['kind']='transient_animation'
     return incidents
 
 

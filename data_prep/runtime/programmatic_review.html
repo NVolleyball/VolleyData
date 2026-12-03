@@ -111,6 +111,14 @@ article{padding:12px 0;border-top:1px solid #dde4e3}
 <div id="diagnostics" class="muted" style="margin-top:6px"></div>
 </section>
 
+<section id="start-review" hidden>
+<h2>小分起点与切镜证据</h2>
+<img id="model" style="max-width:100%;height:auto" alt="本场自学习主镜头模板，黑带为屏蔽区域">
+<p id="model-meta"></p><p id="mode-counts"></p><div id="examples"></div>
+<h2>复核队列变化</h2><p id="noise-summary"></p>
+<details><summary>展开短暂动画及原帧证据</summary><div id="transients"></div></details>
+<h2 style="margin-top:16px">发球窄窗哨声</h2><div id="whistles"></div>
+</section>
 <section>
 <h2>异常与待复核证据</h2>
 <div id="gallery"></div>
@@ -125,6 +133,7 @@ article{padding:12px 0;border-top:1px solid #dde4e3}
 </section>
 </main>
 <script src="review-client.js"></script>
+<script src="rally_start_review.js"></script>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -158,7 +167,7 @@ function rallyTimeSpan(r){
   const b=r.video_pts&&r.video_pts.bracket;
   const rs=r.official_rally_timeline&&r.official_rally_timeline.rally_start;
   const re=r.official_rally_timeline&&r.official_rally_timeline.rally_end;
-  const start=actTimes.length?Math.min(...actTimes)-3:(rs!=null?rs:(b?b.lo-8:null));
+  const start=r.recommended_clip?.start ?? (actTimes.length?Math.min(...actTimes)-3:(rs!=null?rs:(b?b.lo-8:null)));
   const end=b?b.hi+2:(actTimes.length?Math.max(...actTimes)+4:(re!=null?re:null));
   return [start,end];
 }
@@ -205,7 +214,13 @@ function renderLive(r,nowTime){
   html+='预测发球：'+mmss(serveT)+'　|　画面跳分：'+(b?fmt(b.lo)+'–'+fmt(b.hi)+' s':'未夹帧')+'　|　官方动作：'+acts.length+' 条';
   html+='</div></div>';
   html+='<div style="display:flex;gap:6px;flex-wrap:wrap">';
-  if(serveT!=null) html+='<button type="button" data-jump-lead="'+serveT+'">跳至发球</button>';
+  const clip=r.recommended_clip;
+  if(clip){
+    html+='<span>'+cameraLabels[clip.mode]+' · 切入 '+mmss(clip.main_cam_entry)+'</span>';
+    if(clip.start!=null) html+='<button type="button" data-compare="new" data-play="'+clip.start+'">按新小分起点播放 · '+fmt(clip.start)+' s</button>';
+    if(clip.serve_pred!=null) html+='<button type="button" data-compare="old" data-play="'+clip.serve_pred+'">按旧预测发球跳转 · '+fmt(clip.serve_pred)+' s</button>';
+  }
+  if(!clip && serveT!=null) html+='<button type="button" data-jump-lead="'+serveT+'">跳至发球</button>';
   if(scoreChangeT!=null) html+='<button type="button" data-jump-lead="'+scoreChangeT+'">跳至跳分</button>';
   html+='</div></div>';
 
@@ -373,6 +388,7 @@ function render(){
  for(const [k,v] of Object.entries(m.clocks)){const t=v.test;rows+='<tr><td>'+k+'</td><td>'+(names[v.selected]||'—')+'</td><td>'+t.n+'</td><td>'+fmt(t.interval_distance_mae)+'</td><td>'+fmt(t.midpoint_abs_median)+' / '+fmt(t.midpoint_abs_p90)+'</td><td>'+fmt(t.interval_hit_rate*100)+'%</td></tr>';}
  el('metrics').innerHTML='<table><tr><th>时钟</th><th>自动选型</th><th>留出 n</th><th>区间 MAE (s)</th><th>中点中位 / P90 (s)</th><th>命中</th></tr>'+rows+'</table>';
  el('diagnostics').textContent=m.diagnostics.boundaries.map(b=>(b.set?'第 '+b.set+' 局':'回合 '+b.rally)+' · '+causes[b.cause]+'（官方内部差变化 '+fmt(b.internal_delta)+' s）').join('　');
+ renderStartReview(m);
  graph();
  el('gallery').replaceChildren();
  for(const a of m.queue_items){
@@ -388,6 +404,12 @@ function render(){
 }
 
 document.addEventListener('click',e=>{
+  const play=e.target.closest('[data-play]');
+  if(play){
+    jump(Number(play.dataset.play));
+    el('video').play().catch(err=>el('clock-now').textContent='播放失败：'+err.message);
+    return;
+  }
   const exact=e.target.closest('[data-pts]');
   if(exact){jump(Number(exact.dataset.pts),false);return;}
   const withLead=e.target.closest('[data-jump-lead]');

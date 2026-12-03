@@ -12,7 +12,7 @@ import urllib.request
 from vis_sampling import load, save
 
 
-def validate(p,playwright,chrome,base):
+def validate(p,playwright,chrome,base,report_id='programmatic-vis-alignment'):
     reports=load(p/'results.json')['matches']
     frozen=(p/'review/approval.json').read_bytes()
     checks=[]
@@ -22,7 +22,7 @@ def validate(p,playwright,chrome,base):
     def request(url,headers=None):
         with opener.open(urllib.request.Request(url,headers=headers or {}),timeout=15) as r:
             return r.status,r.headers,r.read()
-    prefix=base+'/r/programmatic-vis-alignment/'
+    prefix=base+'/r/'+report_id+'/'
     assert request(prefix+'review/index.html')[0]==200
     view=load(p/'review/data.json')['matches']
     for m in view:
@@ -62,7 +62,11 @@ def validate(p,playwright,chrome,base):
         assert load(path/'anomalies.json')['lineup_warnings']==load(official.parent/'summary.json')['lineup_warnings']
         for c in r['clocks'].values():
             assert all(i%5 for i in c['train_rallies']) and all(not i%5 for i in c['test_rallies'])
-        for q in m['queue_items']:
+        if 'template' in m:
+            images.add(m['template'])
+            for item in m['examples']:
+                images.update(f['scene'] for f in item['frames'])
+        for q in m['queue_items']+m.get('transient',[]):
             for e in q['evidence']:
                 images.update([e['scene'],e['crop']])
         video=p/'videos'/(mid+'.mp4')
@@ -77,8 +81,17 @@ def validate(p,playwright,chrome,base):
                 assert data==f.read(1024)
             media.append(dict(match=mid,range=cr,status=status))
         checks.append(dict(match=mid,rallies=len(aligned),actions=len(all_actions),observed=len(observed)))
+    if report_id=='rally-start-refinement':
+        assert load(p/'review/approval.json')==dict(status='pending',human_approved=False,notes='')
+        assert all(m.get('examples') and 'stft' in m['whistles'] for m in view)
+        assert load(p/'start_evaluation.json')['protocol']==load(p/'protocol.json')['protocol']
+    images.update(str(f.relative_to(p/'review')) for f in (p/'review').rglob('*')
+                  if f.suffix.lower() in {'.png','.jpg','.webp','.jpeg'})
     for f in images:
-        assert request(urllib.parse.urljoin(prefix+'review/',f))[0]==200
+        status,headers,body=request(urllib.parse.urljoin(prefix+'review/',f))
+        assert status==200 and headers.get_content_type().startswith('image/') and body
+    for name in ['data.json','review-client.js']+(['rally_start_review.js'] if report_id=='rally-start-refinement' else []):
+        assert request(prefix+'review/'+name)[0]==200
     run=Path(tempfile.mkdtemp(prefix='programmatic_vis_browser_',dir=os.environ['VOLLEY_TMP_ROOT']))
     fixture=run/'fixture'
     review=fixture/'review'
@@ -119,9 +132,21 @@ def validate(p,playwright,chrome,base):
     assert frozen==(p/'review/approval.json').read_bytes()
     unit=subprocess.run([os.sys.executable,str(Path(__file__).with_name('test_programmatic_vis_align.py'))],
                         capture_output=True,text=True,check=True)
+    browser=load(run/'browser.json')
+    refinement={}
+    if report_id=='rally-start-refinement':
+        assert sorted(browser['new_old_seek_and_play'])==sorted(reports) and browser['real_revision_conflict']
+        evaluation=load(p/'start_evaluation.json')
+        assert all(m['preserved_queue'] and m['original_timelines_equal'] for m in evaluation['matches'].values())
+        refinement=dict(protocol=evaluation['protocol'],evaluation='start_evaluation.json',
+                        whistles='whistle_diagnostics.json',score_evaluation='results.json',
+                        all_baseline_queue_items_accounted_for=True,original_timelines_equal=True)
+        for name in ['cli_check','registry_check']:
+            if (p/(name+'.json')).exists():
+                refinement[name]=load(p/(name+'.json'))
     save(p/'validation.json',dict(data_checks=checks,http_page=200,evidence_images_http_200=len(images),
-         ranges=media,browser=load(run/'browser.json'),isolated_work=str(run),formal_approval_unchanged=True,
-         approval=load(p/'review/approval.json'),unit_tests=unit.stderr.strip(),user_local_accepted=False))
+         report_id=report_id,ranges=media,browser=browser,isolated_work=str(run),formal_approval_unchanged=True,
+         approval=load(p/'review/approval.json'),**refinement,unit_tests=unit.stderr.strip(),user_local_accepted=False))
 
 
 if __name__=='__main__':
@@ -130,5 +155,6 @@ if __name__=='__main__':
     a.add_argument('--playwright',required=True)
     a.add_argument('--chrome',required=True)
     a.add_argument('--base',default='http://127.0.0.1:18765')
+    a.add_argument('--report-id',default='programmatic-vis-alignment')
     args=a.parse_args()
-    validate(args.experiment.resolve(),args.playwright,args.chrome,args.base)
+    validate(args.experiment.resolve(),args.playwright,args.chrome,args.base,args.report_id)
