@@ -1,6 +1,6 @@
 ---
 status: needs_human
-updated: 2026-12-03 13:11
+updated: 2026-12-03 16:52
 ---
 
 # Volley3D 跨模块资料与资源准备
@@ -8,14 +8,18 @@ updated: 2026-12-03 13:11
 ## 当前状态
 
 - **目标**：围绕 Volley3D 论文路线，完成 `game_state`、`ball_interaction`、`pose_motion` 可复用资产准备，并在主线 A **2D 球场化**口径下验证球员与球的平面还原链路。
-- **当前阶段**：联动验证 2 `v3`（`vnl_rally_human_linkage_v3`，Codex `gpt-6-astra` / `high`，代码提交 `2268432`）已完成归档与人类视觉审阅：585/585 自动化硬红线全部通过，实质消除了 `v2` 的 `±1 m` 优化器人球分离与粗糙 bbox 底失真；用户反馈**女排新增 `16121_r049` 在 2D 平面上已基本无太大问题（`approved`，限定 2D 平面观感）**，但**男排新增 `18949_r035` 与整体仍记 `needs_changes`**（`16121_r001`、`18949_r143` 维持 `pending`），暴露出四类剩余瓶颈：男排两次扣球因错误插入无人体假擦拦弱节点（`f160`、`f292`）及落地单帧反投敏感而走偏/偏界外、`f91` 跪地接球未切最低支撑且 WHAM 局部手部偏移偏左 0.84 m、原片中途轨迹垂直偏差大（2D 俯视相对不明显），以及 `f160` 附近非触球 CAN 双人拦网起跳地面漂移（归属 `game_state`）→ [v3 连续回合记录及顶部审阅补充](../notes/experiments/ball_interaction/2026-12-03-rally-linkage-v3.md)。用户已同步明确联动 1 后续网前遮挡采用“高重叠主动切段 + 离线全局重连（GTA-Link 思路）并预留球衣号 OCR 稀疏锚点接口”；本轮未查 `Volleyball` 大包续传终态（上次记录 78.184%）。
-- **运行中实验**：无；v3 全量产物归档于 `${VOLLEY_DATA_ROOT}/Archived/eval/20261203_ball_interaction_rally_linkage_v3/`（`review/approval.json` 已落盘最新人类意见），历史 v2 归档与原审阅 `vnl-rally-linkage` 原样保留。
-- **待人类决策**：由用户后续单独发起讨论，决定下一阶段针对上述剩余瓶颈（假/真擦拦分段、非典型低姿接球、离地相机几何/时刻误差、以及与 `game_state` 全员跳跃/遮挡轨迹的协同）的推进顺序与技术方案；[v3 四回合审阅页](http://127.0.0.1:18765/r/vnl-rally-linkage-v3/review/index.html)保留现场。
-- **下一步**：暂停联动 2 进一步改码，等待用户单独讨论并拍板下一阶段方向；联动 1 相关进展见 [VNL 场地与跳跃诊断](vnl-court-jump-validation.md)，上游人体基线见 [WHAM 视频恢复](wham-video-runtime.md)。
+- **当前阶段**：人球联动 **v4**（`vnl_rally_human_linkage_v4`，基于方法 2 轻量全局候选优选 + 方法 4 地面求交点与球网平面硬约束 + 自动低姿救球接地/射线锚定）已完成两轮迭代、全套自动化检验与独立视觉子代理复验放行，现进入人类最终核查阶段 → [v4 实验记录](../notes/experiments/ball_interaction/2026-12-03-rally-linkage-v4.md) / [三阶段路线与实施方案](../notes/implemented/ball_interaction/2026-12-03-rally-linkage-v4-plan.md)。在完整保留 v3 带噪标注输入的前提下，四回合同源固定留出误差均低于 v3：男排两记扣球自动删去假擦拦恢复笔直直线、女排过网争议段自动切分并由 32.11 降至 14.03 px、男排低姿救球自动识别且原图紧贴球心、历史两回合无回归。
+- **运行中实验**：`experiments/20261203_ball_interaction_rally_linkage_v4/`（已注册 [v4 四回合交互审阅页](http://127.0.0.1:18765/r/vnl-rally-linkage-v4/review/index.html)，`review/approval.json` 保持 `pending`，待人类验收后再冷归档）；历史 v3 归档与 [v3 审阅页](http://127.0.0.1:18765/r/vnl-rally-linkage-v3/review/index.html)原样保留。
+- **待人类决策**：请用户在 [v4 交互审阅页](http://127.0.0.1:18765/r/vnl-rally-linkage-v4/review/index.html)核查 `v4_full` / `v4_structure_only` / `v3_tight` 对照效果（重点看男排两次扣球与末球贴边落点、低姿救球 `f91`/`f215`、女排过网段 `f209–251` 及历史两回合），给出审批意见并拍板是否进入阶段 2（接入 `game_state` 全员底座并扩测 8–12 回合）。
+- **下一步**：等待用户完成 v4 人工核查与落盘决定，随后冷归档 v4 并推进阶段 2；联动 1 相关进展见 [VNL 场地与跳跃诊断](vnl-court-jump-validation.md)，上游人体基线见 [WHAM 视频恢复](wham-video-runtime.md)。
 
 ## 推进脉络
 
 > 严格按 `YYYY-MM-DD HH:MM` 时间倒序排列。
+
+- [x] **2026-12-03 16:52 | 人球联动 v4 两轮迭代、独立视觉复验与工程验证闭环，交付人类核查**：在完整保留 v3 带噪事件输入的前提下完成 `vnl_rally_human_linkage_v4` 实现与四回合重跑；首轮独立视觉子代理揪出发球误插网点折角、`r001` 误跳帧与低姿强回拉脱球 4 项回归，经二轮定向修复（温和连续穿网软罚 + 发球网点资格收紧 + 低姿以 2D 射线为主约束 + 紧腕微调限幅）后全部闭环并获独立视觉子代理放行。58/58 单测、898/898 门控、63/63 HTTP 及隔离 Chrome 验证全部通过，已注册 `vnl-rally-linkage-v4` 待人类终审（`approval.json` 保持 `pending`）→ [v4 实验记录](../notes/experiments/ball_interaction/2026-12-03-rally-linkage-v4.md)。
+
+- [x] **2026-12-03 15:52 | 拟定人球联动三阶段路线并启动 v4（方法 2 + 方法 4 + 自动低姿）**：基于 v3 人类审阅定位的四类瓶颈及球类 CV 方法调研，拟定三阶段路线与 v4 实施规格（地面交点定落点、球网平面硬约束、轻量全局候选优选去假擦拦/抓真擦拦/时刻微调、自动低姿接地与手部偏移降权）；故意保留 v3 带噪事件输入检验通用算法，交由 Codex（`gpt-6.2-astra` / `high`）隔离推进并配合独立视觉子代理初筛 → [v4 实施方案](../notes/implemented/ball_interaction/2026-12-03-rally-linkage-v4-plan.md)。
 
 - [-] **2026-12-03 13:11 | 联动 2 v3 人类视觉审阅收尾，确认女排 2D 平面基本可用并定位男排四类剩余瓶颈**：用户审阅确认女排新增 `16121_r049` 2D 平面观感基本无太大问题（`approved`），男排新增 `18949_r035` 与整体记 `needs_changes`；核对 `results.json` 确认男排两次扣球失真主因是标注多插了无人体假擦拦弱节点（`f160` 外飘 1.08 m、`f292` 内缩）与 `f304` 落地反投敏感、`f91` 跪地未切最低支撑且 WHAM 局部偏移左偏 0.84 m、原片中途轨迹垂直脱节显著但 2D 相对容错、`f160` 附近非触球 CAN 拦网人起跳漂移属 `game_state` 侧。意见已写入归档 `approval.json`，下一步待用户后续单独讨论 → [v3 连续回合记录顶部补充](../notes/experiments/ball_interaction/2026-12-03-rally-linkage-v3.md)。
 
