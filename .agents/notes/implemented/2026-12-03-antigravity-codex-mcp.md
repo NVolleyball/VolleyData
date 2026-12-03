@@ -3,10 +3,12 @@ status: implemented
 module: project
 date: 2026-12-03
 tier: minor
-task: antigravity-codex-mcp.md
+task: _archived/antigravity-codex-mcp.md
 ---
 
 # Antigravity 通过 MCP 调度本机 Codex
+
+> 2026-12-03 09:17 客户端验收补记：用户明确确认“都生效了”。已将机器 approval.json 标记 approved，记录依据为用户确认；安装任务已结项归档。下文保留安装交付时的验证范围与历史状态。
 
 ## 交付与范围
 
