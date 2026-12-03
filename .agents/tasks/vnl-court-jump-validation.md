@@ -1,6 +1,6 @@
 ---
 status: needs_human
-updated: 2026-12-03 00:35
+updated: 2026-12-03 11:36
 ---
 
 # VNL 人工球场标定、地面轨迹与跳跃修正
@@ -8,14 +8,16 @@ updated: 2026-12-03 00:35
 ## 当前状态
 
 - **目标**：完整小分内保持双方真实球员身份并恢复可靠2D轨迹；逐帧区分观测、估计和未知。
-- **当前阶段**：用户判定男排全员版有明显问题，审批 `needs_changes`；已定位 L2/D8、L3/D9 的原 MOT 串人、漏检切段、偏后起落和错误接地端点，并核实追踪前端已接入 Volley3D 同款组件（YOLOX + Deep-EIoU + OSNet）且原论文未提供专门的网前 ID 交换纠错模块；起落检测仍为本项目替代基线（未复现 PoseConvSpot）。12 个编号持续存在不等于 12 人身份持续正确 → [整分记录及顶部纠偏](../notes/experiments/game_state/2026-12-02-rally-tracking.md)。
-- **运行中实验**：无；原结果保留，原因排查证据追加在归档 `${VOLLEY_DATA_ROOT}/Archived/eval/20261202_game_state_rally_tracking/review/feedback/`，本轮未修改算法输出。
-- **待人类决策**：拍板下一轮修复切入点与身份纠错方向——先落地“重叠区拒止 + 跨短缺口起落 + 硬接地门控”，并决策网前 ID 交换纠错采用球衣号 OCR 稀疏锚点、高重叠打断后全局重连，还是局部强跟踪；[诊断对照](http://127.0.0.1:18765/r/vnl-rally-tracking/review/feedback/index.html)保留原框混淆现场。
-- **下一步**：待人类拍板推进顺序（与 [Volley3D 联动 2](volley3d-resource-research.md) 统筹）；先补高重叠不可信区拒止、跨 3–5 帧缺口起落扫描与身份/接地硬门控，再按选定路线攻克网前 ID 交换；暂不扩大样本数量。
+- **当前阶段**：已完成分层止血与离线身份纠错四方案受控对照（`B0 / L1 / L2A / L2B`）的 v2 与迭代版 v2.1（提交 `030438a`、`d0ca90f`、`cc74419`），并完成两轮独立视觉子 Agent 拼图复检与 HTTP/浏览器工程验证（服务端通过，正式审批 `pending` 待人类终审）。核心实证：① **v2.1 `L1` 止血底座已达稳健水准**——三原参考事件全通过（零回归）、压制高重叠接地漂移、以高度回落对称性 + 连续同侧重叠风险精准拦截 `D9 161–180` 假跳；② **`L2A/L2B` 探明纯外观/运动离线重连天花板**——同队 OSNet 在真实串人处全程 `<0.25` 无区分峰，`L2A` 诚实留 U 但女排 `D2` 竞争断链、`L2B` 虽局部连对 `U016: D8→D9` 但槽位 `L2` 仍错接 80 号/33 号且含 `D6→D5` 误连；③ **球衣裁片实证 62.5%+ 清晰可读**，确认专用球衣号 JNR/OCR 稀疏锚点（放宽水平裁切 + 多帧投票）是攻克同队网前 ID 交换的必由之路 → [四方案实验记录](../notes/experiments/game_state/2026-12-03-rally-occlusion-repair.md)。
+- **运行中实验**：无；两轮实验保留于本地 `experiments/20261203_game_state_rally_occlusion_repair`（v2）与 `experiments/20261203_game_state_rally_occlusion_repair_v2`（v2.1），待人类审阅后归档。
+- **待人类决策**：审阅 [v2.1 四方案交互页](http://127.0.0.1:18765/r/vnl-rally-occlusion-repair-v2/review/index.html) 与 5 张自检拼图并拍板——① 是否验收 **v2.1 `L1`** 作为当前阶段止血与质量门控底座，并立即共享给 [Volley3D 联动 2](volley3d-resource-research.md) 修复人球紧约束与接地统一；② 网前同队身份纠错是否立项引入**专用离线球衣号 JNR/OCR 稀疏锚点**（配合放宽水平裁切 + 轨迹级多数投票 + 名单约束），暂缓继续堆纯外观重连启发式。
+- **下一步**：待人类审阅 v2.1 并拍板上述两项决策；未验收前暂不扩大样本数量，也不归档清理本地实验目录。
 
 ## 推进脉络
 
 > 严格按 `YYYY-MM-DD HH:MM` 时间倒序排列。
+
+- [x] **2026-12-03 11:36 | 完成四方案分层对照（v2→v2.1）及两轮子 Agent 视觉复检，交付 HTTP 审阅**：Codex 实现 `B0/L1/L2A/L2B` 并按首轮视觉诊断迭代修复 `connect_global` 自竞争与广播接地过严误杀（39 项单测 + 28 项 HTTP/浏览器全过）。视觉复检确认 v2.1 `L1` 三原参考全恢复且精准拦假跳；`L2A/L2B` 受限于同队 ReID 无区分力仍有断链/误连；球衣裁片证实 62.5%+ 清晰可读但新裁切水平偏窄。等待人类验收 `L1` 底座并拍板是否引入专用球衣号 OCR/JNR → [实验记录](../notes/experiments/game_state/2026-12-03-rally-occlusion-repair.md) / [分层方案](../notes/implemented/game_state/2026-12-03-rally-occlusion-repair.md)。
 
 - [x] **2026-12-03 00:35 | 核实 Volley3D 追踪边界并收束下轮两层修复路线**：确认追踪链路已启用 Volley3D 主要组件（YOLOX + Deep-EIoU + OSNet）且原方法无专门网前 ID 交换纠错，起落检测仍为替代基线；收束下轮为“重叠拒止/跨短缺口/硬接地门控”与“球衣号 OCR 锚点或全局重连”两层候选，等待与联动 2 统筹拍板 → [2D 联动方案进展](../notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
 

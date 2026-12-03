@@ -28,15 +28,15 @@
 - 自动流程：WHAM环境运行 `runtime/auto_grounding.py --experiment <新目录> --source <WHAM-MOT批次> --calibration <标定批次> [--clip <视频ID> --track-id <球员ID>] [--contacts <既有接触缓存>] all`；自动导出接触、识别起落、取点并生成报告。首次重放可传`--gpu`；`--reference`只供事后D/F对照，非推理输入；协议与复现见[自动化记录](../.agents/notes/experiments/game_state/2026-12-02-auto-grounding.md)。
 
 - 整分全员入口：WHAM环境运行 `runtime/rally_tracking.py --experiment <新目录> --source <标定批次> --grounding <自动脚点批次> prepare`，再依次`run`、`report`；自动选每侧6身份、同镜头标定扩展、碎片关联与状态化缺口，复用前端缓存，无需GPU。见[整分记录](../.agents/notes/experiments/game_state/2026-12-02-rally-tracking.md)及[全员审阅](http://127.0.0.1:18765/r/vnl-rally-tracking/review/index.html)。
+- 遮挡止血与四方案对照入口（v2.1）：WHAM环境运行 `runtime/rally_occlusion_repair.py --experiment <新目录> prepare|features|run|report`（`features` 自动调度 `core` 环境 OSNet）；同页对比 `B0/L1/L2A/L2B` 并输出 5 张视觉自检拼图，见[四方案实验记录](../.agents/notes/experiments/game_state/2026-12-03-rally-occlusion-repair.md)与[v2.1 审阅](http://127.0.0.1:18765/r/vnl-rally-occlusion-repair-v2/review/index.html)。
 
 ## 当前已知限制与约束
 
 - 探索期可基于既有公开数据集或外部工作独立验证，具体技术路线待调研后确定。
 - 已完成 120 帧运行检查及 VNL 8 段 / 4,170 帧双模型诊断，已获人类整体认可并归档；轨迹 ID 不代表实名身份。见 [VNL 实验记录](../.agents/notes/experiments/2026-12-01-vnl-dual-baseline.md)。
-- 首轮场地跳跃诊断被人工判为需要改进；三事件落地对照表明腾空滤波污染和女排偏早落地标注是重要原因，第二轮 D 组整体视觉效果已获用户基本认可，但依赖助手人工标注，非自动化能力验收。没有空中三维真值；同一只脚的接地点也不等于身体中心。已开展 `wham-mot` 自动脚点联动，原基线口径见[落地对照](../.agents/notes/experiments/game_state/2026-12-02-vnl-landing-ablation.md)与[2D 联动方案](../.agents/notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
-- 联动1固定边界E/F已获初步外观认可；[自动版审阅](http://127.0.0.1:18765/r/vnl-auto-grounding/review/index.html)包含25个候选身份、29个事件（1个端点拒绝），三个原参考事件起落偏差在2帧内。推理不读人工起落/脚点，使用本项目的脚/髋运动拟合＋WHAM接触分数，非PoseConvSpot复现；额外候选、遮挡/换脚和新视频泛化尚待验收。
-- 整分版两例各12个轨迹名额，有框人帧覆盖99.72%/96.78%，不代表真实身份保持；男排已被用户判为`needs_changes`，L2/D8和L3/D9在网前出现原MOT串人及错误起落端点。原因与证据见[整分记录顶部纠偏](../.agents/notes/experiments/game_state/2026-12-02-rally-tracking.md)，尚未修复；缓存外回退框底，切镜不虚构位置。
-- 未实现自动球场关键点头、经新视频验证的可靠自动跳跃检测、球队/实名身份关联或完整三维比赛状态重建；自动流程仍消费已标定主镜头及既有MOT/人体缓存。
+- 首轮场地跳跃诊断被人工判为需要改进；第二轮 D 组整体视觉效果已获基本认可，但依赖人工标注。联动 1 固定边界与自动起落已交付，推理采用本项目脚/髋运动拟合＋WHAM 接触分数，非 PoseConvSpot 复现。
+- 整分 v1 男排被判 `needs_changes`；v2.1 四方案对照及两轮视觉子 Agent 复检证实：`L1` 止血底座已恢复三原参考事件且能以高度回落对称性＋同侧重叠风险精准拦截 `D9` 假跳；但同队 OSNet 区分力不足，纯外观/运动离线重连（`L2A/L2B`）尚不能可靠纠回网前 ID 交换；球衣裁片证实 62.5%+ 清晰可读，本机暂无离线 OCR 引擎，均待人类最终验收与拍板。
+- 未实现自动球场关键点头、专用球衣号 OCR/JNR 身份锚定或完整三维比赛状态重建；自动流程仍消费已标定主镜头及既有 MOT/人体缓存。
 - 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 
 ## 关联权威文档
