@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VNL 官方计分对齐审阅</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f5;color:#182f36;font:15px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:1380px;margin:auto;padding:18px clamp(10px,2.5vw,32px) 60px}
+h1{font-size:clamp(22px,3.2vw,34px);margin:6px 0 12px}
+h2{font-size:19px;margin:0 0 10px}
+section{margin:16px 0;padding:14px 16px;background:white;border:1px solid #d5dddd;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #dde4e3}
+th{font-size:.85rem;color:#436064}
+.scroll{overflow-x:auto}
+select,button,textarea,input{font:inherit;color:inherit;padding:4px 8px;border:1px solid #8ca3a5;border-radius:4px;background:white;max-width:100%}
+button{cursor:pointer}
+button:hover:not(:disabled){background:#eef5f4}
+label{display:inline-flex;align-items:center;gap:6px;margin:4px 10px 4px 0;font-size:.92rem}
+textarea{width:100%;min-height:70px}
+a{color:#00665f}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:10px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:14px;align-items:start}
+@media(max-width:920px){.workspace{grid-template-columns:minmax(0,1fr)}}
+video{width:100%;max-height:480px;background:#18272c;border-radius:6px;display:block}
+.live-box{margin-top:10px;padding:12px;border:1px solid #c6dad8;background:#f3f9f8;border-radius:6px}
+.live-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.live-title{font-weight:700;font-size:1.05rem;color:#0b4f4a}
+.live-meta{font-size:.86rem;color:#466066}
+.action-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.action-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 9px;border:1px solid #d5e2e0;border-radius:5px;background:white;text-align:left;width:100%}
+.action-item.active{border-color:#007f73;background:#dff3f0;box-shadow:inset 3px 0 0 #007f73}
+.action-main{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.action-time{font-size:.82rem;color:#486369;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:1px 6px;border-radius:999px;font-size:.76rem;font-weight:600;background:#e4eceb;color:#274449}
+.badge.serve{background:#e2eefc;color:#1b4d89}
+.badge.point{background:#dcf5e7;color:#11643c}
+.badge.excellent{background:#e7f3ff;color:#16548a}
+.badge.fault{background:#fde8e8;color:#9b2226}
+.badge.warn{background:#fff1d6;color:#8a4f00}
+.badge.ok{background:#e1f4ea;color:#16603b}
+.sidebar{display:flex;flex-direction:column;gap:8px;min-width:0}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters select,.filters input[type="search"]{font-size:.86rem;padding:4px 6px}
+.rally-list{max-height:680px;overflow-y:auto;border:1px solid #d5dddd;border-radius:6px;background:#fafcfb}
+.rally-row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #e3ebeb;border-radius:0;padding:8px 10px;background:white}
+.rally-row:last-child{border-bottom:0}
+.rally-row.active{background:#dff3f0;box-shadow:inset 3px 0 0 #007f73}
+.rally-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:600;font-size:.93rem}
+.rally-sub{font-size:.82rem;color:#4a656b;margin-top:2px;display:flex;flex-wrap:wrap;gap:6px}
+.controls-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:.86rem}
+svg{width:100%;height:auto;min-width:520px}
+figure{margin:0;max-width:250px}
+figure button{width:100%;padding:0;text-align:left}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:3px 6px;font-size:.83rem}
+article{padding:12px 0;border-top:1px solid #dde4e3}
+.gallery{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.legend{font-size:.86rem;color:#476167;margin:6px 0}
+.muted{color:#5a747a;font-size:.85rem}
+</style>
+<main>
+<h1>VNL 官方计分对齐审阅</h1>
+
+<section>
+<h2>四场整片对照</h2>
+<div class="scroll"><table><thead><tr><th>比赛</th><th>用途</th><th>观测 / 官方回合</th><th>计分区间 / 可用</th><th>待复核</th></tr></thead><tbody id="overview"></tbody></table></div>
+</section>
+
+<div class="toolbar">
+  <label>当前比赛 <select id="match"></select></label>
+  <span id="identity" class="muted"></span>
+</div>
+
+<section id="workspace-section">
+<h2>录像与官方事件实时联调</h2>
+<div class="toolbar">
+  <label>点击动作提前 <input id="lead" type="number" min="0" max="15" step="0.5" value="4" style="width:66px"> 秒</label>
+  <label>倍速 <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+  <label><input id="follow" type="checkbox" checked> 播放时自动跟随回合</label>
+  <button type="button" id="step-back">−1 秒</button>
+  <button type="button" id="step-fwd">+1 秒</button>
+  <span id="clock-now" class="muted"></span>
+</div>
+
+<div class="workspace">
+  <div class="player-col">
+    <video controls preload="metadata" id="video"></video>
+    <div id="live" class="live-box">正在加载官方回合与动作时间线…</div>
+    <div id="outputs" class="controls-row"></div>
+  </div>
+  <aside class="sidebar">
+    <div class="filters">
+      <select id="filter-set" aria-label="按局筛选"><option value="">全部局</option></select>
+      <select id="filter-player" aria-label="按球员筛选"><option value="">全部球员</option></select>
+      <select id="filter-skill" aria-label="按技术筛选"><option value="">全部技术</option></select>
+      <input id="filter-search" type="search" placeholder="搜回合号或比分 (如 22 / 12-10)" style="flex:1;min-width:130px">
+      <label style="margin:0"><input id="filter-flagged" type="checkbox"> 仅看有复核</label>
+    </div>
+    <div id="rally-count" class="muted"></div>
+    <div id="rallies" class="rally-list"></div>
+  </aside>
+</div>
+</section>
+
+<section>
+<h2>双时钟映射</h2>
+<div id="metrics" class="scroll"></div>
+<label>图表 <select id="mode"><option value="error">拟合残差</option><option value="offset">原始偏移</option></select></label>
+<p class="legend">横轴为官方回合，纵轴单位为秒。绿色为 Rally，橙色为 Action。空心为留出回合，点击数据点跳转。</p>
+<div class="scroll"><svg id="plot" viewBox="0 0 820 185" aria-label="双时钟残差或偏移"></svg></div>
+<div id="diagnostics" class="muted" style="margin-top:6px"></div>
+</section>
+
+<section>
+<h2>异常与待复核证据</h2>
+<div id="gallery"></div>
+</section>
+
+<section>
+<h2>人工审阅决定</h2>
+<label>状态 <select id="decision"><option value="pending">待审阅</option><option value="changes_requested">需修订</option><option value="approved">已通过</option></select></label>
+<label for="notes" style="display:block;margin-top:6px">审阅意见</label>
+<textarea id="notes"></textarea>
+<div style="margin-top:8px"><button id="save" disabled>保存到远程</button> <output id="message" aria-live="polite"></output></div>
+</section>
+</main>
+<script src="review-client.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const labels={possible_score_correction:'疑似转播改判',non_official:'画面与官方序列冲突',low_confidence:'读数置信不足',wide_bracket:'计分变化区间过宽',unobserved:'未观测',missing_predecessor:'缺前序画面',lineup_warning:'官方阵容告警',conflicted_bracket:'计分区间含冲突',low_confidence_bracket:'计分区间置信不足'};
+const names={constant:'固定偏移',per_set_constant:'分局偏移',affine:'稳健线性',piecewise_constant:'分段偏移'};
+const causes={stable:'稳定',official_action_clock_shift:'官方 Action 时钟偏移',official_rally_clock_shift:'官方 Rally 时钟偏移',possible_video_edit:'疑似录像剪辑',uncertain:'来源待复核'};
+const skillZh={Serve:'发球',Reception:'一传',Set:'二传',Spike:'扣球',Block:'拦网',Dig:'防守'};
+const noteZh={'1':{text:'优秀',cls:'excellent'},'2':{text:'失误',cls:'fault'},'3':{text:'得分',cls:'point'}};
+let data,current,documentState,currentRallies=[],selectedRallyNo=null,rallyCache=new Map(),flaggedSet=new Set();
+
+const fmt=v=>v==null?'—':Number(v).toFixed(2);
+const mmss=s=>{if(s==null||!Number.isFinite(s))return '—';const t=Math.max(0,Math.floor(s));const h=Math.floor(t/3600),m=Math.floor((t%3600)/60),sec=t%60;const pad=n=>String(n).padStart(2,'0');return (h?h+':':'')+pad(m)+':'+pad(sec)+' ('+s.toFixed(1)+'s)';};
+
+function jump(t,applyLead=false){
+  const lead=applyLead?Math.max(0,Number(el('lead').value)||0):0;
+  el('video').currentTime=Math.max(0,t-lead);
+  el('video').scrollIntoView({block:'nearest'});
+}
+
+function rallyAnchorTime(r){
+  const acts=(r.official_action_timeline&&r.official_action_timeline.actions)||[];
+  if(acts.length && acts[0].mapped_video_seconds!=null) return acts[0].mapped_video_seconds;
+  if(r.official_rally_timeline && r.official_rally_timeline.rally_start!=null) return r.official_rally_timeline.rally_start;
+  const b=r.video_pts&&r.video_pts.bracket;
+  return b?b.lo:(r.video_pts&&r.video_pts.first!=null?r.video_pts.first:null);
+}
+
+function rallyTimeSpan(r){
+  const acts=(r.official_action_timeline&&r.official_action_timeline.actions)||[];
+  const actTimes=acts.map(a=>a.mapped_video_seconds).filter(Number.isFinite);
+  const b=r.video_pts&&r.video_pts.bracket;
+  const rs=r.official_rally_timeline&&r.official_rally_timeline.rally_start;
+  const re=r.official_rally_timeline&&r.official_rally_timeline.rally_end;
+  const start=actTimes.length?Math.min(...actTimes)-3:(rs!=null?rs:(b?b.lo-8:null));
+  const end=b?b.hi+2:(actTimes.length?Math.max(...actTimes)+4:(re!=null?re:null));
+  return [start,end];
+}
+
+function findRallyAtTime(t){
+  if(!currentRallies.length||!Number.isFinite(t)) return null;
+  for(const r of currentRallies){
+    const [s,e]=rallyTimeSpan(r);
+    if(s!=null && e!=null && t>=s && t<=e) return r;
+  }
+  let best=null,bestDist=Infinity;
+  for(const r of currentRallies){
+    const a=rallyAnchorTime(r);
+    if(a==null) continue;
+    const d=Math.abs(a-t);
+    if(d<bestDist){bestDist=d;best=r;}
+  }
+  return best;
+}
+
+function renderLive(r,nowTime){
+  const box=el('live');
+  if(!r){box.textContent='当前比赛暂无回合时间线数据。';return;}
+  const teams=current.teams||['A','B'];
+  const acts=(r.official_action_timeline&&r.official_action_timeline.actions)||[];
+  const b=r.video_pts&&r.video_pts.bracket;
+  const serveT=acts.length?acts[0].mapped_video_seconds:null;
+  const scoreChangeT=b?(b.lo+b.hi)/2:(r.video_pts&&r.video_pts.first!=null?r.video_pts.first:null);
+  const scoredIdx=r.score_after[0]>r.score_before[0]?0:1;
+  const statusBadge=r.status==='unobserved'?'<span class="badge warn">未观测</span>':(flaggedSet.has(r.rally)?'<span class="badge warn">有复核提醒</span>':'<span class="badge ok">已自动对齐</span>');
+
+  let activeOrd=null;
+  if(Number.isFinite(nowTime) && acts.length){
+    let bestD=Infinity;
+    for(const a of acts){
+      if(a.mapped_video_seconds==null) continue;
+      const d=Math.abs(a.mapped_video_seconds-nowTime);
+      if(d<bestD && d<=6){bestD=d;activeOrd=a.ordinal;}
+    }
+  }
+
+  let html='<div class="live-head"><div><div class="live-title">第 '+r.set+' 局 · 回合 #'+r.rally+' · '+teams[0]+' '+r.score_before.join('–')+' → '+r.score_after.join('–')+' '+teams[1]+'（'+teams[scoredIdx]+' 得分） '+statusBadge+'</div>';
+  html+='<div class="live-meta">';
+  html+='预测发球：'+mmss(serveT)+'　|　画面跳分：'+(b?fmt(b.lo)+'–'+fmt(b.hi)+' s':'未夹帧')+'　|　官方动作：'+acts.length+' 条';
+  html+='</div></div>';
+  html+='<div style="display:flex;gap:6px;flex-wrap:wrap">';
+  if(serveT!=null) html+='<button type="button" data-jump-lead="'+serveT+'">跳至发球</button>';
+  if(scoreChangeT!=null) html+='<button type="button" data-jump-lead="'+scoreChangeT+'">跳至跳分</button>';
+  html+='</div></div>';
+
+  if(acts.length){
+    html+='<div class="action-list">';
+    for(const a of acts){
+      const sk=skillZh[a.skill]||a.skill;
+      const nt=(a.raw&&a.raw.Note)?noteZh[a.raw.Note]:null;
+      const cls='action-item'+(a.ordinal===activeOrd?' active':'');
+      const tVal=a.mapped_video_seconds;
+      html+='<button type="button" class="'+cls+'"'+(tVal!=null?' data-jump-lead="'+tVal+'"':' disabled')+'>';
+      html+='<span class="action-main"><strong>#'+a.ordinal+'</strong> <span class="badge'+(a.skill==='Serve'?' serve':'')+'">'+sk+'</span> ';
+      html+='<span>'+(a.team||'')+' #'+(a.shirt||'?')+' '+(a.name||'')+'</span>';
+      if(nt) html+=' <span class="badge '+nt.cls+'">'+nt.text+'</span>';
+      html+='</span><span class="action-time">'+(tVal!=null?'预测 '+mmss(tVal):'无时间')+'</span></button>';
+    }
+    html+='</div>';
+    html+='<div class="muted" style="margin-top:6px">提示：点击任意动作即跳至「预测秒数 − 提前秒数」；官方非发球录入通常比真实触球晚约 2–3 秒，动作窗仅作粗定位参考。</div>';
+  }else{
+    html+='<div class="muted">本回合官方记录无动作列表。</div>';
+  }
+  box.innerHTML=html;
+}
+
+function populateFilters(){
+  const sets=[...new Set(currentRallies.map(r=>r.set))].sort((a,b)=>a-b);
+  const players=new Map();
+  const skills=new Set();
+  for(const r of currentRallies){
+    for(const a of ((r.official_action_timeline&&r.official_action_timeline.actions)||[])){
+      if(a.name) players.set((a.team||'')+' #'+(a.shirt||'?')+' '+a.name, a.name);
+      if(a.skill) skills.add(a.skill);
+    }
+  }
+  el('filter-set').innerHTML='<option value="">全部局</option>'+sets.map(s=>'<option value="'+s+'">第 '+s+' 局</option>').join('');
+  el('filter-player').innerHTML='<option value="">全部球员</option>'+[...players.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([label,name])=>'<option value="'+name+'">'+label+'</option>').join('');
+  el('filter-skill').innerHTML='<option value="">全部技术</option>'+[...skills].map(s=>'<option value="'+s+'">'+(skillZh[s]||s)+'</option>').join('');
+}
+
+function renderRallyList(){
+  const fSet=el('filter-set').value;
+  const fPlayer=el('filter-player').value;
+  const fSkill=el('filter-skill').value;
+  const fFlagged=el('filter-flagged').checked;
+  const fQuery=el('filter-search').value.trim().toLowerCase();
+  const list=el('rallies');
+  const filtered=currentRallies.filter(r=>{
+    if(fSet && String(r.set)!==fSet) return false;
+    if(fFlagged && !flaggedSet.has(r.rally) && r.status==='observed') return false;
+    const acts=(r.official_action_timeline&&r.official_action_timeline.actions)||[];
+    if(fPlayer && !acts.some(a=>a.name===fPlayer)) return false;
+    if(fSkill && !acts.some(a=>a.skill===fSkill)) return false;
+    if(fQuery){
+      const hay=('#'+r.rally+' '+r.score_before.join('-')+' '+r.score_after.join('-')+' '+acts.map(a=>a.name).join(' ')).toLowerCase();
+      if(!hay.includes(fQuery)) return false;
+    }
+    return true;
+  });
+  el('rally-count').textContent='显示 '+filtered.length+' / '+currentRallies.length+' 个回合（点击即跳转播放）';
+  const frag=document.createDocumentFragment();
+  for(const r of filtered){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='rally-row'+(r.rally===selectedRallyNo?' active':'');
+    btn.dataset.rally=String(r.rally);
+    const acts=(r.official_action_timeline&&r.official_action_timeline.actions)||[];
+    const serve=acts[0];
+    const scorer=[...acts].reverse().find(a=>a.raw&&a.raw.Note==='3');
+    const t=rallyAnchorTime(r);
+    const badge=r.status==='unobserved'?'<span class="badge warn">未观测</span>':(flaggedSet.has(r.rally)?'<span class="badge warn">复核</span>':'');
+    btn.innerHTML='<div class="rally-top"><span>局'+r.set+' · #'+r.rally+' · '+r.score_before.join('–')+' → '+r.score_after.join('–')+' '+badge+'</span><span class="action-time">'+(t!=null?mmss(t):'—')+'</span></div>'
+      +'<div class="rally-sub">'
+      +(serve?'<span>发：'+(serve.team||'')+' '+(serve.name||'')+'</span>':'')
+      +(scorer?'<span>分：'+(scorer.team||'')+' '+(scorer.name||'')+' ('+(skillZh[scorer.skill]||scorer.skill)+')</span>':'')
+      +'<span>'+acts.length+' 动作</span></div>';
+    frag.appendChild(btn);
+  }
+  list.replaceChildren(frag);
+}
+
+function selectRally(no,shouldJump){
+  const r=currentRallies.find(x=>x.rally===no);
+  if(!r) return;
+  selectedRallyNo=no;
+  renderLive(r,el('video').currentTime);
+  for(const row of el('rallies').querySelectorAll('.rally-row')){
+    const isAct=Number(row.dataset.rally)===no;
+    row.classList.toggle('active',isAct);
+    if(isAct && !shouldJump) row.scrollIntoView({block:'nearest'});
+  }
+  if(shouldJump){
+    const t=rallyAnchorTime(r);
+    if(t!=null) jump(t,true);
+  }
+}
+
+function syncWithVideo(){
+  const v=el('video');
+  const t=v.currentTime;
+  el('clock-now').textContent='当前播放：'+mmss(t);
+  if(!currentRallies.length) return;
+  if(el('follow').checked){
+    const r=findRallyAtTime(t);
+    if(r){
+      const changed=r.rally!==selectedRallyNo;
+      selectedRallyNo=r.rally;
+      renderLive(r,t);
+      if(changed){
+        for(const row of el('rallies').querySelectorAll('.rally-row')){
+          const isAct=Number(row.dataset.rally)===r.rally;
+          row.classList.toggle('active',isAct);
+          if(isAct) row.scrollIntoView({block:'nearest'});
+        }
+      }
+      return;
+    }
+  }
+  const cur=currentRallies.find(x=>x.rally===selectedRallyNo);
+  if(cur) renderLive(cur,t);
+}
+
+async function loadRallies(m){
+  el('live').textContent='正在加载 '+m.id+' 的官方回合与动作时间线…';
+  if(!rallyCache.has(m.id)){
+    const res=await fetch('../'+m.bvid+'/aligned_rallies.json');
+    if(!res.ok) throw new Error('无法加载 aligned_rallies.json ('+res.status+')');
+    rallyCache.set(m.id,await res.json());
+  }
+  if(current.id!==m.id) return;
+  currentRallies=rallyCache.get(m.id);
+  flaggedSet=new Set((m.queue_items||[]).map(q=>q.rally).filter(Boolean));
+  populateFilters();
+  selectedRallyNo=currentRallies.length?currentRallies[0].rally:null;
+  renderRallyList();
+  renderLive(currentRallies[0]||null,el('video').currentTime);
+}
+
+function graph(){
+ const key=el('mode').value, points=current.points;
+ const values=points.flatMap(p=>['rally','action'].map(c=>p[c+'_'+key])).filter(Number.isFinite);
+ if(!values.length){el('plot').replaceChildren();return;}
+ const lo=Math.floor(Math.min(...values)), hi=Math.max(lo+1,Math.ceil(Math.max(...values)));
+ const x=n=>44+746*n/current.total, y=v=>153-(v-lo)*130/(hi-lo);
+ let svg='';
+ for(let i=0;i<5;i++){let v=lo+i*(hi-lo)/4;svg+='<path stroke="#d8dfdf" d="M43 '+y(v)+'h755"/><text x="0" y="'+(y(v)+4)+'" font-size="12">'+fmt(v)+'</text>';}
+ let previous=0;
+ for(const p of points){
+   if(p.set!==previous){svg+='<text x="'+x(p.rally)+'" y="177" font-size="12">局 '+p.set+' · #'+p.rally+'</text>';previous=p.set;}
+   for(const [clock,color] of [['rally','#008477'],['action','#ba5709']]){
+    const v=p[clock+'_'+key];if(v==null)continue;
+    svg+='<circle data-pts="'+p.pts+'" cx="'+x(p.rally)+'" cy="'+y(v)+'" r="2.7" fill="'+(p.rally%5?color:'white')+'" stroke="'+color+'"><title>#'+p.rally+' '+fmt(v)+' 秒</title></circle>';
+   }
+ }
+ el('plot').innerHTML=svg;
+}
+
+function render(){
+ current=data.matches.find(m=>m.id===el('match').value);
+ const m=current;
+ el('identity').textContent=m.date+' · 大比分 '+m.result+' · '+m.sets.map(s=>s.join('–')).join(' / ');
+ el('video').src='../videos/'+m.id+'.mp4';
+ el('video').playbackRate=Number(el('speed').value)||1;
+ el('outputs').innerHTML='原始产物：'+[['aligned_rallies','三时间轴'],['action_windows','动作粗检索窗'],['review_queue','完整复核清单']].map(([f,t])=>'<a href="../'+m.bvid+'/'+f+'.json">'+t+'</a>').join('　');
+ let rows='';
+ for(const [k,v] of Object.entries(m.clocks)){const t=v.test;rows+='<tr><td>'+k+'</td><td>'+(names[v.selected]||'—')+'</td><td>'+t.n+'</td><td>'+fmt(t.interval_distance_mae)+'</td><td>'+fmt(t.midpoint_abs_median)+' / '+fmt(t.midpoint_abs_p90)+'</td><td>'+fmt(t.interval_hit_rate*100)+'%</td></tr>';}
+ el('metrics').innerHTML='<table><tr><th>时钟</th><th>自动选型</th><th>留出 n</th><th>区间 MAE (s)</th><th>中点中位 / P90 (s)</th><th>命中</th></tr>'+rows+'</table>';
+ el('diagnostics').textContent=m.diagnostics.boundaries.map(b=>(b.set?'第 '+b.set+' 局':'回合 '+b.rally)+' · '+causes[b.cause]+'（官方内部差变化 '+fmt(b.internal_delta)+' s）').join('　');
+ graph();
+ el('gallery').replaceChildren();
+ for(const a of m.queue_items){
+   const article=document.createElement('article');
+   const head=document.createElement('strong');head.textContent=(a.rally?'#'+a.rally:'未定位')+' · '+(labels[a.kind]||a.kind);article.append(head);
+   const detail=document.createElement('div');
+   detail.textContent=[a.display?'画面 '+a.display.join('–'):'',(a.after&&a.after.points)?'后续官方 '+a.after.points.join('–'):'',a.lo!=null?fmt(a.lo)+'–'+fmt(a.hi)+' s':'',a.name?'动作 '+a.ordinal+' · '+a.name:''].filter(Boolean).join('　');
+   article.append(detail);const strip=document.createElement('div');strip.className='gallery';
+   for(const e of a.evidence){const fig=document.createElement('figure');fig.innerHTML='<button data-pts="'+e.pts+'"><img loading="lazy" src="'+e.scene+'" alt="转播全景"><img loading="lazy" src="'+e.crop+'" alt="源帧比分牌"><span>跳至 '+fmt(e.pts)+' s</span></button>';strip.append(fig);}
+   article.append(strip);el('gallery').append(article);
+ }
+ loadRallies(m).catch(e=>el('live').textContent='回合时间线加载失败：'+e.message);
+}
+
+document.addEventListener('click',e=>{
+  const exact=e.target.closest('[data-pts]');
+  if(exact){jump(Number(exact.dataset.pts),false);return;}
+  const withLead=e.target.closest('[data-jump-lead]');
+  if(withLead){jump(Number(withLead.dataset.jumpLead),true);return;}
+  const row=e.target.closest('.rally-row');
+  if(row){selectRally(Number(row.dataset.rally),true);}
+});
+el('match').onchange=render;
+el('mode').onchange=graph;
+el('speed').onchange=()=>{el('video').playbackRate=Number(el('speed').value)||1;};
+el('step-back').onclick=()=>{el('video').currentTime=Math.max(0,el('video').currentTime-1);};
+el('step-fwd').onclick=()=>{el('video').currentTime=el('video').currentTime+1;};
+el('video').addEventListener('timeupdate',syncWithVideo);
+el('video').addEventListener('seeked',syncWithVideo);
+for(const fid of ['filter-set','filter-player','filter-skill','filter-flagged']) el(fid).onchange=renderRallyList;
+el('filter-search').oninput=renderRallyList;
+
+el('save').onclick=async()=>{el('save').disabled=true;try{const status=el('decision').value;
+documentState=await VolleyReview.save({...documentState,status,human_approved:status==='approved',notes:el('notes').value});el('message').textContent='已保存到远程';}
+catch(e){el('message').textContent='保存失败，编辑仍保留。'+e.message;}finally{el('save').disabled=false;}};
+
+(async()=>{data=await (await fetch('data.json')).json();for(const m of data.matches){
+ const text=m.id+' · '+m.teams.join('—');el('match').add(new Option(text,m.id));
+ el('overview').insertAdjacentHTML('beforeend','<tr><td>'+text+'</td><td>'+(m.group==='blind'?'盲测':'开发回归')+'</td><td>'+m.observed+' / '+m.total+'</td><td>'+m.brackets+' / '+m.usable+'</td><td>'+m.queue+'</td></tr>');}
+ render();documentState=await VolleyReview.load();el('decision').value=documentState.status;el('notes').value=documentState.notes||'';el('save').disabled=false;el('message').textContent='已连接远程';})().catch(e=>el('message').textContent='加载失败。'+e.message);
+</script></html>

@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: implemented
 module: data_prep
 date: 2026-12-01
 tier: minor
@@ -67,6 +67,18 @@ task: official-match-alignment.md
 
 ## 实施与验证记录（迁移至 `implemented/` 或 `rejected/` 时补充）
 
-- **最终状态**：`proposed`（2026-12-01 23:55 暂落提案，待用户结合后续各模块进展统筹讨论启动）
-- **实际代码入口**：待实现（先导参考：`data_prep/runtime/read_scoreboard.py`）
-- **关联实验记录**：[2026-12-01-vis-mapping-alignment.md](../../experiments/data_prep/2026-12-01-vis-mapping-alignment.md)
+- **最终状态**：`implemented`（2026-12-03 11:32 完成实现、四场双层验证并通过人类视觉验收，实验已归档）
+- **实际代码入口**：
+  - 主入口：[programmatic_vis_align.py](../../../../data_prep/runtime/programmatic_vis_align.py)（串联 `vis_sampling.py`、`vis_reader.py`、`vis_sequence.py`、`vis_clocks.py`、`vis_products.py`）
+  - 版式配置：[vnl_2023_2024_bottom.json](../../../../data_prep/runtime/layouts/vnl_2023_2024_bottom.json)
+  - 评测、审阅与测试：`evaluate_programmatic_vis.py`、`build_programmatic_review.py`、`programmatic_review.html`、`validate_programmatic_vis.py`、`test_programmatic_vis_align.py`、`test_programmatic_review.cjs`
+- **关键验证结论**：
+  - 7 项单元测试通过；开发回归（`16121` / `18949`）自动观测覆盖由 `315/323` 提升至 **`323/323`**（319/319 GT 区间相交、8/8 旧缺口自动找回，自动检出 `18949 #73` 改判与第 3 局官方 `Action` 时钟偏移）；
+  - 跨场盲测（`16146` 意大利—古巴、`16058` 克罗地亚—美国）零逐场调参自动覆盖 **`348/349`**（99.7%），并自动检出 `16058 #57` 持续 40 秒的疑似改判；
+  - 零视觉锚点下，`Action` 粗检索窗 ±3 s 覆盖 `21/21` 发球、±5 s 覆盖 `21/21` 清晰非发球动作。
+- **已记录的后续演进问题**：
+  1. **预测发球系统性偏晚（1–2.5 s）**：因 `Action` 时钟由“末动作 → 画面跳分”拟合，包含导播切分延迟，导致偶有发球开头未完整截入；下游切小分应采用非对称窗口（如 `[预测发球 - 5~6s, 跳分 + 1s]`），并在后续接入主镜头切入、局部哨声或球/人体检测信号（`AuxiliarySignal`）精修发球起点并做全场消偏。
+  2. **单帧动画复核降噪**：局末收起或翻牌叠加单帧会触发保守 `low_confidence` 提醒，后续可按需过滤以精简人工复核队列。
+- **关联实验记录**：
+  - 四场通用纯程序化验证：[2026-12-03-programmatic-vis-alignment.md](../../experiments/data_prep/2026-12-03-programmatic-vis-alignment.md)（归档于 `${VOLLEY_DATA_ROOT}/Archived/eval/20261203_data_prep_programmatic_vis_align/`）
+  - 先导基线对照：[2026-12-01-vis-mapping-alignment.md](../../experiments/data_prep/2026-12-01-vis-mapping-alignment.md)

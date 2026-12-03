@@ -14,7 +14,9 @@
 - 公开数据包：`runtime/fetch_volley3d.py`（支持 `--directory <共享目录> --workers 12`，非 ZIP 用 `--format raw`）。
 - B 站比赛录像：`external-data/data_prep/video-tools/bin/python data_prep/runtime/fetch_bilibili.py --manifest <清单JSON> --directory <共享目录> --workers 3`。
 - 官方 VIS 数据获取与解析：`runtime/fetch_vis.py --plan <配置JSON> --directory <原始目录>`；`runtime/inspect_vis.py --raw <原始目录> --output <派生目录>`。
-- 官方数据与视频三时间轴对齐及审阅页构建：依次运行 `runtime/scoreboard_probe.py`、`runtime/read_scoreboard.py`、`runtime/align_vis_scoreboard.py --experiment <目录>`、`runtime/sample_alignment_windows.py`、`runtime/complete_vis_mapping.py --experiment <目录>`；校验用 `runtime/validate_vis_mapping.py`。结果与协议见[对齐实验记录](../.agents/notes/experiments/data_prep/2026-12-01-vis-mapping-alignment.md)。
+- 通用 VNL 纯程序化对齐：`runtime/programmatic_vis_align.py --video <原片> --raw <单场 XML 目录> --output <实验子目录>`，默认版式在 `runtime/layouts/`。输出逐项读数与 PTS、三时间轴、双时钟留出指标、动作粗窗与复核队列。
+- 通用管线独立评测、审阅页与自动验收：`runtime/evaluate_programmatic_vis.py`、`build_programmatic_review.py`、`validate_programmatic_vis.py`（各入口参数见 `--help`）。
+- 历史先导对齐及审阅页复现：依次运行 `runtime/scoreboard_probe.py`、`runtime/read_scoreboard.py`、`runtime/align_vis_scoreboard.py --experiment <目录>`、`runtime/sample_alignment_windows.py`、`runtime/complete_vis_mapping.py --experiment <目录>`；校验用 `runtime/validate_vis_mapping.py`。结果与协议见[对齐实验记录](../.agents/notes/experiments/data_prep/2026-12-01-vis-mapping-alignment.md)。
 
 ## 关键目录与文件
 
@@ -31,7 +33,7 @@
 
 - 探索期不强制为下游锁定统一数据格式，优先围绕实际调研与原型需求整理可用素材。
 - 官方 `Rally` 与 `Action` 两条时钟必须分开映射；非发球 `Action.TimeOffset` 普遍晚于视觉触球约 2–3 秒，仅作秒级检索与弱标签索引，不能作逐帧物理触球真值。
-- 比分牌固定版式读数仅针对本批 VNL 转播校准，发球标记或转播改判会产生拒帧；两场对齐审阅页已通过服务端与隔离浏览器校验，**尚待人类视觉验收**，见[关联任务](../.agents/tasks/official-match-alignment.md)。
+- 当前版式覆盖 VNL 底部横向比分牌，通用纯程序化管线已通过 4 场（2 回归 + 2 盲测）人类验收；因 `Action` 时钟由末动作→跳分拟合，预测发球系统性偏晚约 1–2.5 秒，下游切小分须采用非对称前导余量（如提前 5–6 秒）或通过 `AuxiliarySignal` 接入球/人体/哨声/主镜头做局部精修，详见[已实施规格](../.agents/notes/implemented/data_prep/2026-12-01-programmatic-vis-alignment.md)与[四场验证记录](../.agents/notes/experiments/data_prep/2026-12-03-programmatic-vis-alignment.md)。
 - `.part` 可能是稀疏文件，进度只看 `.status.json` / `.ranges.json`；同一包不能同时启动两个下载器。
 - 当前 VolliQ 与 Volleyball 全量包下载与样本来源见[资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)与[运行记录](../.agents/notes/implemented/2026-12-01-volley3d-runtime.md)。
 

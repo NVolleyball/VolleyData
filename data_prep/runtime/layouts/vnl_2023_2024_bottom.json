@@ -1,0 +1,11 @@
+{
+  "reference": [1920,1080], "crop": [500,940,920,100],
+  "fields": {
+    "left_team":[68,0,254,42], "right_team":[666,0,857,42],
+    "left_sets":[278,0,329,42], "right_sets":[590,0,642,42],
+    "left_points":[350,0,417,42], "right_points":[506,0,573,42]
+  },
+  "fonts":["DejaVuSans-Bold.ttf","LiberationSans-Bold.ttf","Lato-Heavy.ttf"],
+  "min_digit_similarity":0.65,"min_team_similarity":0.62,
+  "min_digit_margin":0.012, "dense_hz":2,"wide_seconds":8
+}
