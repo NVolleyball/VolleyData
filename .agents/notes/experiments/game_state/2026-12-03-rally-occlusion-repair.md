@@ -7,6 +7,8 @@ task: vnl-court-jump-validation.md
 
 # 整分全员网前遮挡止血与离线身份纠错四方案对照（v2 → v2.1）
 
+> **2026-12-03 12:50 人类审阅验收与冷归档**：用户审阅 v2.1 后确认除网前身份混乱外其余问题已基本解决（2D 俯视图已无乱飘，认可 **`L1` 止血与质量门控底座**，正式 `approval.json` 记为 `approved_with_known_limits`）；同时指出男排 **80 号接应拦网前后编号仍不一致**，并**明确否决球衣号 OCR/JNR 路线**（拦网站位、扣球等最关键网前技术瞬间看不到球衣号，无继续探索意义）。v2（`superseded`）与 v2.1 均已冷归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/`，本地 `experiments/` 已清理，HTTP 注册已同步指向归档目录并验证可达。
+
 ## 1. 实验问题与协议口径
 
 针对整分全员 v1 在男排 `18949_r143` 暴露的网前高重叠串人（`D8/D11`、`D8/D9`）、3 帧短缺口切断起落扫描与错配端点放行问题，在同一两段 VNL 主镜头（女排 `16121_r001` 177 帧、男排 `18949_r143` 254 帧；不扩大样本数、推理不读人工标注）上开展两轮受控四方案对照（`B0` 原 v1 基线、`L1` 止血与硬门控底座、`L2A` 离线切纯 + OSNet/球场全局重连、`L2B` L2A + 三分区外观/球场速度外推及球衣裁片诊断）：
@@ -77,7 +79,7 @@ task: vnl-court-jump-validation.md
     - 男排碎片重连对照：http://127.0.0.1:18765/r/vnl-rally-occlusion-repair-v2/review/visual_audit/men_fragment_relink_compare.jpg
     - 女排回归检查：http://127.0.0.1:18765/r/vnl-rally-occlusion-repair-v2/review/visual_audit/women_regression_check.jpg
     - 球衣裁片前后对照：http://127.0.0.1:18765/r/vnl-rally-occlusion-repair-v2/review/visual_audit/jersey_crops_audit.jpg
-- **数据位置（暂保留于本地 `experiments/` 待人类审阅后归档）**：
-  - `experiments/20261203_game_state_rally_occlusion_repair/`（v2）
-  - `experiments/20261203_game_state_rally_occlusion_repair_v2/`（v2.1）
+- **归档位置（已清理本地 `experiments/`，HTTP 注册指向归档目录）**：
+  - `${VOLLEY_DATA_ROOT}/Archived/eval/20261203_game_state_rally_occlusion_repair/`（v2，`superseded`）
+  - `${VOLLEY_DATA_ROOT}/Archived/eval/20261203_game_state_rally_occlusion_repair_v2/`（v2.1，`approved_with_known_limits`）
 - **代码入口与复现**：`game_state/runtime/rally_occlusion_repair.py`（配合 `rally_occlusion_algorithms.py`、`rally_occlusion_features.py`、`rally_occlusion_report.py`、`rally_occlusion_audit_v21.py`）。运行前于仓库根执行 `source ./paths.local.sh`，使用 `external-data/volley3d/envs/wham/bin/python` 依次执行 `prepare`、`features`（自动调用 `core` 环境 OSNet）、`run`、`report`。
