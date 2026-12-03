@@ -272,7 +272,7 @@ def report(root):
                                        {k:s[k] for k in ['status','method','xy','image_ground','bbox','mot_id','max_iou','max_ioa','contact','reid_change','conflicts'] if k in s}
                                        for s in p['states']]
                     variants[name][group].append(compact)
-        (review/'data'/f'{c["id"]}.json').write_text(json.dumps({**{k:c[k] for k in ['id','title','fps','frames','main_shot']},'variants':variants,'keyframes':keyframes},ensure_ascii=False,separators=(',',':'),allow_nan=False))
+        (review/'data'/f'{c["id"]}.json').write_text(json.dumps({**{k:c[k] for k in ['id','title','fps','frames','main_shot']},'variants':variants,'keyframes':keyframes,'global_overlap_counts':[sum(o['untrusted'] for o in c['observations'] if o['frame']==f) for f in range(c['frames'])]},ensure_ascii=False,separators=(',',':'),allow_nan=False))
     shutil.copyfile(Path(__file__).with_name('rally_occlusion_repair_review.html'),review/'index.html');shutil.copyfile(ROOT/'review_tools/client.js',review/'client.js')
     if not (review/'approval.json').exists():write(review/'approval.json',{'status':'pending','quality_approved':False,'items':{}})
     lines=['# 网前遮挡止血与离线身份纠错对照','',f'协议：`{plan["protocol"]}`；唯一权威数值：`results.json`；参数：`plan.json`。',

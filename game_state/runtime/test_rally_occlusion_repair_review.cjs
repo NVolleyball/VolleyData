@@ -13,8 +13,9 @@ const [executablePath,url,out,profile,formalApproval]=process.argv.slice(3);
   await page.goto(url);await page.waitForFunction(()=>!document.getElementById('save').disabled);await ready();
   const ids=await page.locator('#clip option').evaluateAll(ns=>ns.map(n=>n.value));assert.equal(ids.length,2);
   assert.equal(await page.locator('#methods button').count(),4);
+  assert.equal(await page.locator('#timeline').evaluate(el=>el.height),220);
   for(const id of ids){
-   await page.selectOption('#clip',id);await page.waitForFunction(id=>c?.id===id,id);await ready();assert.equal(await page.evaluate(()=>c.id),id);
+   await page.selectOption('#clip',id);await page.waitForFunction(id=>c?.id===id,id);await ready();assert.equal(await page.evaluate(()=>c.id),id);assert(await page.evaluate(()=>c.global_overlap_counts.length===c.frames&&c.global_overlap_counts.some(n=>n>0)));
    for(const method of ['B0','L1','L2A','L2B']){
     const time=await page.evaluate(()=>video.currentTime);await page.click(`[data-method="${method}"]`);await ready();
     assert.equal(await page.evaluate(()=>method),method);assert.equal(await page.evaluate(()=>video.currentTime),time);
