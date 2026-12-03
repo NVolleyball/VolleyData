@@ -1,21 +1,27 @@
 ---
-status: active
-updated: 2026-12-03 12:50
+status: needs_human
+updated: 2026-12-03 16:02
 ---
 
 # VNL 人工球场标定、地面轨迹与跳跃修正
 
 ## 当前状态
 
-- **目标**：完整小分内恢复可靠 2D 球场轨迹与止血底座，并诚实界定单目广播视角下网前身份连续性的能力边界；逐帧区分观测、估计和未知。
-- **当前阶段**：用户已完成 v2.1 审阅并拍板收尾——确认除网前身份混乱外，高重叠止漂（2D 俯视图已无乱飘）、假跳拦截与原参考跳跃保护均已解决，认可 **`v2.1 L1` 止血与质量门控底座**（`approval.json` 记为 `approved_with_known_limits`）；同时确认男排 80 号接应拦网前后编号仍不一致，**正式否决球衣号 OCR/JNR 路线**（拦网/扣球等最关键网前瞬间看不到球衣号，无继续探索价值）。v2 与 v2.1 两轮实验已冷归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/` 并同步更新 HTTP 映射 → [四方案实验记录](../notes/experiments/game_state/2026-12-03-rally-occlusion-repair.md)。
-- **运行中实验**：无；归档目录 `${VOLLEY_DATA_ROOT}/Archived/eval/20261203_game_state_rally_occlusion_repair_v2/`（[v2.1 审阅](http://127.0.0.1:18765/r/vnl-rally-occlusion-repair-v2/review/index.html)）与 `20261203_game_state_rally_occlusion_repair/`（v2 历史对照），本地 `experiments/` 已清理。
-- **待人类决策**：无（本轮止血底座验收与 OCR 路线否决已落盘归档）。
-- **下一步**：固定 `v2.1 L1` 作为 `game_state` 当前阶段的 2D 接地与高重叠门控底座供下游复用；不再继续在单目像素层死磕球衣号 OCR 或纯外观重连启发式，后续若需解决网前实名/动作归属，优先探索结合排球轮次阵型先验或 VNL 官方 VIS 逐球记录的跨源关联方案。
+- **目标**：在已验收的 `v2.1 L1` 止血底座之上，独立攻关单目广播视角下的网前密集遮挡身份混乱问题，验证像素级掩码过桥（A）与关键点部位 ReID + 半场 6 人局部闭集排重（B）的真实能力上限。
+- **当前阶段**：`L1 / A / B / AB` 四方案受控对照已完成（协议 `vnl_net_occlusion_ab_v1`），并通过 84 项单测、73 项 HTTP/浏览器检验以及两轮独立子 Agent 视觉核查，现交付人类做最终视觉验收 → [A/B 对照实验记录](../notes/experiments/game_state/2026-12-03-net-occlusion-ab.md) / [方案落地文档](../notes/implemented/game_state/2026-12-03-net-occlusion-ab-identity.md)。
+  - **核心突破**：**路线 B（KPR 关键点部位 ReID + 局部闭集排重）与 AB 均真实修复了男排 80 号接应拦网前后的换号问题**（入窗 `L3` → 出窗背号 80 恢复 `L3`），且女排 `f168` 叠框零回归、三原参考跳跃全部保留、假跳继续精准拦截、右队 `6/14 号` 不再误连。
+  - **诚实边界**：单靠**路线 A（SAM 2.1）**在同队重度贴身叠压（如男排 `f165`）下会出现双人吸并与掩码塌缩；男排末段 `f296–f310` 合框分离处排列间隔过小，**B / AB** 诚实保留为 `U004/U005`，尚未达成整分零断裂。
+- **运行中实验**：`experiments/20261203_game_state_net_occlusion_ab/`（待人工审阅后冷归档），交互审阅入口 [vnl-net-occlusion-ab](http://127.0.0.1:18765/r/vnl-net-occlusion-ab/review/index.html)（`approval.json` 保持 `pending`）。
+- **待人类决策**：请在 `18765` 审阅页核查 `L1 / A / B / AB` 的实际观感与 80 号/女排/掩码效果，拍板是否认可 **`B` 或 `AB`** 作为 `game_state` 网前身份纠错新版底座并冷归档，或继续向更多回合泛化验证。
+- **下一步**：等待人类审阅并保存远程审批决定；通过后完成实验冷归档与 HTTP 映射迁移，再决定是否扩测更多 VNL 回合（如男排 `18949_r035` 非触球拦网飘移修复）。
 
 ## 推进脉络
 
 > 严格按 `YYYY-MM-DD HH:MM` 时间倒序排列。
+
+- [x] **2026-12-03 16:02 | 完成网前遮挡 A/B/AB 四方案受控对照与独立视觉复核，交付人类审阅**：接入官方 SAM 2.1 Hiera base+（路线 A）与 KPR SwinV2-B（路线 B）并结合半场 6 人局部闭集排重完成四方案对照（84 项单测 + 73 项 HTTP/浏览器校验全过）。两轮独立视觉子 Agent 肉眼证实：**B 与 AB 真实修复男排 80 号拦网前后换号、女排零回归且右队不再错连**；同时诚实保留了 SAM 2.1 同队重度叠压塌缩（`f165`）与男排末段合框拒绝（`U004/U005`）两项边界。已注册 `18765` 审阅页等待人类验收 → [实验记录](../notes/experiments/game_state/2026-12-03-net-occlusion-ab.md) / [落地规格](../notes/implemented/game_state/2026-12-03-net-occlusion-ab-identity.md)。
+
+- [x] **2026-12-03 15:06 | 启动网前遮挡身份纠错 A/B 路线对照实验**：用户将网前身份混乱拉出单独攻关并授权推进，落盘路线 A（SAM 2.1 局部掩码过桥）、路线 B（KPR 关键点部位 ReID + 半场 6 人局部闭集排重）及 `AB` 接力融合提案，派发 Codex（`gpt-6.2-astra / high`）在同两段 VNL 主镜头上开展受控对照并采用子 Agent 视觉自检 → [落地规格](../notes/implemented/game_state/2026-12-03-net-occlusion-ab-identity.md)。
 
 - [x] **2026-12-03 12:50 | 人类验收 v2.1 L1 止血底座、否决球衣号 OCR 路线并完成冷归档**：用户确认 2D 俯视图已无乱飘，除单目网前身份混乱（如男排 80 号接应拦网前后编号不一致）外其余问题已基本解决，并明确否决球衣号 OCR 路线（拦网/扣球关键瞬间看不到球衣号）。已落盘 `approval.json`、将 v2/v2.1 归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/` 并同步验证 18765 HTTP 映射，清理本地实验目录 → [四方案实验记录](../notes/experiments/game_state/2026-12-03-rally-occlusion-repair.md)。
 

@@ -1,0 +1,37 @@
+{
+  "model": "VlSomers/keypoint_promptable_reidentification",
+  "checkpoint": "kpr_occ_pt_IN_82.34_92.33_42323828.pth.tar",
+  "source_commit": "e3e6ee2ffb74fd86a39518ce9a25ff91fbd973fa",
+  "parts": "checkpoint learned parts, excluding global/concatenated embeddings",
+  "min_keypoint_confidence": 0.3,
+  "min_samples_per_endpoint": 2,
+  "min_visible_parts": 2,
+  "min_part_visibility": 0.15,
+  "max_appearance_distance": 0.42,
+  "min_assignment_margin": 0.04,
+  "min_appearance_margin_for_swap": 0.025,
+  "max_speed_mps": 11.0,
+  "ground_tolerance_m": 1.0,
+  "motion_weight": 0.12,
+  "max_group_size": 3,
+  "source_bbox_shape": [
+    960,
+    540
+  ],
+  "selection": "仅使用窗口两端标记为可信的干净检测，锁住冲突子集外槽位。",
+  "source_url": "https://drive.google.com/file/d/1Np5wu3nQa_Fl_z7Zw2kchJNC8JZVwsh5/view",
+  "backbone": "swinv2_base_window12to16_192to256.ms_in22k_ft_in1k",
+  "input_hw": [
+    256,
+    128
+  ],
+  "network_parts": 8,
+  "part_embedding_dim": 512,
+  "prompt_channels": 10,
+  "expanded_gallery": true,
+  "gallery_radius_frames": 15,
+  "gallery_max_samples": 5,
+  "negative_penalty": 0.15,
+  "visibility_penalty": 0.15,
+  "motion_anchors": "固定窗口公共可信缓冲帧的 2D 中位位置与公共中位时刻，不随外观图库变化"
+}
