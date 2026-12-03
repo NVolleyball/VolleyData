@@ -151,10 +151,12 @@ def body_cache(root,plan,clip,observations):
 def signal_track(rows,features,body,clip,all_observations=None):
     n=clip['frames'];track={'raw':np.full((n,2),np.nan),'q':np.full((n,2),np.nan),'contact':np.full((n,4),np.nan),
                            'features':np.full((n,512),np.nan),'hip_conf':np.zeros(n),'untrusted':np.zeros(n,bool),'same_side_untrusted':np.zeros(n,bool),'fps':clip['fps']}
+    track['foreign_subject'] = np.zeros(n,bool)
     heights=[body['height'][o['feature_index']] for o in rows if np.isfinite(body['q'][o['feature_index']]).all()]
     height=float(np.median(heights)) if heights else 1
     for o in rows:
         f,i=o['frame'],o['feature_index']
+        track['foreign_subject'][f] = bool(o.get('roster_rejection'))
         track['raw'][f]=body['raw'][i] if np.isfinite(body['raw'][i]).all() else o['xy']
         track['q'][f]=body['q'][i]/height;track['contact'][f]=body['contact'][i]
         track['hip_conf'][f]=body['hip_conf'][i];track['features'][f]=features[i];track['untrusted'][f]=o['untrusted'];track['same_side_untrusted'][f]=o['untrusted'] and o.get('same_side_risk',True)
@@ -162,12 +164,14 @@ def signal_track(rows,features,body,clip,all_observations=None):
         ordered=sorted(rows,key=lambda o:o['frame']);owned={o['frame'] for o in rows};aliases={o['mot_id'] for o in rows}
         for o in all_observations:
             f=o['frame']
-            if ordered[0]['frame']<=f<=ordered[-1]['frame'] and f not in owned and o['mot_id'] in aliases and o['untrusted']:
+            if ordered[0]['frame']<=f<=ordered[-1]['frame'] and f not in owned and o['mot_id'] in aliases and (o['untrusted'] or o.get('roster_rejection')):
                 before=next((x for x in reversed(ordered) if x['frame']<f),None)
                 after=next((x for x in ordered if x['frame']>f),None)
                 if o['mot_id'] in {x['mot_id'] for x in [before,after] if x}:
                     track['untrusted'][f]=True
+                    track['foreign_subject'][f] |= bool(o.get('roster_rejection'))
                     track['same_side_untrusted'][f]|=o.get('same_side_risk',True)
+    track['untrusted'] |= track['foreign_subject']
     return track
 
 
@@ -200,7 +204,8 @@ def compile_identity(label,side,rows,features,body,clip,auto,plan,homographies,l
         o=observations.get(f);point=xy[f];method='unavailable';status='missing'
         if f<lo or f>hi:status='outside_main_shot';point=np.array([np.nan]*2)
         elif o:
-            if o['untrusted']:status='occlusion_untrusted';method='rejected';point=np.array([np.nan]*2)
+            if o.get('roster_rejection'):status='ground_rejected';method='rejected';point=np.array([np.nan]*2)
+            elif o['untrusted']:status='occlusion_untrusted';method='rejected';point=np.array([np.nan]*2)
             elif rejected[f]:status='ground_rejected';method='rejected'
             else:status='observed';method='air' if accepted[f] else ('pose' if np.isfinite(body['raw'][o['feature_index']]).all() else 'bbox')
         elif accepted[f] and np.isfinite(point).all():status='interpolated';method='air_estimate'

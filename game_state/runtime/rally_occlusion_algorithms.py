@@ -43,12 +43,15 @@ def detect_gap(track, cfg):
     valid=np.isfinite(q).all(axis=1)&(~track['untrusted'])&(track['hip_conf']>=cfg['hip_confidence'])
     candidates=[]
     for a in range(context,n-minimum-context):
+        if not valid[a]:
+            continue
         for b in range(a+minimum,min(a+maximum,n-context-1)+1):
+            if not valid[b]:
+                continue
             start,end=a-context,b+context;mask=valid[start:end+1]
             if mask.mean()<cfg['min_valid_fraction'] or longest_false(mask)>cfg['max_gap_frames']:continue
             # 锚点两侧至少有足够无重叠的观测，接触硬门控在重建阶段独立记录。
             if valid[a-context:a+1].sum()<cfg['min_context_frames'] or valid[b:b+context+1].sum()<cfg['min_context_frames']:continue
-            if not valid[a] or not valid[b]:continue
             indices=np.arange(start,end+1)[mask];y=q[indices];t=(indices-a)/(b-a)
             hump=np.where((t>0)&(t<1),4*t*(1-t),0)
             base=np.column_stack([np.ones(len(t)),t,np.maximum(t,0),np.maximum(t-1,0)])
@@ -121,6 +124,8 @@ def reconstruct(track, events, cfg, filter_cfg):
         distance,identity=identity_gate(track['features'],left['frames'],right['frames'],cfg)
         reasons=[x['reason'] for x in [left,right] if x['reason']!='passed']
         if identity!='passed':reasons.append(identity)
+        if 'foreign_subject' in track and track['foreign_subject'][a:b+1].any():
+            reasons.insert(0,'foreign_subject_interruption')
         physical={}
         if cfg.get('landing_return_enabled'):
             physical=landing_return_check(track,e,left,right,cfg)
@@ -285,7 +290,7 @@ def overlap_flags_v21(observations,cfg):
     for o in observations:tracks.setdefault(o['mot_id'],[]).append(o);frames.setdefault(o['frame'],[]).append(o)
     side={mid:('L' if np.median([o['xy'][0] for o in rows])<cfg['net_x_m'] else 'R') for mid,rows in tracks.items()}
     for o in observations:
-        o.update(side=side[o['mot_id']],max_iou=0.,max_ioa=0.,same_side_iou=0.,same_side_ioa=0.,
+        o.update(side=o.get('roster_side',side[o['mot_id']]),max_iou=0.,max_ioa=0.,same_side_iou=0.,same_side_ioa=0.,
                  cross_net_iou=0.,cross_net_ioa=0.,conflicts=[],untrusted=False,raw_overlap_risk=False,transient_ignored=False,same_side_risk=False)
     for rows in frames.values():
         for i,a in enumerate(rows):

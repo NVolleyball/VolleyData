@@ -293,6 +293,9 @@ def infer_clip(cid, windows, archive, out, extractor, cfg, supplemental):
     for w in windows:
         galleries = select_gallery(candidates.get(w["id"],{}), features, prompts, lookup, cfg)
         decision = local_decision(w, lookup, features, fps, cfg, galleries)
+        if cfg.get("closed_four_partial"):
+            from net_gen_identity import four_person_partial
+            decision = four_person_partial(decision,cfg)
         decision["gallery_frames"] = galleries
         decisions[w["id"]] = decision
     return decisions

@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const video = $('video');
-const methods = ['L1','A','B','AB'];
+const methods = document.body.dataset.methods?.split(' ') || ['L1','A','B','AB'];
 const labels = {
   L1:'v2.1 已验收基线 · 原 MOT 名额与接地门控。',
   A:'SAM 2.1 在局部冲突窗口传播多目标掩码，出窗后按空间覆盖回接。',
@@ -40,7 +40,7 @@ function drawBoxes(ctx){
   }
   const occupied=[];
   for(const {p,s,x,y,color,alpha} of lines.sort((a,b)=>a.y-b.y)){
-    ctx.globalAlpha=alpha;const title=p.id+'/D'+s.mot_id;
+    ctx.globalAlpha=alpha;const title=(s.roster_rejection?'场边误框 ':p.id+'/')+'D'+s.mot_id;
     const w=ctx.measureText(title).width+4, xx=Math.max(1,Math.min(959-w,x));
     let yy=Math.max(1,y-17);
     for(let i=0;i<8&&occupied.some(o=>xx<o.x+o.w&&xx+w>o.x&&yy<o.y+15&&yy+15>o.y);i++) yy=Math.max(1,yy-16);
@@ -92,9 +92,9 @@ function drawCourt(){
     const s=p.states[frame];ctx.globalAlpha=selected && selected!==p.id ? .16 : 1;
     ctx.strokeStyle=ctx.fillStyle=slotColor(p);ctx.lineWidth=p.id===selected?2.5:1.2;
     for(let i=Math.max(c.main_shot[0],frame-Math.round(c.fps));i<frame;i++){
-      const a=p.states[i],b=p.states[i+1];if(finite(a?.xy)&&finite(b?.xy))line(pos(a.xy),pos(b.xy));
+      const a=p.states[i],b=p.states[i+1];if(!a?.roster_rejection&&!b?.roster_rejection&&finite(a?.xy)&&finite(b?.xy))line(pos(a.xy),pos(b.xy));
     }
-    if(finite(s?.xy)){const [x,y]=pos(s.xy);ctx.beginPath();ctx.arc(x,y,p.id===selected?6:3.5,0,Math.PI*2);
+    if(!s?.roster_rejection&&finite(s?.xy)){const [x,y]=pos(s.xy);ctx.beginPath();ctx.arc(x,y,p.id===selected?6:3.5,0,Math.PI*2);
       if(s.status==='observed')ctx.fill();else ctx.stroke();ctx.fillText(p.id,x+5,y-3);}
   }
   ctx.globalAlpha=1;$('court').dataset.frame=String(frame);
@@ -103,6 +103,7 @@ function draw(time=video.currentTime){
   if(!c||!v||!Number.isFinite(time))return;
   frame=Math.max(0,Math.min(c.frames-1,Math.floor(time*c.fps+.001)));$('seek').value=frame;
   const main=frame>=c.main_shot[0]&&frame<=c.main_shot[1];$('frame').textContent=method+' · f'+frame+' / '+(c.frames-1)+' · '+(main?'主镜头':'非主镜头');
+  if($('frame-rejections'))$('frame-rejections').textContent=(c.roster_rejections?.[frame]||[]).map(r=>'D'+r.mot_id+' · 场边裁判误框，已解除场上名额。原检测仅供核查。').join(' / ');
   const p=members().find(p=>p.id===selected),s=p?.states[frame];$('selected-note').textContent=p?p.id+' · '+status(s)+(s?.mot_id!=null?' · D'+s.mot_id:''):'';
   for(const p of v.players){const b=$('p-'+p.id),s=p.states[frame];b.classList.toggle('active',p.id===selected);b.lastChild.textContent=(s?.mot_id!=null?' D'+s.mot_id:' —')+' · '+status(s);}
   const active=c.windows.filter(w=>frame>=(w.before[0]??w.start)&&frame<=(w.after.at(-1)??w.end));
@@ -132,6 +133,7 @@ function readyPanel(){
   for(const p of [...v.players,...v.unassigned])for(const e of p.events){
     const tr=$('events').insertRow();tr.insertCell().textContent=p.id;tr.insertCell().append(button('f'+e.takeoff+'–'+e.landing,()=>seek(e.takeoff)));
     tr.insertCell().textContent=e.status==='corrected'?'通过':(e.rejection_reasons||[e.status]).join(' / ');}
+  if(window.renderOccludedJumps)window.renderOccludedJumps(c,v);
 }
 function switchMethod(m){
   if(!c)return;saveDraft();method=m;v=c.variants[m];selected=null;for(const b of $('methods').children)b.classList.toggle('active',b.dataset.method===m);
@@ -139,7 +141,7 @@ function switchMethod(m){
 }
 async function selectClip(id,initialFrame){
   const n=++request;saveDraft();video.pause();$('media').textContent='正在读取该片结果';
-  if(!clips.has(id)){const r=await fetch('data/'+id+'.json');if(!r.ok)throw Error('片段结果 HTTP '+r.status);clips.set(id,await r.json());}
+  if(!clips.has(id)){const r=await fetch('data/'+id+'.json');if(!r.ok)throw Error('片段结果 HTTP '+r.status);const data=await r.json();if(clips.size>=2)clips.delete(clips.keys().next().value);clips.set(id,data);}
   if(n!==request)return;
   // 旧片的草稿已经保存。等待新视频元信息后才依照新片帧率初始化。
   c=clips.get(id);v=c.variants[method];selected=null;$('clip').value=id;$('seek').max=c.frames-1;form();readyPanel();
@@ -176,6 +178,7 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
   method=methods.includes(q.get('method'))?q.get('method'):'L1';
   $('clip').replaceChildren(...idx.clips.map(i=>option(i.title+' · '+i.id,i.id)));
   for(const m of methods){const b=button(m,()=>switchMethod(m));b.dataset.method=m;b.classList.toggle('active',m===method);$('methods').append(b);}
+  if(window.renderTriage)window.renderTriage(idx);
   for(const item of idx.audit){const a=document.createElement('a');a.textContent=item.title;a.href='visual_audit/'+item.file;$('audit').append(a);}
   $('method-note').textContent=labels[method];await selectClip(idx.clips.find(i=>i.id===q.get('clip'))?.id||idx.clips[0].id,q.has('frame')?Number(q.get('frame')):undefined);
   approval=await VolleyReview.load();approval.items??={};form();for(const id of ['decision','notes','save'])$(id).disabled=false;$('save-state').textContent='已加载远程记录';

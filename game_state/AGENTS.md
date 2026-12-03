@@ -29,15 +29,17 @@
 
 - 整分全员入口：WHAM环境运行 `runtime/rally_tracking.py --experiment <新目录> --source <标定批次> --grounding <自动脚点批次> prepare`，再依次`run`、`report`；自动选每侧6身份、同镜头标定扩展、碎片关联与状态化缺口，复用前端缓存，无需GPU。见[整分记录](../.agents/notes/experiments/game_state/2026-12-02-rally-tracking.md)及[全员审阅](http://127.0.0.1:18765/r/vnl-rally-tracking/review/index.html)。
 - 遮挡止血与四方案对照入口（v2.1）：WHAM环境运行 `runtime/rally_occlusion_repair.py --experiment <新目录> prepare|features|run|report`（`features` 自动调度 `core` 环境 OSNet）；同页对比 `B0/L1/L2A/L2B` 并输出 5 张视觉自检拼图，见[四方案实验记录](../.agents/notes/experiments/game_state/2026-12-03-rally-occlusion-repair.md)与[v2.1 审阅](http://127.0.0.1:18765/r/vnl-rally-occlusion-repair-v2/review/index.html)。
-- 网前身份纠错 A/B 对照入口（`vnl_net_occlusion_ab_v1`）：WHAM 环境运行 `runtime/net_ab_experiment.py --experiment <新目录> prepare|run|evaluate`，配合 `net_ab_review.py`、`net_ab_review_verify.py` 及独立隔离环境 `external-data/game_state/envs/{sam21,kpr}`（权重存于 `${VOLLEY_DATA_ROOT}/shared_assets/game_state_net_occlusion/`）；同页对比 `L1/A/B/AB` 与 SAM 2.1 掩码，见[A/B 实验记录](../.agents/notes/experiments/game_state/2026-12-03-net-occlusion-ab.md)与[A/B 审阅](http://127.0.0.1:18765/r/vnl-net-occlusion-ab/review/index.html)。
+- 网前身份纠错 A/B 对照与 10 回合泛化入口：
+  - 两例对照（`vnl_net_occlusion_ab_v1`）：WHAM 环境运行 `runtime/net_ab_experiment.py --experiment <目录> prepare|run|evaluate`（[两例记录](../.agents/notes/experiments/game_state/2026-12-03-net-occlusion-ab.md)）；
+  - 10 回合泛化（`vnl_net_occlusion_gen_v1`）：WHAM 环境经 `runtime/net_gen_experiment.py` / `net_gen_batch.py` / `net_gen_review.py` 串联运行，复用隔离环境 `external-data/game_state/envs/{sam21,kpr}` 与共享缓存 `${VOLLEY_DATA_ROOT}/shared_assets/{game_state_net_occlusion,game_state_vnl10_20261203}/`；同页对比 10 回合 `L1/B/AB` 与 SAM 2.1 掩码，见[10 回合实验记录](../.agents/notes/experiments/game_state/2026-12-03-net-occlusion-generalization.md)与[10 回合审阅](http://127.0.0.1:18765/r/vnl-net-occlusion-gen/review/index.html)。
 
 ## 当前已知限制与约束
 
 - 探索期可基于既有公开数据集或外部工作独立验证，具体技术路线待调研后确定。
 - 已完成 120 帧运行检查及 VNL 8 段 / 4,170 帧双模型诊断，已获人类整体认可并归档；轨迹 ID 不代表实名身份。见 [VNL 实验记录](../.agents/notes/experiments/2026-12-01-vnl-dual-baseline.md)。
 - 首轮场地跳跃诊断被人工判为需要改进；第二轮 D 组整体视觉效果已获基本认可，但依赖人工标注。联动 1 固定边界与自动起落已交付，推理采用本项目脚/髋运动拟合＋WHAM 接触分数，非 PoseConvSpot 复现。
-- `v2.1 L1` 止血底座已获人类验收并归档（球衣号 OCR 路线已正式否决）；最新 `vnl_net_occlusion_ab_v1` 对照显示 **B（KPR 关键点部位 ReID + 半场 6 人局部闭集排重）与 AB 均已修复男排 80 号拦网前后换号且女排零回归**，但单靠 A（SAM 2.1）在同队重度叠压下会塌缩、男排末段合框处仍诚实保留为 U 链，目前待人类最终审阅拍板。
-- 未实现自动球场关键点头、整分零断裂实名身份或完整三维比赛状态重建；自动流程仍消费已标定主镜头及既有 MOT/人体缓存。
+- `v2.1 L1` 止血底座与两例 `B/AB` 已获人类认可（球衣号 OCR 已正式否决）；10 回合泛化对照（`vnl_net_occlusion_gen_v1`）已完成 5 轮视觉迭代并待人类验收：**融合方案 `AB`（SAM 2.1 过桥 + KPR 部位一致性复核/兜底）在 196 个冲突窗回接 135 窗，较纯 `B` 多保 4,296 帧、少 24 条 U 链且已绑定名额 0 冲突**；剩余结构性边界为超长回合 U 链断开后尚未在后续空旷帧回并空缺名额，以及重度遮挡双人拦网缺乏可靠接地端点。
+- 未实现跨场未知机位自动标定、整分零断裂实名身份或完整三维比赛状态重建；同机位自动标定迁移仍以同场已验收参考帧为锚点。
 - 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 
 ## 关联权威文档

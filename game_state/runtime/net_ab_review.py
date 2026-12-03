@@ -47,9 +47,9 @@ def fields(obj, keys):
     return {k: obj[k] for k in keys if k in obj}
 
 
-def compact(c, windows, mask_frames):
+def compact(c, windows, mask_frames, checks=None):
     result = fields(c, ("id", "title", "main_shot", "fps", "frames"))
-    result.update(windows=windows, mask_frames=mask_frames, checks=CHECKS[c["id"]], variants={})
+    result.update(windows=windows, mask_frames=mask_frames, checks=CHECKS[c["id"]] if checks is None else checks, variants={})
     for method, v in c["variants"].items():
         variant = {"summary": v["summary"], "decisions": v.get("window_decisions", {})}
         for group in ("players", "unassigned"):

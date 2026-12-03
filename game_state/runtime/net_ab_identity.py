@@ -21,7 +21,7 @@ def choose(method, a, b):
     raise ValueError(method)
 
 
-def assign(observations, roster, windows, proposals):
+def assign(observations, roster, windows, proposals, first_seeds=None):
     """每条未决分支拥有独立 U 编号，仅接受证据充分的局部双射。"""
     rows = defaultdict(dict)
     lanes = {p['id']: p['side'] for p in roster}
@@ -45,6 +45,13 @@ def assign(observations, roster, windows, proposals):
         for lane, o in rows[f].items():
             if lane not in current:
                 current[lane] = unknown(o['side'])
+
+    first_seeds = first_seeds or {}
+    seed_at = defaultdict(list)
+    for key, seed in first_seeds.items():
+        seed_at[seed['frame']].append(key)
+        for lane in seed['lanes']:
+            current[lane] = unknown(lanes[lane])
 
     starts, exits = defaultdict(list), defaultdict(list)
     for w in windows:
@@ -85,6 +92,9 @@ def assign(observations, roster, windows, proposals):
             if mapping:
                 changed = {l for l,src,dst in zip(w['lanes'],w['incoming'],w['outgoing'])
                            if mapping.get(str(src)) != dst}
+            if key in first_seeds:
+                changed = set()
+                d['deferred_initialization'] = first_seeds[key]
             if w['reason'] == 'outside_roster':
                 # 额外检测没有锚定名额，不能与场上清晰的第六个名额交换。
                 changed = set()
@@ -99,6 +109,12 @@ def assign(observations, roster, windows, proposals):
                     if o and o['same_side_risk'] and o['raw_overlap_risk']:
                         current[l] = unknown(w['side'])
                         affected[key].remove(l)
+        for key in seed_at[f]:
+            seed = first_seeds[key]
+            if all(current[l].startswith('U') for l in seed['lanes']):
+                current.update({l:l for l in seed['lanes']})
+                decisions[key]['initialized_at_clean_exit'] = seed['lanes']
+                decisions[key]['initialization_frame'] = f
         for lane,o in rows[f].items():
             grouped[current[lane]].append(o)
     return grouped, side, decisions
@@ -126,8 +142,9 @@ def run(root):
     v21 = Path(plan['v21'])
     methods = {k:read(root/p/'decisions.json')['clips'] for k,p in [('A','sam'),('B','parts')]}
     windows = read(root/'windows.json')['clips']
+    competing = read(root/'competing-parts.json') if (root/'competing-parts.json').exists() else {}
     auto = {c['id']:c for c in read(Path(plan['paths']['grounding'])/'inference.json')['clips']}
-    results = {'protocol': PROTOCOL, 'quality_approved':False, 'clips':[]}
+    results = {'protocol': plan['protocol'], 'quality_approved':False, 'clips':[]}
     for clip in plan['clips']:
         cid = clip['id']
         source = read(v21/'clips'/cid/'result.json')
@@ -143,10 +160,21 @@ def run(root):
             emb = data['global_reid']
         with np.load(v21/'inputs'/f'{cid}-body.npz') as data:
             body = dict(data)
-        for method in METHODS[1:]:
-            proposals = {w['id']:choose(method,methods['A'][cid][w['id']],methods['B'][cid][w['id']])
-                         for w in windows[cid]}
-            grouped,side,decisions = assign(obs,roster,windows[cid],proposals)
+        first_seeds = {}
+        if plan.get('identity_revision', {}).get('deferred_initialization'):
+            from net_gen_identity import first_clean_seeds
+            first_seeds = first_clean_seeds(obs, roster, windows[cid], plan['window']['buffer'])
+        for method in plan.get('methods', METHODS)[1:]:
+            proposals = {}
+            for w in windows[cid]:
+                wid = w['id']
+                a, b = methods['A'][cid][wid], methods['B'][cid][wid]
+                if method == 'AB' and plan.get('identity_revision'):
+                    from net_gen_identity import fuse_window
+                    proposals[wid] = fuse_window(a, b, w, plan['identity_revision'], competing.get(wid))
+                else:
+                    proposals[wid] = choose(method, a, b)
+            grouped,side,decisions = assign(obs,roster,windows[cid],proposals,first_seeds)
             players,others = [],[]
             for label, team in side.items():
                 rows = grouped[label]
