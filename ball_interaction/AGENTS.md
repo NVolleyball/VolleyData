@@ -21,7 +21,7 @@ VNL 人工辅助诊断入口为 `runtime/vnl_physics.py --experiment experiments
 
 连续回合联动当前修复入口为 `runtime/rally_linkage_v3.py --experiment <运行目录> prepare|run|check|report`，使用同一 WHAM Python 环境。`prepare` 只读复用 v2 与共享 WHAM/MOT/WASB，冻结 `vnl_rally_human_linkage_v3`；依次 `run`、`check`、`report` 生成 tight/fixed 双变体、硬红线、三方对照及六张拼图。可信人体水平偏移≤0.25 m（fixed 为0）；段内球点只更新弱节点；所有1–2帧段显式非物理降级。求解和审阅统一使用最低足部/特殊姿态支撑点接地。历史入口 `rally_linkage.py` 及 v2 归档保持只读对照，不重跑模型。
 
-v3 本轮产物为 `experiments/20261203_ball_interaction_rally_linkage_v3/`，审阅 slug 为 `vnl-rally-linkage-v3`；远程入口按 `review_tools/AGENTS.md` 注册。`runtime/check_rally_linkage_http.py --experiment <目录> --url <报告根HTTP>` 验证页面、JSON、首中尾 Range 和只读审批；浏览器测试仍为 `test_rally_linkage_review.cjs`，在隔离副本验证三变体、事件圈和远程保存。
+v3 本轮产物已归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261203_ball_interaction_rally_linkage_v3/`，审阅 slug 为 `vnl-rally-linkage-v3`；详见[v3 连续回合记录](../.agents/notes/experiments/ball_interaction/2026-12-03-rally-linkage-v3.md)。`runtime/check_rally_linkage_http.py --experiment <目录> --url <报告根HTTP>` 验证页面、JSON、首中尾 Range 和只读审批；浏览器测试仍为 `test_rally_linkage_review.cjs`，在隔离副本验证三变体、事件圈和远程保存。
 
 ## 关键目录与文件
 
