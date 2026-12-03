@@ -6,7 +6,7 @@ const [executablePath,experiment,profile]=process.argv.slice(3);
 const root=path.join(experiment,'browser-test'),site=path.join(root,'site');
 fs.mkdirSync(path.join(site,'review'),{recursive:true});
 for(const name of ['index.html','review-client.js','approval.json','data.json'])fs.copyFileSync(path.join(experiment,'review',name),path.join(site,'review',name));
-for(const name of ['results.json','plan.json','annotations.json','calibration.json','clips','evidence'])if(!fs.existsSync(path.join(site,name)))fs.symlinkSync(path.join(experiment,name),path.join(site,name));
+for(const name of ['results.json','plan.json','annotations.json','calibration.json','clips','evidence','gate_checks.json','v2_vs_v3_comparison.json','annotation_diff.json','visual_audit'])if(!fs.existsSync(path.join(site,name)))fs.symlinkSync(path.join(experiment,name),path.join(site,name));
 const data=JSON.parse(fs.readFileSync(path.join(experiment,'review/data.json')));
 for(const c of data.clips){const cid=c.clip.id;if(!fs.existsSync(path.join(site,'review',cid)))fs.symlinkSync(path.join(experiment,'review',cid),path.join(site,'review',cid))}
 const registry=path.join(root,'reports.json');execFileSync('python3',['review_tools/serve.py','--registry',registry,'register','rally-test','--root',site,'--title','隔离测试','--approval','review/approval.json']);
@@ -18,10 +18,11 @@ try{
  browser=await chromium.launchPersistentContext(profile,{executablePath,headless:true,args:['--no-sandbox','--disable-dev-shm-usage'],viewport:{width:1480,height:1100}});
  const page=await browser.newPage(),errors=[],checked=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.goto(`http://127.0.0.1:${port}/r/rally-test/review/index.html`);await page.waitForFunction(()=>!!current&&!document.getElementById('save').disabled&&presented>=0);
+ assert.match(await page.textContent('#gate-summary'),/硬红线/);assert.match(await page.textContent('#residual-summary'),/全量留出/);
  const ids=await page.locator('#clip option').evaluateAll(o=>o.map(x=>x.value));assert.equal(ids.length,4);
  for(const id of ids){
   await page.selectOption('#clip',id);await page.waitForFunction(id=>document.getElementById('video-canvas').dataset.clip===id,id);
-  for(const mode of ['prior','fit']){await page.selectOption('#variant',mode);assert.equal(await page.inputValue('#variant'),mode)}
+  for(const mode of ['tight','fixed','v2']){await page.selectOption('#variant',mode);assert.equal(await page.inputValue('#variant'),mode);assert.equal(await page.evaluate(()=>current.protocol),mode==='v2'?'vnl_rally_human_linkage_v2':'vnl_rally_human_linkage_v3');if(mode!=='v2')assert.equal(await page.evaluate(()=>current.variant),mode==='tight'?'tight_human':'fixed_human')}await page.selectOption('#variant','tight');
   await page.click('#end');await page.waitForFunction(()=>presented===current.events.at(-1).frame);
   await page.click('#previous');await page.waitForFunction(()=>presented===current.events.at(-1).frame-1);
   await page.click('#next');await page.waitForFunction(()=>presented===current.events.at(-1).frame);
@@ -34,7 +35,8 @@ try{
   await page.evaluate(async()=>{v.currentTime=0;v.playbackRate=4;await v.play()});await page.waitForFunction(()=>v.paused&&presented===current.valid_frames[1],{},{timeout:20000});
   assert.equal(await page.evaluate(()=>presented),await page.evaluate(()=>current.valid_frames[1]));
   await page.selectOption('#clip-decision','needs_changes');await page.fill('#clip-notes',`隔离测试 ${id}`);
-  checked.push({id,eventSeeks:events.length,continuousPlayback:true,previousNextAligned:true});
+  if(id==='18949_r035'){await page.evaluate(()=>seek(159));await page.waitForFunction(()=>presented===159);const markers=await page.evaluate(()=>{const canvas=document.getElementById('video-canvas'),ctx=canvas.getContext('2d'),arcs=[],texts=[],arc=ctx.arc,fill=ctx.fillText;ctx.arc=function(x,y,r,...args){if(r===12)arcs.push({dash:this.getLineDash(),x,y});return arc.call(this,x,y,r,...args)};ctx.fillText=function(text,...args){texts.push(text);return fill.call(this,text,...args)};draw(159);ctx.arc=arc;ctx.fillText=fill;return {arcs,texts,exact:JSON.parse(canvas.dataset.exactEvents),near:JSON.parse(canvas.dataset.neighborEvents)}});assert.deepEqual(markers.exact,[159]);assert.deepEqual(markers.near,[160]);assert.equal(markers.arcs.filter(x=>x.dash.length===0).length,1);assert.equal(markers.arcs.filter(x=>x.dash.length>0).length,1);assert(markers.texts.includes('f160'));await page.evaluate(()=>seek(158));await page.waitForFunction(()=>presented===158);assert.deepEqual(await page.evaluate(()=>JSON.parse(document.getElementById('video-canvas').dataset.exactEvents)),[])}
+  checked.push({id,variants:['tight','fixed','v2'],exactAndNeighborMarkers:id==='18949_r035',eventSeeks:events.length,continuousPlayback:true,previousNextAligned:true});
  }
  await page.selectOption('#decision','needs_changes');await page.fill('#notes','隔离测试，正式审批不变');await page.click('#save');await page.waitForFunction(()=>document.getElementById('status').textContent==='已保存到远程');
  await page.reload();await page.waitForFunction(()=>!!current&&!document.getElementById('save').disabled);assert.equal(await page.inputValue('#decision'),'needs_changes');

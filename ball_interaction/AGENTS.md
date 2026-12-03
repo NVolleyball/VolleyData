@@ -19,7 +19,9 @@ VNL 人工辅助诊断入口为 `runtime/vnl_physics.py --experiment experiments
 
 人手联动诊断入口为 `runtime/human_linkage.py --experiment experiments/<运行目录> prepare|run|report`，用 `external-data/volley3d/envs/wham/bin/python` 执行。复用已归档球点、场地 D 组与 WHAM-MOT 缓存，比较直接人体端点、射线融合和人体先验约束拟合；原球路作为固定对照。人工触球人/时刻与起落仍是输入，缺失/低置信端点拒绝，重叠保留警告。配置、HTTP 审阅与失败边界见[联动实验记录](../.agents/notes/experiments/ball_interaction/2026-12-02-human-linkage.md)。
 
-连续回合联动入口为 `runtime/rally_linkage.py --experiment <运行目录> prepare-inference|infer|calibrate|freeze|run|report`，使用同一 WHAM Python 环境。先冻结选片及人体配置，`infer --clip <ID> --gpu <序号>` 仅补充新片；人工编制 `calibration.json`、`annotations.json` 后依次标定、冻结、求解与报告。共享触球节点衔接连续飞行；低置信人体显式降级，出画后不外推。协议、输入来源及远程审阅见[连续回合记录](../.agents/notes/experiments/ball_interaction/2026-12-02-rally-linkage.md)。
+连续回合联动当前修复入口为 `runtime/rally_linkage_v3.py --experiment <运行目录> prepare|run|check|report`，使用同一 WHAM Python 环境。`prepare` 只读复用 v2 与共享 WHAM/MOT/WASB，冻结 `vnl_rally_human_linkage_v3`；依次 `run`、`check`、`report` 生成 tight/fixed 双变体、硬红线、三方对照及六张拼图。可信人体水平偏移≤0.25 m（fixed 为0）；段内球点只更新弱节点；所有1–2帧段显式非物理降级。求解和审阅统一使用最低足部/特殊姿态支撑点接地。历史入口 `rally_linkage.py` 及 v2 归档保持只读对照，不重跑模型。
+
+v3 本轮产物为 `experiments/20261203_ball_interaction_rally_linkage_v3/`，审阅 slug 为 `vnl-rally-linkage-v3`；远程入口按 `review_tools/AGENTS.md` 注册。`runtime/check_rally_linkage_http.py --experiment <目录> --url <报告根HTTP>` 验证页面、JSON、首中尾 Range 和只读审批；浏览器测试仍为 `test_rally_linkage_review.cjs`，在隔离副本验证三变体、事件圈和远程保存。
 
 ## 关键目录与文件
 
@@ -37,7 +39,7 @@ VNL 人工辅助诊断入口为 `runtime/vnl_physics.py --experiment experiments
 - 未取得 Volley3D 重训的 TrackNetV3 排球权重；随机权重检查不表示球检测能力。未实现视频到三维球路的完整恢复或触球归属。
 - 物理边界求解已完成 1,484 组受控合成条件验证，已获人类认可并归档；触球时间和漏分段会显著影响轨迹。仅证明同物理模型下的实现与敏感性，不证明真实球路精度或 WASB 足够可用。
 - 两段 VNL 自由飞行区间的首轮 24 个物理假设已交付归档，人类反馈“看起来非常不准确”，审批 `needs_changes`。两个基准拟合均触及高度下限，男排端点偏出场地；本批缺少原版所需的三维手部端点，不能代表原版效果。该失败基线原样保留，现由人手联动入口继续验证[2D 联动方案](../.agents/notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
-- 人手联动两段初步结果已获用户整体视觉认可，范围不含米制精度或自动化。四个连续回合已扩展为 37 个节点、33 段球路，男排新增回合 `18949_r035` 经人工审阅判为 `needs_changes`（整体同步 `needs_changes`），暴露优化器 ±1 m 偏移致人球分离、新回合退回粗糙 bbox/起落代理、女排大偏差与男排极短段异常速度，尚未修复；未证明自动触球、可靠全回合恢复或真实平面精度，详见[连续回合记录](../.agents/notes/experiments/ball_interaction/2026-12-02-rally-linkage.md)。
+- 人手联动两段初步结果已获用户整体视觉认可，范围不含米制精度或自动化。四个连续回合共37节点、33段；v2 人类审批为 `needs_changes`，历史证据见[连续回合记录](../.agents/notes/experiments/ball_interaction/2026-12-02-rally-linkage.md)。v3 已交付边界/接地/腕点门控与诊断修复，正式审批仍 `pending`；人体微调不再追逐段内像素，像素RMSE仍较v2增加，女排f147背景误点之外仍有持续偏差。边界修订是人工候选，不是精确真值；未证明自动触球、全回合恢复质量或米制精度。
 - 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 
 ## 关联权威文档
