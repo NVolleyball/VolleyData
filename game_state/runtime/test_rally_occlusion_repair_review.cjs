@@ -3,7 +3,7 @@ const {chromium}=require(process.argv[2]);
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const [executablePath,url,out,profile,formalApproval]=process.argv.slice(3);
 (async()=>{
- assert(url.includes('/r/vnl-rally-occlusion-repair-test/'));
+ const reportId=new URL(url).pathname.split('/')[2];assert(reportId.endsWith('-test'));
  const before=fs.readFileSync(formalApproval,'utf8');assert.equal(JSON.parse(before).status,'pending');
  const browser=await chromium.launchPersistentContext(profile,{executablePath,headless:true,args:['--no-sandbox','--disable-dev-shm-usage'],viewport:{width:1500,height:1100}});
  const page=await browser.newPage(),errors=[],checks=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -11,6 +11,7 @@ const [executablePath,url,out,profile,formalApproval]=process.argv.slice(3);
  async function ready(){await page.waitForFunction(()=>video.readyState>=2&&!video.seeking&&!!c&&!!v)}
  try{
   await page.goto(url);await page.waitForFunction(()=>!document.getElementById('save').disabled);await ready();
+  assert((await page.locator('h1').innerText()).includes('v2.1'));
   const ids=await page.locator('#clip option').evaluateAll(ns=>ns.map(n=>n.value));assert.equal(ids.length,2);
   assert.equal(await page.locator('#methods button').count(),4);
   assert.equal(await page.locator('#timeline').evaluate(el=>el.height),220);
@@ -41,9 +42,9 @@ const [executablePath,url,out,profile,formalApproval]=process.argv.slice(3);
   await page.selectOption('#decision','needs_changes');await page.fill('#notes','隔离测试：四方案逐帧对照');await page.click('#save');await page.waitForFunction(()=>document.getElementById('save-state').textContent==='已保存到远程');
   await page.reload();await page.waitForFunction(()=>!document.getElementById('save').disabled);await page.selectOption('#clip',ids[1]);await page.waitForFunction(id=>c?.id===id,ids[1]);await ready();await page.click('[data-method="L2B"]');assert.equal(await page.inputValue('#notes'),'隔离测试：四方案逐帧对照');
   await page.click('[data-method="B0"]');assert.equal(await page.inputValue('#notes'),'');await page.click('[data-method="L2B"]');
-  await page.evaluate(async()=>{const u='/api/vnl-rally-occlusion-repair-test/approval',r=await fetch(u).then(r=>r.json());r.document.test='并发';const res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r)});if(!res.ok)throw Error('并发测试写入失败')});
+  await page.evaluate(async reportId=>{const u=`/api/${reportId}/approval`,r=await fetch(u).then(r=>r.json());r.document.test='并发';const res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r)});if(!res.ok)throw Error('并发测试写入失败')},reportId);
   await page.fill('#notes','冲突保留');await page.click('#save');await page.waitForFunction(()=>document.getElementById('save-state').textContent.includes('保存失败'));assert.equal(await page.inputValue('#notes'),'冲突保留');
-  await page.route('**/api/vnl-rally-occlusion-repair-test/approval',r=>r.request().method()==='POST'?r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'断线测试'})}):r.continue());
+  await page.route(`**/api/${reportId}/approval`,r=>r.request().method()==='POST'?r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'断线测试'})}):r.continue());
   await page.fill('#notes','断线保留');await page.click('#save');await page.waitForFunction(()=>document.getElementById('save-state').textContent.includes('断线测试'));assert.equal(await page.inputValue('#notes'),'断线保留');
   await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));await page.screenshot({path:path.join(out,'mobile.png'),fullPage:true});
   assert.deepEqual(errors,[]);assert.equal(fs.readFileSync(formalApproval,'utf8'),before);

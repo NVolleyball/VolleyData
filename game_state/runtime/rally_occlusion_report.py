@@ -33,6 +33,7 @@ def decorate_baseline(c,root,plan):
     for p in c['variants']['B0']['players']:
         for f,s in enumerate(p['states']):
             o=lookup.get((f,s['mot_id']));s.update(max_iou=o['max_iou'] if o else 0,max_ioa=o['max_ioa'] if o else 0,
+                                                 same_side_iou=o.get('same_side_iou',0) if o else 0,cross_net_iou=o.get('cross_net_iou',0) if o else 0,
                                                  contact=None,pose_signal=None,reid_change=None)
             if o:
                 i=o['feature_index'];con=body['contact'][i];q=body['q'][i]/body['height'][i]
@@ -93,7 +94,7 @@ def diagnostics(data,plan):
                                            'boundary_difference':[e['takeoff']-a,e['landing']-b],
                                            'rejection_reasons':e.get('rejection_reasons',[]),'reid_distance':e.get('reid_distance'),
                                            'owned_reference_observations':owned,'source':e.get('source','v1'),
-                                           'pre_anchor':e.get('pre_anchor'),'post_anchor':e.get('post_anchor')})
+                                           'pre_anchor':e.get('pre_anchor'),'post_anchor':e.get('post_anchor'),'landing_return':e.get('landing_return')})
             candidates.sort(key=lambda e:(-e['owned_reference_observations'],sum(abs(x) for x in e['boundary_difference'])))
             best=candidates[0] if candidates else None
             item['methods'][name]={'best_match':best,'all_matches':candidates,
@@ -123,6 +124,9 @@ def court_panel(v,f,w=180,h=110,focus=None):
 
 
 def compare_sheet(root,c,frames,file,focus_mids=None):
+    if read(root/'plan.json')['protocol']=='vnl_rally_tracking_v2_1':
+        from rally_occlusion_audit_v21 import compare_sheet_v21
+        return compare_sheet_v21(root,c,frames,file,focus_mids)
     cap=cv2.VideoCapture(str(root/'clips'/c['id']/'input.mp4'));width=480;rowheight=342
     sheet=np.full((len(frames)*rowheight+44,1920,3),(22,28,34),np.uint8);manifest=[]
     for k,m in enumerate(METHODS):text(sheet,m+' | '+c['id'],(k*width+10,29),.72)
@@ -167,6 +171,9 @@ def compare_sheet(root,c,frames,file,focus_mids=None):
 
 
 def curve_sheet(root,c,spec):
+    if read(root/'plan.json')['protocol']=='vnl_rally_tracking_v2_1':
+        from rally_occlusion_audit_v21 import curve_sheet_v21
+        return curve_sheet_v21(root,c,spec)
     lo,hi=spec['jump_window'];mids=spec['focus_original_mot'];fig,axes=plt.subplots(7,4,figsize=(19.2,12.6),dpi=100)
     fig.suptitle(c['id']+' | same original MOT observations; U = unresolved chain; blank = no reliable observation',fontsize=13)
     for col,name in enumerate(METHODS):
@@ -210,6 +217,9 @@ def curve_sheet(root,c,spec):
 
 
 def jersey_sheet(root,data,plan):
+    if plan['protocol']=='vnl_rally_tracking_v2_1':
+        from rally_occlusion_audit_v21 import jersey_sheet_v21
+        return jersey_sheet_v21(root,data,plan)
     width,height=1920,950;canvas=np.full((height,width,3),(24,30,36),np.uint8);entries=[]
     text(canvas,'Jersey crop audit | native source pixels; resized for display; no installed offline OCR',(18,30),.7)
     for row,c in enumerate(data['clips']):
@@ -231,6 +241,10 @@ def jersey_sheet(root,data,plan):
     return {'file':file,'dimensions':[width,height],'samples':entries,'selection':'每个原MOT取面积×清晰度最高非重叠样本，每片前8名；全部候选另存features/*-jersey.json，非结果挑选'}
 
 
+def cross_links_for_report(v):
+    return [e for e in v.get('association',{}).get('accepted',[]) if e['from_mot']!=e['to_mot']]
+
+
 def report(root):
     plan=read(root/'plan.json');data=read(root/'results.json');review=root/'review';audit=review/'visual_audit';audit.mkdir(exist_ok=True,parents=True)
     for c in data['clips']:decorate_baseline(c,root,plan)
@@ -244,7 +258,7 @@ def report(root):
             fragment_mids=sorted({mid for p in c['variants']['B0']['players'] if p['id'] in spec['focus_slots'] for mid in p['aliases']})
             manifests.append(compare_sheet(root,c,spec['fragment_frames'],'men_fragment_relink_compare.jpg',fragment_mids))
         else:manifests.append(compare_sheet(root,c,spec['frames'],'women_regression_check.jpg'))
-    manifests.append(jersey_sheet(root,data,plan));write(audit/'manifest.json',{'protocol':plan['protocol'],'status':'pending_external_visual_agent',
+    manifests.append(jersey_sheet(root,data,plan));write(audit/'manifest.json',{'protocol':plan['protocol'],'status':'pending_external_visual_agent_round_2' if plan['protocol']=='vnl_rally_tracking_v2_1' else 'pending_external_visual_agent',
          'images':manifests,'checklist':['串人是否仍存在，不能把空缺当纠错','高重叠是否显示拒止','起落是否有真实接地支持','三原参考事件与女排是否退化','U链和跨MOT重连是否可信'],
          'diagnostics':'../diagnostics.json','quality_approved':False})
     readability={}
@@ -253,6 +267,8 @@ def report(root):
         readability[c['id']]={'samples':len(samples),
             'width_min_median_max':[int(min(x['width'] for x in samples)),float(np.median([x['width'] for x in samples])),int(max(x['width'] for x in samples))],
             'height_min_median_max':[int(min(x['height'] for x in samples)),float(np.median([x['height'] for x in samples])),int(max(x['height'] for x in samples))],
+            'before_readability_proxy_count':sum(x.get('before_readability_proxy',x['readability_proxy']) for x in samples),
+            'filter_reasons':dict(Counter(reason for x in samples for reason in x.get('filter_reasons',[]))),
             'readability_proxy_count':sum(x['readability_proxy'] for x in samples),'ocr_positive':sum(x['ocr'] is not None for x in samples)}
     write(root/'jersey-readability.json',{'meaning':'尺寸与拉普拉斯方差只是可读性代理，不是已读出号码或视觉确认','clips':readability})
     index={'protocol':plan['protocol'],'clips':plan['clips'],'methods':METHODS,'audit':[{'file':f,'title':title} for f,title in AUDITS]}
@@ -267,9 +283,9 @@ def report(root):
                 variants[name][group]=[]
                 for p in v.get(group,[]):
                     compact={k:p[k] for k in ['id','side','aliases']}
-                    compact['events']=[{k:e[k] for k in ['takeoff','landing','status','source','reid_distance','rejection_reasons'] if k in e} for e in p['events']]
+                    compact['events']=[{k:e[k] for k in ['takeoff','landing','status','source','reid_distance','rejection_reasons','landing_return'] if k in e} for e in p['events']]
                     compact['states']=[None if s['bbox'] is None and s['xy'][0] is None and s['status'] in ['missing','outside_main_shot'] else
-                                       {k:s[k] for k in ['status','method','xy','image_ground','bbox','mot_id','max_iou','max_ioa','contact','reid_change','conflicts'] if k in s}
+                                       {k:s[k] for k in ['status','method','xy','image_ground','bbox','mot_id','max_iou','max_ioa','same_side_iou','cross_net_iou','contact','reid_change','conflicts'] if k in s}
                                        for s in p['states']]
                     variants[name][group].append(compact)
         (review/'data'/f'{c["id"]}.json').write_text(json.dumps({**{k:c[k] for k in ['id','title','fps','frames','main_shot']},'variants':variants,'keyframes':keyframes,'global_overlap_counts':[sum(o['untrusted'] for o in c['observations'] if o['frame']==f) for f in range(c['frames'])]},ensure_ascii=False,separators=(',',':'),allow_nan=False))
@@ -290,14 +306,33 @@ def report(root):
     lines+=['','## 实现与边界','',
             '- L1不改身份；新扫描失败的旧事件以legacy_safety_candidate重审，避免将原腾空区当普通地面。统计保留候选来源。',
             '- L2先剥离高重叠及其间至多2帧抖动；只有种子链分配L/R名额，其余链保留U编号。被剥离观测完整保存；名额覆盖下降不能解释为准确率变化。',
-            '- 新硬接地门控对不少原事件发生拒绝，包括原参考样本；这是本批回归风险，未调阈值消除负面结果。',
+            '- v2.1使用广播接触口径与最多3帧锚点外移，增加落地基线回落及同侧长遮挡风险门控；参考是否保留以本报告逐项结果为准。',
             '- 本机四个Python环境未发现OCR包，系统无Tesseract；L2B实际使用三分区HSV/纹理及双向球场速度外推。',
-            '- 切分后纯段继承整条MOT的稳健半场侧，避免近网局部投影波动；补强检查与初次排查现场见debug-superseded-before-side-fix/，数值参数未更改。',
-            '- 全局关联为时间有向最小代价路径覆盖：匈牙利+未匹配节点，双向歧义先拒绝，种子冲突再拒绝；无人工换ID。',
+            '- v2.1只将同侧高重叠及跨网极端重叠列入风险，单帧轻擦阈值保留诊断而不切纯；所有阈值在新plan冻结。',
+            '- v2.1迭代执行路径连接；歧义只比较时间上互斥的真实候选，unmatched_cost只作绝对代价上限，6v6种子互斥保护；无人工换ID。',
             '- 无逐帧真值，不能验证ID交换是否彻底消失。短段平均外观、跳跃框底速度与WHAM缓存内串人仍是限制。',
             '- 五张拼图及manifest交给Antigravity视觉子Agent。当前未执行该外部视觉审查，更未获得用户终审。',
-            '', '## 复现','', '在仓库根执行`source ./paths.local.sh`，使用WHAM解释器运行`game_state/runtime/rally_occlusion_repair.py --experiment experiments/20261203_game_state_rally_occlusion_repair prepare|features|run|report`。已有plan时不要重跑prepare；features使用core解释器自动提取或复用缓存。',
+            '', '## 复现','', '在仓库根执行`source ./paths.local.sh`，使用WHAM解释器运行`game_state/runtime/rally_occlusion_repair.py --experiment experiments/20261203_game_state_rally_occlusion_repair_v2 prepare|features|run|report`。已有plan时不要重跑prepare；features由WHAM解释器导出已有关键点为NPZ，core只复用首轮特征并处理图像，无需安装joblib。',
             '', '推理不重跑YOLOX、Deep-EIoU或WHAM，已有raw/contact/pose_signal和只读tracking关键点置信映射到纯身份后重新重建。所有原帧、拒绝及未确认短段保留。']
+    if plan.get('previous_experiment'):
+        previous=read(Path(plan['previous_experiment'])/'results.json')
+        previous_diagnostics=read(Path(plan['previous_experiment'])/'review/diagnostics.json')
+        from rally_occlusion_repair import summary
+        comparison={'old_protocol':previous['protocol'],'new_protocol':plan['protocol'],'metrics':'相同原片/主镜头分母，覆盖不代表精度','clips':[],
+                    'references_before':previous_diagnostics['references'],'references_after':diag['references']}
+        lines+=['','## v2与v2.1核心对照','','| 视频 | 方案 | 有框人帧 v2→v2.1 | 有位置人帧 | 12框帧数 | U链 | 参考事件通过 |','|---|---|---:|---:|---:|---:|---:|']
+        for c in data['clips']:
+            old=next(x for x in previous['clips'] if x['id']==c['id']);item={'clip':c['id'],'methods':{}}
+            for method in METHODS:
+                before=summary(old['variants'][method],old);after=c['variants'][method]['summary']
+                item['methods'][method]={'before':before,'after':after,'cross_mot_links':cross_links_for_report(c['variants'][method])}
+                def pair(key):return str(before[key])+'→'+str(after[key])
+                refs=sum(r['methods'][method]['preserved'] for r in diag['references'] if r['clip']==c['id'])
+                lines.append(f'| {c["id"]} | {method} | {pair("observed_player_frames")} | {pair("position_player_frames")} | {pair("all_12_observed_frames")} | {pair("unassigned_chains")} | {refs} |')
+            comparison['clips'].append(item)
+        write(root/'comparison-v2-v21.json',comparison)
+        lines+=['','首轮实验目录及注册只读保留。历史与本轮仅做同口径比较，不将旧协议分数混为新协议权威结果。',
+                '关键点球衣诊断包括过滤前赢家和过滤后赢家、无合格裁片者；不把朝向代理当作数字已可读。']
     (root/'README.md').write_text('\n'.join(lines)+'\n')
     snap=root/'source-final';snap.mkdir(exist_ok=True)
     for p in Path(__file__).parent.glob('*rally_occlusion*'):

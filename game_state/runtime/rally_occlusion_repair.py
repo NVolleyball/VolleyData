@@ -25,8 +25,8 @@ ROOT=Path(__file__).resolve().parents[2]
 METHODS=['B0','L1','L2A','L2B']
 
 
-def configuration():
-    return {
+def configuration(protocol='vnl_rally_tracking_v2'):
+    cfg = {
         'overlap':{'iou_threshold':.45,'ioa_threshold':.8},
         'features':{'device':'cuda:0','threads':4,'batch_size':64,'regions':[[0,.25],[.2,.6],[.55,1]],
                     'hist_bins':[8,4,4],'texture_grid':[8,8],'hist_weight':.75,'texture_weight':.25,
@@ -58,14 +58,37 @@ def configuration():
     }
 
 
-def prepare(root, paths):
+    if protocol=='vnl_rally_tracking_v2_1':
+        cfg['overlap'].update(same_side_only=True,net_x_m=9,ioa_threshold=.85,ioa_min_iou=.30,
+                              cross_net_extreme_iou=.85,transient_neighbor_frames=2,single_frame_severe_iou=.55)
+        cfg['connector'].update(temporal_competition_only=True,max_connect_iterations=8)
+        cfg['grounding'].update(contact_policy='broadcast_relative',anchor_search_shift_frames=3,
+            contact_mean_floor=.08,contact_peak_floor=.20,relative_contact_lift_min=.03,
+            anchor_weight_floor=.1,air_middle_fraction=[.25,.75],landing_return_enabled=True,
+            return_min_ground_frames=3,return_min_air_frames=3,return_max_ground_trend_body_s=.25,
+            return_peak_quantile=.9,return_amplitude_floor_body=.08,return_step_floor_body=.15,
+            return_step_ratio_max=.8,return_min_lift_body=.12,return_fraction_min=.12,
+            risk_overlap_run_frames=4,risk_landing_adjacency_frames=2,risk_reid_cosine_max=.18,risk_return_ratio_max=.55)
+        for key in ['contact_mean_min','contact_peak_min','contact_frame_min']:cfg['grounding'].pop(key)
+        cfg['features']['torso']={'keypoint_min_confidence':.35,'shoulder_ratio_min':.35,'shoulder_ratio_max':1.6,
+            'height_bbox_min':.12,'height_bbox_max':.65,'verticality_min':.55,'bbox_margin_fraction':.15,
+            'crop_width_fraction':.85,'crop_vertical_fractions':[.12,.85],'min_crop_pixels':4}
+        cfg['policy'].update(baseline_slots='沿用B0名额，L2取时间最早且满足min_link_frames的纯段为种子，前置微段与无种子链保留U编号',ambiguity='只比较时间区间重叠的真实前驱/后继，未匹配代价仅作绝对上限',
+            same_side='全MOT稳健球场侧别；隔网重叠另记，单帧轻擦阈值不切纯',
+            landing='相对/绝对接触支持＋回落基线硬检查＋同侧长遮挡风险下更严ReID/回落检查')
+    elif protocol!='vnl_rally_tracking_v2':raise ValueError(protocol)
+    return cfg
+
+
+def prepare(root, paths, previous=None, protocol='vnl_rally_tracking_v2_1'):
     if (root/'plan.json').exists():raise ValueError('已有冻结plan，使用features/run/report续跑')
     for sub in ['inputs','clips','source','features','review','logs']:(root/sub).mkdir(parents=True,exist_ok=True)
     baseline=read(paths['baseline']/'results.json');oldplan=read(paths['baseline']/'plan.json')
-    cfg=configuration();plan={'protocol':'vnl_rally_tracking_v2','paths':{k:str(v.resolve()) for k,v in paths.items()},
+    cfg=configuration(protocol);plan={'protocol':protocol,'paths':{k:str(v.resolve()) for k,v in paths.items()},
         'clips':[{k:c[k] for k in ['id','title','fps','frames','main_shot']} for c in baseline['clips']],
         'reid_checkpoint':str(Path(os.environ['VOLLEY_DATA_ROOT'])/'shared_assets/volley3d/models/deep_eiou_sports_osnet.pth.tar-60'),
         'feature_python':str(ROOT/'external-data/volley3d/envs/core/bin/python'),'ocr':probe_ocr(),**cfg,
+        'previous_experiment':str(previous.resolve()) if previous else None,
         'methods':METHODS,'quality_approved':False,'repo_head':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         'metrics':'主镜头分母固定12×帧数；B0/L1名额及L2已锚定名额覆盖，U链另报，不计入12人覆盖。无身份真值，不报告准确率。',
         'source_version':'source/为冻结实现，source-final/为运行及验证实现；修复实现错误保留变更说明，参数不事后调优',
@@ -89,7 +112,7 @@ def prepare(root, paths):
     write(root/'plan.json',plan)
     for name in ['rally_occlusion_repair.py','rally_occlusion_features.py','rally_occlusion_algorithms.py',
                  'rally_occlusion_report.py','rally_occlusion_repair_review.html','test_rally_occlusion_repair.py',
-                 'test_rally_occlusion_repair_review.cjs','auto_grounding.py','rally_tracking.py','court_jump.py','landing_ablation.py']:
+                 'test_rally_occlusion_repair_review.cjs','test_rally_occlusion_v21.py','verify_rally_occlusion_repair.py','auto_grounding.py','rally_tracking.py','court_jump.py','landing_ablation.py']:
         p=Path(__file__).with_name(name)
         if p.exists():shutil.copyfile(p,root/'source'/name)
     write(root/'logs/ocr-probe.json',plan['ocr'])
@@ -125,16 +148,26 @@ def body_cache(root,plan,clip,observations):
     return dict(np.load(dest))
 
 
-def signal_track(rows,features,body,clip):
+def signal_track(rows,features,body,clip,all_observations=None):
     n=clip['frames'];track={'raw':np.full((n,2),np.nan),'q':np.full((n,2),np.nan),'contact':np.full((n,4),np.nan),
-                           'features':np.full((n,512),np.nan),'hip_conf':np.zeros(n),'untrusted':np.zeros(n,bool),'fps':clip['fps']}
+                           'features':np.full((n,512),np.nan),'hip_conf':np.zeros(n),'untrusted':np.zeros(n,bool),'same_side_untrusted':np.zeros(n,bool),'fps':clip['fps']}
     heights=[body['height'][o['feature_index']] for o in rows if np.isfinite(body['q'][o['feature_index']]).all()]
     height=float(np.median(heights)) if heights else 1
     for o in rows:
         f,i=o['frame'],o['feature_index']
         track['raw'][f]=body['raw'][i] if np.isfinite(body['raw'][i]).all() else o['xy']
         track['q'][f]=body['q'][i]/height;track['contact'][f]=body['contact'][i]
-        track['hip_conf'][f]=body['hip_conf'][i];track['features'][f]=features[i];track['untrusted'][f]=o['untrusted']
+        track['hip_conf'][f]=body['hip_conf'][i];track['features'][f]=features[i];track['untrusted'][f]=o['untrusted'];track['same_side_untrusted'][f]=o['untrusted'] and o.get('same_side_risk',True)
+    if rows and all_observations:
+        ordered=sorted(rows,key=lambda o:o['frame']);owned={o['frame'] for o in rows};aliases={o['mot_id'] for o in rows}
+        for o in all_observations:
+            f=o['frame']
+            if ordered[0]['frame']<=f<=ordered[-1]['frame'] and f not in owned and o['mot_id'] in aliases and o['untrusted']:
+                before=next((x for x in reversed(ordered) if x['frame']<f),None)
+                after=next((x for x in ordered if x['frame']>f),None)
+                if o['mot_id'] in {x['mot_id'] for x in [before,after] if x}:
+                    track['untrusted'][f]=True
+                    track['same_side_untrusted'][f]|=o.get('same_side_risk',True)
     return track
 
 
@@ -155,8 +188,8 @@ def legacy_candidates(rows,auto,events):
     return selected
 
 
-def compile_identity(label,side,rows,features,body,clip,auto,plan,homographies,links):
-    track=signal_track(rows,features,body,clip);events,diagnostic=detect_gap(track,plan['detector'])
+def compile_identity(label,side,rows,features,body,clip,auto,plan,homographies,links,all_observations=None):
+    track=signal_track(rows,features,body,clip,all_observations);events,diagnostic=detect_gap(track,plan['detector'])
     if plan['policy']['legacy_event_guard']:events+=legacy_candidates(rows,auto,events)
     events.sort(key=lambda e:e['a']);xy,events,rejected=reconstruct(track,events,plan['grounding'],plan['filter'])
     observations={o['frame']:o for o in rows};states=[];lo,hi=clip['main_shot']
@@ -176,6 +209,7 @@ def compile_identity(label,side,rows,features,body,clip,auto,plan,homographies,l
         i=o['feature_index'] if o else None
         states.append({'frame':f,'status':status,'method':method,'xy':point.tolist() if finite else [None,None],
                        'image_ground':uv,'bbox':o['bbox'] if o else None,'mot_id':o['mot_id'] if o else None,
+                       'same_side_iou':o.get('same_side_iou',0) if o else 0,'cross_net_iou':o.get('cross_net_iou',0) if o else 0,
                        'max_iou':o['max_iou'] if o else 0,'max_ioa':o['max_ioa'] if o else 0,'conflicts':o['conflicts'] if o else [],
                        'contact':float(np.max(body['contact'][i])) if i is not None and np.isfinite(body['contact'][i]).all() else None,
                        'pose_signal':track['q'][f].tolist() if np.isfinite(track['q'][f]).all() else None})
@@ -194,7 +228,10 @@ def compile_identity(label,side,rows,features,body,clip,auto,plan,homographies,l
 def summary(result, clip):
     lo,hi=clip['main_shot'];players=result['players'];states=[s for p in players for s in p['states'][lo:hi+1]]
     events=[e for p in players for e in p['events']]
-    return {'expected_player_frames':12*(hi-lo+1),'observed_player_frames':sum(s['bbox'] is not None for s in states),
+    return {'all_12_observed_frames':sum(all(p['states'][f]['bbox'] is not None for p in players) for f in range(lo,hi+1)),
+            'all_12_position_frames':sum(all(p['states'][f]['xy'][0] is not None for p in players) for f in range(lo,hi+1)),
+            'minimum_observed_slots':min(sum(p['states'][f]['bbox'] is not None for p in players) for f in range(lo,hi+1)),
+            'expected_player_frames':12*(hi-lo+1),'observed_player_frames':sum(s['bbox'] is not None for s in states),
             'position_player_frames':sum(s['xy'][0] is not None for s in states),'overlap_rejected_player_frames':sum(s['status']=='occlusion_untrusted' for s in states),
             'events':len(events),'corrected_events':sum(e['status']=='corrected' for e in events),
             'event_statuses':dict(Counter(e['status'] for e in events)),
@@ -209,6 +246,17 @@ def summary(result, clip):
             'cross_mot_links':sum(e['from_mot']!=e['to_mot'] for e in result.get('association',{}).get('accepted',[])),
             'ambiguity_rejected_links':sum(e['reason']=='ambiguity_rejected' for e in result.get('association',{}).get('rejected',[])),
             'all_removed_overlap_observations':len(result.get('removed_observations',[]))}
+
+
+def choose_seeds(segments,players,cfg):
+    seeds={}
+    for p in players:
+        candidates=[s for s in segments if s['mot_id']==p['aliases'][0] and s['side']==p['side']]
+        if cfg.get('temporal_competition_only'):
+            # 小于连接最小观测数的碎片不能占据一个永远无法续接的名额。
+            candidates=[s for s in candidates if len(s['observations'])>=cfg['min_link_frames']]
+        if candidates:seeds[min(candidates,key=lambda s:s['first'])['id']]=p['id']
+    return seeds
 
 
 def sample_resources(root,stage):
@@ -231,14 +279,11 @@ def run(root):
         players=[]
         for p in b['players']:
             rows=[o for o in obs if any(s['frame']==o['frame'] and s['mot_id']==o['mot_id'] for s in p['states'])]
-            players.append(compile_identity(p['id'],p['side'],rows,emb,body,clip,auto,plan,inp['homographies'],p['links']))
+            players.append(compile_identity(p['id'],p['side'],rows,emb,body,clip,auto,plan,inp['homographies'],p['links'],obs))
         variants['L1']={'players':players,'unassigned':[]};variants['L1']['summary']=summary(variants['L1'],clip)
         jersey=read(root/'features'/f'{cid}-jersey.json')
         segments,split=split_tracklets(obs,emb,regions,jersey,plan['connector'],clip['fps'])
-        seeds={}
-        for p in b['players']:
-            candidates=[s for s in segments if s['mot_id']==p['aliases'][0] and s['side']==p['side']]
-            if candidates:seeds[min(candidates,key=lambda s:s['first'])['id']]=p['id']
+        seeds=choose_seeds(segments,b['players'],plan['connector'])
         for method in ['L2A','L2B']:
             chains,association=connect_global(segments,clip['fps'],plan['connector'],method=='L2B',seeds)
             players=[];unassigned=[];chain_log=[]
@@ -247,13 +292,13 @@ def run(root):
                 rows=sorted([o for i in ids for o in segments[i]['observations']],key=lambda o:o['frame'])
                 assert len({o['frame'] for o in rows})==len(rows)
                 links=[e for e in association['accepted'] if e['from'] in ids]
-                player=compile_identity(label,segments[ids[0]]['side'],rows,emb,body,clip,auto,plan,inp['homographies'],links)
+                player=compile_identity(label,segments[ids[0]]['side'],rows,emb,body,clip,auto,plan,inp['homographies'],links,obs)
                 (players if labels else unassigned).append(player)
                 chain_log.append({'id':label,'segments':ids,'first':rows[0]['frame'],'last':rows[-1]['frame']})
             # 首段不存在时保留空名额；没有把U链自动挂回旧MOT名额。
             for p in b['players']:
                 if not any(x['id']==p['id'] for x in players):
-                    players.append(compile_identity(p['id'],p['side'],[],emb,body,clip,auto,plan,inp['homographies'],[]))
+                    players.append(compile_identity(p['id'],p['side'],[],emb,body,clip,auto,plan,inp['homographies'],[],obs))
             players.sort(key=lambda p:p['id']);association['pure_segments']=len(segments);association['chains']=chain_log
             association['segments']=[{key:(value.tolist() if isinstance(value,np.ndarray) else value) for key,value in s.items() if key not in ['observations','embedding','regions']} for s in segments]
             variants[method]={'players':players,'unassigned':unassigned,'association':association,
@@ -299,15 +344,27 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--experiment',type=Path,required=True)
     p.add_argument('stage',choices=['prepare','features','run','report'])
     for name in ['baseline','grounding','wham','calibration']:p.add_argument('--'+name,type=Path)
+    p.add_argument('--previous',type=Path,help='只读复用首轮特征并生成协议间对照')
     a=p.parse_args();root=a.experiment.resolve();root.relative_to(ROOT/'experiments')
     os.environ['TMPDIR']=os.environ['VOLLEY_TMP_ROOT']
+    if (root/'plan.json').exists() and read(root/'plan.json')['protocol']!='vnl_rally_tracking_v2_1':
+        raise ValueError('旧协议实验只读保留；请使用对应Git版本在另一个输出目录复现，不在原目录运行新版入口')
     if a.stage=='prepare':
         archive=Path(os.environ['VOLLEY_DATA_ROOT'])/'Archived/eval'
         names={'baseline':'20261202_game_state_rally_tracking','grounding':'20261202_game_state_auto_grounding',
                'wham':'20261202_pose_motion_wham_mot','calibration':'20261201_game_state_court_jump'}
-        prepare(root,{k:(getattr(a,k) or archive/n).resolve() for k,n in names.items()})
+        previous=(a.previous or ROOT/'experiments/20261203_game_state_rally_occlusion_repair').resolve()
+        if root==previous:raise ValueError('新输出目录必须不同于首轮只读目录')
+        prepare(root,{k:(getattr(a,k) or archive/n).resolve() for k,n in names.items()},previous)
     elif a.stage=='features':
         plan=read(root/'plan.json');sample_resources(root,'features_start')
+        # core只负责图像处理；WHAM解释器导出已有关键点为轻量npz，不向core安装joblib。
+        from rally_occlusion_features import keypoint_lookup
+        for clip in plan['clips']:
+            cache=root/'inputs'/f'{clip["id"]}-keypoints.npz'
+            if not cache.exists():
+                values=keypoint_lookup(plan,clip);keys=sorted(values)
+                np.savez_compressed(cache,keys=np.array(keys),keypoints=np.array([values[k] for k in keys]))
         subprocess.run([plan['feature_python'],str(Path(__file__).with_name('rally_occlusion_features.py')),'--experiment',str(root)],check=True)
         sample_resources(root,'features_complete')
     elif a.stage=='run':run(root)

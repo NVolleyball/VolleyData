@@ -51,8 +51,22 @@ def verify(root,url):
         rows.append({'label':r['label'],'reference':r['reference'],
                      'preserved':{m:x['preserved'] for m,x in r['methods'].items()},
                      'status':{m:(x['best_match'] or {}).get('status','not_found') for m,x in r['methods'].items()}})
-    write(root/'reference-regression.json',{'status':'failed' if any(not x['preserved'][m] for x in rows for m in ['L1','L2A','L2B']) else 'passed',
+    write(root/'reference-regression.json',{'method_status':{m:('passed' if all(x['preserved'][m] for x in rows) else 'failed') for m in ['B0','L1','L2A','L2B']},'status':'failed' if any(not x['preserved'][m] for x in rows for m in ['L1','L2A','L2B']) else 'passed',
              'meaning':'这是视觉质量回归风险门槛，和工程单元测试分开报告；不因HTTP通过而更改。','events':rows})
+    if plan['protocol']=='vnl_rally_tracking_v2_1':
+        previous=Path(plan['previous_experiment']);saved=read(root/'preservation-before.json')
+        now={str(p.relative_to(previous)):{'size':p.stat().st_size,'mtime_ns':p.stat().st_mtime_ns} for p in previous.rglob('*') if p.is_file() and not p.is_symlink()}
+        assert saved==now,'首轮实验目录发生变化'
+        registry=read(Path(__file__).resolve().parents[2]/'review_tools/.runtime/reports.json')
+        assert registry['vnl-rally-occlusion-repair']==read(root/'previous-registration.json')
+        assert all(x['preserved']['L1'] for x in rows),'三原参考事件在L1尚未全部恢复'
+        false_jump=[{'clip':cid,'identity':e['identity'],'takeoff':e['takeoff'],'landing':e['landing'],'reasons':e['rejection_reasons']}
+                    for cid,methods in diag['windows'].items() for e in methods['L1']['events']
+                    if e.get('landing_return',{}).get('reason')=='landing_asymmetry_rejected' and
+                       e.get('landing_return',{}).get('overlap_risk',{}).get('high_risk')]
+        assert false_jump,'没有找到被双重物理门控拒绝的重点窗口候选'
+        write(root/'v21-contract-validation.json',{'original_experiment_unchanged':True,'original_registration_unchanged':True,
+              'l1_reference_events_preserved':len(rows),'false_jump_guards':false_jump,'formal_approval_pending':True})
     print(json.dumps({'http_checks':len(checks),'video_frames':[v['decoded_frames'] for v in video_checks],
                       'reference_regression':read(root/'reference-regression.json')['status']},ensure_ascii=False))
 
