@@ -19,7 +19,7 @@ VNL 人工辅助诊断入口为 `runtime/vnl_physics.py --experiment experiments
 
 人手联动诊断入口为 `runtime/human_linkage.py --experiment experiments/<运行目录> prepare|run|report`，用 `external-data/volley3d/envs/wham/bin/python` 执行。复用已归档球点、场地 D 组与 WHAM-MOT 缓存，比较直接人体端点、射线融合和人体先验约束拟合；原球路作为固定对照。人工触球人/时刻与起落仍是输入，缺失/低置信端点拒绝，重叠保留警告。配置、HTTP 审阅与失败边界见[联动实验记录](../.agents/notes/experiments/ball_interaction/2026-12-02-human-linkage.md)。
 
-连续回合联动当前主入口为 `runtime/rally_linkage_v4.py --experiment <运行目录> prepare|run|check|report`（配合 `rally_linkage_v4_report.py`），使用同一 WHAM Python 环境。`prepare` 只读复用归档 v3 与共享 WHAM/MOT/WASB 缓存，完整保留带噪标注并冻结 `vnl_rally_human_linkage_v4`；在 v3 紧约束底线上新增连续地面交点定落点、中线球网平面硬约束、轻量全局候选优选（删假擦拦/网面试探切分/小窗调帧）及无标签依赖的几何自动低姿救球接地与射线锚定，输出 `v4_full` / `v4_structure_only` / `v3_tight` 三方对照、`decision_log.json` 与 5 张视觉审计拼图。当前活跃实验位于 `experiments/20261203_ball_interaction_rally_linkage_v4/`（审阅 slug `vnl-rally-linkage-v4`，待人类验收），详见 [v4 连续回合记录](../.agents/notes/experiments/ball_interaction/2026-12-03-rally-linkage-v4.md)。历史入口 `rally_linkage_v3.py`、`rally_linkage.py` 及归档 v2/v3 保持只读对照。`runtime/check_rally_linkage_http.py` 与 `test_rally_linkage_review.cjs` 同时兼容 v3/v4 审阅校验。
+连续回合联动当前主入口为 `runtime/rally_linkage_v4.py --experiment <运行目录> prepare|run|check|report`（配合 `rally_linkage_v4_report.py`），使用同一 WHAM Python 环境。`prepare` 只读复用归档 v3 与共享 WHAM/MOT/WASB 缓存，完整保留带噪标注并冻结 `vnl_rally_human_linkage_v4`；在 v3 紧约束底线上新增连续地面交点定落点、中线球网平面硬约束、轻量全局候选优选（删假擦拦/网面试探切分/小窗调帧）及无标签依赖的几何自动低姿救球接地与射线锚定，输出 `v4_full` / `v4_structure_only` / `v3_tight` 三方对照、`decision_log.json` 与 5 张视觉审计拼图。v4 产物已获人类验收（`approved_with_known_limits`）并冷归档至 `${VOLLEY_DATA_ROOT}/Archived/eval/20261203_ball_interaction_rally_linkage_v4/`（审阅 slug `vnl-rally-linkage-v4`），详见 [v4 连续回合记录](../.agents/notes/experiments/ball_interaction/2026-12-03-rally-linkage-v4.md)。历史入口 `rally_linkage_v3.py`、`rally_linkage.py` 及归档 v2/v3 保持只读对照。`runtime/check_rally_linkage_http.py` 与 `test_rally_linkage_review.cjs` 同时兼容 v3/v4 审阅校验。
 
 ## 关键目录与文件
 
@@ -37,7 +37,7 @@ VNL 人工辅助诊断入口为 `runtime/vnl_physics.py --experiment experiments
 - 未取得 Volley3D 重训的 TrackNetV3 排球权重；随机权重检查不表示球检测能力。未实现视频到三维球路的完整恢复或触球归属。
 - 物理边界求解已完成 1,484 组受控合成条件验证，已获人类认可并归档；触球时间和漏分段会显著影响轨迹。仅证明同物理模型下的实现与敏感性，不证明真实球路精度或 WASB 足够可用。
 - 两段 VNL 自由飞行区间的首轮 24 个物理假设已交付归档，人类反馈“看起来非常不准确”，审批 `needs_changes`。两个基准拟合均触及高度下限，男排端点偏出场地；本批缺少原版所需的三维手部端点，不能代表原版效果。该失败基线原样保留，现由人手联动入口继续验证[2D 联动方案](../.agents/notes/proposed/2026-12-02-mainline-a-2d-linkage.md)。
-- 人手联动两段初步结果已获用户整体视觉认可，范围不含米制精度或自动化。四回合连续联动 v2/v3 均已归档（见 [v2 记录](../.agents/notes/experiments/ball_interaction/2026-12-02-rally-linkage.md) / [v3 记录](../.agents/notes/experiments/ball_interaction/2026-12-03-rally-linkage-v3.md)）；v4 已交付并经两轮独立视觉子代理复验放行（见 [v4 记录](../.agents/notes/experiments/ball_interaction/2026-12-03-rally-linkage-v4.md)），正式审批仍 `pending`，尚未证明自动触球、全回合泛化或米制精度，非触球球员起跳漂移留待接入 `game_state` 统一底座。
+- 人手联动四回合连续联动 v2/v3/v4 均已冷归档（见 [v2](../.agents/notes/experiments/ball_interaction/2026-12-02-rally-linkage.md) / [v3](../.agents/notes/experiments/ball_interaction/2026-12-03-rally-linkage-v3.md) / [v4](../.agents/notes/experiments/ball_interaction/2026-12-03-rally-linkage-v4.md)）；v4 已获人类阶段达标认可（`approved_with_known_limits`），当前暂缓继续深修，留待 `game_state` 球员定位完善后推进阶段 2（含超速瞬移段打破可信豁免、全员起跳接入与扩样本验证，单目压线界内外交由比分等外部信号）。
 - 资料入口：[Volley3D 资源记录](../.agents/notes/implemented/2026-12-01-volley3d-resources.md)。
 
 ## 关联权威文档
